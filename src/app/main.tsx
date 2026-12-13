@@ -5,7 +5,7 @@ import './styles/base.css'
 import './styles/organizer.css'
 import { loadCompetition } from '@/entities/competition'
 import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
-import { loadGame } from '@/features/run-game'
+import { loadGame, startDisplayLink } from '@/features/run-game'
 import { unlockSound } from '@/shared/lib'
 import { onRouteChange } from '@/shared/router'
 import { App } from './app'
@@ -27,6 +27,7 @@ const root = createRoot(document.getElementById('root')!)
 
 // Read the saved data first, so the first screen already shows it.
 Promise.all([loadMatches(), loadCompetition(), loadGame()]).finally(() => {
+  startDisplayLink()
   root.render(
     <StrictMode>
       <App />

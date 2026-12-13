@@ -8,7 +8,8 @@ Being rebuilt from the old app, one feature at a time. Done so far:
 - the matches list (make, copy, and delete matches, saved on the device);
 - the question editor (4 question types, tie-break questions, what is missing before saving, reordering, and copying questions from other matches);
 - the settings (this year's competition name; per match: number of teams, times, and points);
-- running a match (team names, the question board, timer, helps, judging, 3-2-1 reveal, timeouts, tie-break, fixing scores by hand, sounds and effects; a running match survives a reload).
+- running a match (team names, the question board, timer, helps, judging, 3-2-1 reveal, timeouts, tie-break, fixing scores by hand, sounds and effects; a running match survives a reload);
+- the audience screen (`display.html`, opened in a second window for the projector: results board, question board, timer, answers only after the result, effects; the organizer's button shows if it's connected).
 
 ## Commands
 
@@ -30,12 +31,12 @@ Being rebuilt from the old app, one feature at a time. Done so far:
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
 - `src/`: the app, in Feature-Sliced Design layers. A layer imports only from the layers below it. `@/` points to `src/`.
-  - `app/`: start-up and the shared styles.
-  - `pages/`: one folder per screen (`home`, `editor`, `setup`, `control`).
+  - `app/`: start-up and the shared styles (`app/display/` starts the audience screen).
+  - `pages/`: one folder per screen (`home`, `editor`, `setup`, `control`, and `display` for the audience screen).
   - `widgets/`: big blocks used by screens (`topbar`).
-  - `features/`: user actions (`run-game`: the match rules, the running match, and its clock).
+  - `features/`: user actions (`run-game`: the match rules, the running match, its clock, and the link to the audience screen).
   - `entities/`: the data and its rules (`match`: the match, its questions, and saving them; `competition`: this year's competition name).
-  - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages, dialogs), `router` (which screen is shown, kept in the address), `lib` (small helpers, sounds, and effects).
+  - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages, dialogs), `router` (which screen is shown, kept in the address), `display-protocol` (the messages between the organizer and the audience screen), `lib` (small helpers, sounds, and effects).
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon, and the sounds in `sounds/`).
 - `.githooks/`: the git hooks (`pre-commit` runs gitleaks).

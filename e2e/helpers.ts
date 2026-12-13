@@ -3,6 +3,8 @@ import { expect, type Page, type TestInfo } from '@playwright/test'
 
 /** No sideways scrolling, no accessibility problems, and a screenshot to look at (in screenshots/<size>/). */
 export async function checkScreen(page: Page, name: string, info: TestInfo, { fullPage = true } = {}) {
+  // Check the finished look: entrance animations would be caught half-faded.
+  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(0)
   const axe = await new AxeBuilder({ page }).analyze()
