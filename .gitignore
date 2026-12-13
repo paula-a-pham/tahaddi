@@ -1,0 +1,13 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Claude Code settings for this computer
+.claude/settings.local.json
+
+# System files
+.DS_Store
+Thumbs.db
