@@ -8,7 +8,8 @@ The project is set up (React, Vite, TypeScript). The app shows only a start page
 
 ## Commands
 
-- `npm install`: install everything.
+- `npm install`: install everything, and turn on the git hooks.
+- [gitleaks](https://github.com/gitleaks/gitleaks) must be installed (Windows: `winget install Gitleaks.Gitleaks`). Before every commit it checks the changes for secrets, and blocks the commit if it finds one.
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
 - `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests.
@@ -17,7 +18,7 @@ The project is set up (React, Vite, TypeScript). The app shows only a start page
 ## Tech stack
 
 - **App:** React 19, TypeScript, Vite, the Cairo font (self-hosted).
-- **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules).
+- **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules), gitleaks (secrets).
 - **Tests:** Vitest and Testing Library (unit and component), Playwright with axe (browser and accessibility).
 
 ## Folders
@@ -26,6 +27,7 @@ The project is set up (React, Vite, TypeScript). The app shows only a start page
 - `src/`: the app, in Feature-Sliced Design layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`). A layer imports only from the layers below it. Only `app` exists so far.
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon).
+- `.githooks/`: the git hooks (`pre-commit` runs gitleaks).
 
 ## Branches and commits
 
