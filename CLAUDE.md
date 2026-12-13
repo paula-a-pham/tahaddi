@@ -1,0 +1,46 @@
+# Tahaddi: project context for Claude
+
+Tahaddi is a general quiz competition app that anyone can fully customize. It grows out of the Arabic quiz app "دوري القديسين" (live at https://saints-league-app.vercel.app/), rebuilt from scratch in React. The old app stays live until Tahaddi does everything it does.
+
+This file is the source of truth. Claude's memory doesn't move between computers, so whenever a rule or decision changes, update this file in the same change.
+
+## Rules
+
+### How we work
+1. Step by step: finish one thing with the user before starting the next.
+2. When the user asks a question, only answer it. No work starts until the user says "go".
+3. Ask the user only about big things: what the app does, names, money, and anything hard to change later. For small details, take the simplest way and tell the user in one line.
+4. When the user has to choose, list the options, each with its good and bad side, and mark the recommended one.
+5. Short, plain English. Lead with the answer. No tables or roadmaps unless asked.
+6. When the user adds or changes a requirement, restate it briefly and update this file.
+
+### Git
+7. `main` is the live app. `development` holds the latest work.
+8. One branch per feature, from `development` (for example `feat/teams`). Before new work on an existing branch, update it with the latest `development`. Small changes that aren't a feature (like docs) go straight into `development`.
+9. Every merge goes through a pull request, with a merge commit (never squash, and don't delete the branch). Never merge without the user's OK, each time.
+10. Nothing is pushed without the user's go. Before every push, tell the user the branch, the commits, and the files.
+11. Commit messages are one short line: `type: what changed` (types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`). Commits made by Claude end with the Co-Authored-By line. Commits use the name and email set in git on the user's computer, with real dates.
+12. Keep `README.md` up to date: update it in the same change as the code.
+
+### Code
+13. Naming (only our own names; tools keep theirs): folders and files in lowercase with dashes (`team-card.tsx`); components and types in PascalCase; functions and variables in camelCase; hooks start with `use`; fixed values in UPPER_SNAKE_CASE; database names in snake_case, tables in plural.
+14. All code, comments, and commits in English. Arabic only in the translation files.
+15. Secrets never go into the repo (this file included). They live only in `.env` files (kept out by `.gitignore`) and the hosting and GitHub settings. gitleaks checks every commit once the project is set up.
+16. `src/` follows Feature-Sliced Design: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. A layer imports only from the layers below it. Folders are created only when the first file needs them.
+17. `.gitignore`: tools add their own lines when they're set up; merge them, never replace ours. create-vite overwrites files with the same name, so create the Vite project in a temporary folder and copy its files in.
+
+### Quality
+18. Every feature comes with its automatic tests and screenshot checks on phone, tablet, and desktop, in Arabic (right to left) and English. The organizer screen must work well on every size, touch included.
+19. Before asking the user for an OK, the checks must be green.
+20. Later ideas go in `docs/backlog.md`, one line each: what it is, why it waits, and the date.
+
+## Agreed direction
+
+- React + Vite + TypeScript.
+- Local-first: everything works without an account and without internet. Accounts are optional: a signed-in user's data syncs to a database when online; without an account, data stays on the device only.
+- Fully customizable (rounds, rules, look); themes like Christmas are settings, not separate copies.
+
+## Not decided yet
+
+- The exact libraries (local database, sync backend, hosting).
+- How the Arabic name shows in the app.
