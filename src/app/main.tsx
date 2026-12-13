@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/cairo'
 import './styles/base.css'
 import './styles/organizer.css'
+import { loadCompetition } from '@/entities/competition'
 import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
 import { onRouteChange } from '@/shared/router'
 import { App } from './app'
@@ -20,7 +21,7 @@ document.addEventListener('visibilitychange', () => {
 const root = createRoot(document.getElementById('root')!)
 
 // Read the saved data first, so the first screen already shows it.
-loadMatches().finally(() => {
+Promise.all([loadMatches(), loadCompetition()]).finally(() => {
   root.render(
     <StrictMode>
       <App />

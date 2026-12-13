@@ -20,6 +20,7 @@ import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
 import { hasOtherQuestions } from '../model/sources'
+import { MatchSettingsCard } from './match-settings'
 import { QuestionItem, type DragProps } from './question-item'
 import { QuestionPicker } from './question-picker'
 import './editor.css'
@@ -212,6 +213,8 @@ export function EditorPage({ id }: { id: string }) {
         {saveButton()}
       </div>
 
+      <MatchSettingsCard match={match} />
+
       <section className="card">
         <div className="card__head">
           <h2>
@@ -282,6 +285,19 @@ export function EditorPage({ id }: { id: string }) {
                     >
                       {x.text}
                       <span className="issue__go">{t('goTo')}</span>
+                    </button>
+                  ) : x.goto === 'teams' ? (
+                    <button
+                      className="issue"
+                      type="button"
+                      onClick={() => {
+                        const box = document.querySelector('.team-count--settings')
+                        box?.scrollIntoView({ block: 'center' })
+                        box?.querySelector<HTMLElement>('.seg.is-on')?.focus()
+                      }}
+                    >
+                      {x.text}
+                      <span className="issue__go">{t('goToTeams')}</span>
                     </button>
                   ) : (
                     <span className="issue">{x.text}</span>
