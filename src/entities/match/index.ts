@@ -17,6 +17,7 @@ export {
   dropIfEmpty,
   flushSaves,
   recordResult,
+  importMatches,
 } from './model/store'
 export {
   questionLabel,

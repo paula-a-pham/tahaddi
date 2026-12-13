@@ -154,3 +154,19 @@ export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
   pending.delete(id)
   save(next)
 }
+
+/** Add matches from a file: the same match again replaces it; a new one keeps its number if free, else gets the next one. */
+export function importMatches(list: Match[]) {
+  let all = [...getMatches()]
+  for (const m of list) {
+    const idx = all.findIndex((x) => x.id === m.id)
+    if (idx !== -1) {
+      all[idx] = m
+    } else {
+      const number = !m.number || all.some((x) => x.number === m.number) ? nextNumber(all) : m.number
+      all = [...all, { ...m, number }]
+    }
+  }
+  setMatches(all)
+  for (const m of all) if (list.some((x) => x.id === m.id)) save(m)
+}

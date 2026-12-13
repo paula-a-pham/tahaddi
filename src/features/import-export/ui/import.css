@@ -1,0 +1,19 @@
+/* Import: choose which matches of a file to load */
+.pick-list { display: flex; flex-direction: column; gap: var(--s2); max-height: 50vh; margin-bottom: var(--s4); overflow-y: auto; }
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control-h);
+  padding: var(--s2) var(--s3);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pick:hover { border-color: var(--gold); }
+.pick input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--gold); }
+.pick__name { flex-shrink: 0; }
+.pick__meta { flex: 1; min-width: 0; color: var(--muted); font-size: 0.85rem; }
+.pick--all { margin-bottom: var(--s2); border-style: dashed; background: transparent; }
