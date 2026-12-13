@@ -1,5 +1,5 @@
 import { cleanText } from '@/shared/lib'
-import { isPlayed, questionKey, type Match, type Pool, type Question } from '@/entities/match'
+import { isPlayed, questionKey, type LogEntry, type Match, type Pool, type Question } from '@/entities/match'
 
 export interface SourceQuestion {
   question: Question
@@ -18,13 +18,13 @@ export const questionsWithText = (m: Match): SourceQuestion[] =>
   )
 
 /** Questions teams have already been asked. Matches played before the history was kept count all their main questions. */
-export function playedKeys(matches: Match[], extra: Iterable<string> = []): Set<string> {
-  const keys = new Set<string>(extra)
-  for (const m of matches.filter(isPlayed)) {
-    for (const x of m.log ?? m.main) {
-      if (!('kind' in x && x.kind === 'adjust')) keys.add(questionKey(x as Question))
-    }
+export function playedKeys(matches: Match[], runningLog: LogEntry[] = []): Set<string> {
+  const keys = new Set<string>()
+  const add = (list: (LogEntry | Question)[]) => {
+    for (const x of list) if (!('kind' in x && x.kind === 'adjust')) keys.add(questionKey(x as Question))
   }
+  for (const m of matches.filter(isPlayed)) add(m.log ?? m.main)
+  add(runningLog)
   return keys
 }
 

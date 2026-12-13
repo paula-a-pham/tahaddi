@@ -29,3 +29,26 @@ export async function makeReadyMatch(page: Page) {
   await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.getByText('تم حفظ المباراة وأصبحت جاهزة للبدء ✓')).toBeVisible()
 }
+
+/** A ready match with this many teams, true/false questions ("سؤال N", answer صح), and a question time. */
+export async function makeMatch(page: Page, { teams = 2, main = 2, backup = 4, time = 60 } = {}) {
+  await page.getByRole('button', { name: /مباراة جديدة/ }).click()
+  if (teams !== 2) await page.getByRole('button', { name: `${teams} فرق`, exact: true }).click()
+  if (time !== 60) {
+    await page.getByLabel('وقت السؤال (ثانية)').fill(String(time))
+    await page.getByLabel('وقت السؤال (ثانية)').press('Enter')
+  }
+  for (let i = 1; i <= main; i++) await addTrueFalse(page, 'main', `سؤال ${i}`)
+  await page.locator('.backup-toggle').click()
+  for (let i = 1; i <= backup; i++) await addTrueFalse(page, 'backup', `احتياطي ${i}`)
+  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await expect(page.getByText('تم حفظ المباراة وأصبحت جاهزة للبدء ✓')).toBeVisible()
+}
+
+/** From the home screen: start the last ready match with these team names. */
+export async function startMatch(page: Page, names: string[]) {
+  await page.getByRole('button', { name: 'ابدأ المباراة' }).last().click()
+  for (const [i, name] of names.entries()) await page.getByPlaceholder('اسم الفريق').nth(i).fill(name)
+  await page.getByRole('button', { name: 'انطلاق!' }).click()
+  await expect(page).toHaveURL(/#\/control/)
+}

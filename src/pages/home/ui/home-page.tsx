@@ -10,10 +10,36 @@ import {
   useMatchesStore,
   type Match,
 } from '@/entities/match'
+import { clearGame, getGame, useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import './home.css'
+
+/** Start a ready match (a running one is closed first, after asking). */
+function play(match: Match) {
+  if (getGame() && !confirm(t('confirmDiscard'))) return
+  clearGame()
+  navigate({ name: 'setup', id: match.id })
+}
+
+/** A match is running: go back to it, or close it. */
+function ResumeBanner() {
+  const game = useGameStore((s) => s.game)
+  if (!game) return null
+  return (
+    <div className="banner">
+      <span className="banner__dot" />
+      <span className="banner__text">{t('resumeBanner', { name: matchTitle(game.match) })}</span>
+      <button className="btn btn--gold" type="button" onClick={() => navigate({ name: 'control' })}>
+        <Icon name="play" /> {t('resume')}
+      </button>
+      <button className="btn btn--ghost" type="button" onClick={() => confirm(t('confirmDiscard')) && clearGame()}>
+        {t('discard')}
+      </button>
+    </div>
+  )
+}
 
 function MatchCard({ match }: { match: Match }) {
   const status = statusOf(match)
@@ -37,7 +63,12 @@ function MatchCard({ match }: { match: Match }) {
             <Icon name="edit" /> {t('edit')}
           </button>
         )}
-        {status !== 'draft' && <span className="spacer" />}
+        {status === 'ready' && (
+          <button className="btn btn--gold btn--wide" type="button" onClick={() => play(match)}>
+            <Icon name="play" /> {t('play')}
+          </button>
+        )}
+        {status === 'played' && <span className="spacer" />}
         {status === 'ready' && (
           <button
             className="icon-btn"
@@ -71,6 +102,7 @@ export function HomePage() {
   const matches = useMatchesStore((s) => s.matches)
   return (
     <>
+      <ResumeBanner />
       <div className="page-head">
         <h1 className="page-head__title">
           {t('matches')} <span className="count">{matches.length}</span>
