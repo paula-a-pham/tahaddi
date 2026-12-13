@@ -10,6 +10,7 @@ import {
   useMatchesStore,
   type Match,
 } from '@/entities/match'
+import { ExportAllButton, ExportMatchButton, ImportButton } from '@/features/import-export'
 import { clearGame, getGame, useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
@@ -68,7 +69,11 @@ function MatchCard({ match }: { match: Match }) {
             <Icon name="play" /> {t('play')}
           </button>
         )}
-        {status === 'played' && <span className="spacer" />}
+        {status === 'played' && (
+          <button className="btn btn--wide" type="button" onClick={() => navigate({ name: 'history', id: match.id })}>
+            <Icon name="history" /> {t('viewHistory')}
+          </button>
+        )}
         {status === 'ready' && (
           <button
             className="icon-btn"
@@ -89,6 +94,7 @@ function MatchCard({ match }: { match: Match }) {
         >
           <Icon name="copy" />
         </button>
+        <ExportMatchButton match={match} />
         <button className="icon-btn icon-btn--danger" type="button" onClick={onDelete} title={t('delete')} aria-label={t('delete')}>
           <Icon name="trash" />
         </button>
@@ -107,6 +113,10 @@ export function HomePage() {
         <h1 className="page-head__title">
           {t('matches')} <span className="count">{matches.length}</span>
         </h1>
+        <div className="row">
+          <ImportButton />
+          <ExportAllButton />
+        </div>
       </div>
       <div className="matches">
         <button className="match match--new" type="button" onClick={() => navigate({ name: 'editor', id: createMatch().id })}>

@@ -96,3 +96,17 @@ describe('editing a match', () => {
     expect(getMatches().map((x) => x.id)).toEqual([used.id])
   })
 })
+
+describe('importing matches', () => {
+  it('replaces the same match and numbers a new one after the others when its number is taken', async () => {
+    const { importMatches } = await import('./store')
+    const { normalizeMatch } = await import('./normalize')
+    const a = createMatch()
+    updateMatch(a.id, (m) => m.main.push(createQuestion('essay')))
+    importMatches([normalizeMatch({ id: a.id, number: 1, teamCount: 4 }), normalizeMatch({ id: 'new', number: 1 })])
+    expect(getMatches().map((m) => [m.id, m.number, m.teamCount])).toEqual([
+      [a.id, 1, 4],
+      ['new', 2, 2],
+    ])
+  })
+})

@@ -16,7 +16,7 @@ test('matches list: Arabic, right to left; matches stay after a reload; an empty
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
 
   await makeReadyMatch(page)
-  await page.getByRole('button', { name: 'نسخ' }).click()
+  await page.getByRole('button', { name: 'نسخ', exact: true }).click()
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['المباراة رقم 1', 'المباراة رقم 2'])
   await expect(page.locator('.match--ready')).toHaveCount(1)
   await expect(page.locator('.match--draft')).toHaveCount(1)
