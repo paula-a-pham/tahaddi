@@ -1,0 +1,172 @@
+import { create } from 'zustand'
+import { db } from '@/shared/db'
+import { clone, newId } from '@/shared/lib'
+import { t } from '@/shared/texts'
+import { showToast } from '@/shared/ui'
+import { normalizeMatch } from './normalize'
+import { DEFAULT_SETTINGS, MIN_TEAMS } from './constants'
+import { isPlayed, nextNumber, numberMatches } from './rules'
+import type { LogEntry, Match, MatchResult, MatchSettings } from './types'
+import { canSave } from './validation'
+
+interface MatchesState {
+  matches: Match[]
+  /** False until the saved matches are read from the device. */
+  loaded: boolean
+}
+
+/** All matches, sorted by number. Every change is saved on the device right away. */
+export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded: false }))
+
+const onSaveError = () => showToast(t('storageFull'))
+const save = (m: Match) => {
+  db.matches.put(m).catch(onSaveError)
+}
+
+/* Typing saves often: wait a moment and save the latest version once. */
+const pending = new Map<string, ReturnType<typeof setTimeout>>()
+const saveSoon = (id: string) => {
+  clearTimeout(pending.get(id))
+  pending.set(
+    id,
+    setTimeout(() => {
+      pending.delete(id)
+      const m = findMatch(id)
+      if (m) save(m)
+    }, 300),
+  )
+}
+
+/** Save every change that is still waiting (for example when the page closes). */
+export function flushSaves() {
+  for (const [id, timer] of pending) {
+    clearTimeout(timer)
+    const m = findMatch(id)
+    if (m) save(m)
+  }
+  pending.clear()
+}
+const setMatches = (matches: Match[]) => useMatchesStore.setState({ matches: [...matches].sort((a, b) => a.number - b.number) })
+
+export const getMatches = () => useMatchesStore.getState().matches
+export const findMatch = (id: string) => getMatches().find((m) => m.id === id)
+
+/** Read the saved matches from the device (once, when the app starts). */
+export async function loadMatches() {
+  const rows = await db.matches.toArray()
+  const all = numberMatches(rows.map(normalizeMatch))
+  // A new match left empty (for example the page closed while it was open) isn't kept.
+  const list = all.filter((m) => {
+    if (!isEmptyDraft(m)) return true
+    db.matches.delete(m.id).catch(onSaveError)
+    return false
+  })
+  // Save the ones that were fixed (for example a repeated number).
+  list.forEach((m) => {
+    if (rows.find((r) => r.id === m.id && (r as Match).number !== m.number)) save(m)
+  })
+  useMatchesStore.setState({ matches: list, loaded: true })
+}
+
+/** A new, empty draft with the next number. */
+export function createMatch(): Match {
+  const m = normalizeMatch({ number: nextNumber(getMatches()) })
+  setMatches([...getMatches(), m])
+  save(m)
+  return m
+}
+
+/** An editable copy (a new draft with the next number; a played match's result is not copied). */
+export function duplicateMatch(id: string): Match | null {
+  const src = findMatch(id)
+  if (!src) return null
+  const now = Date.now()
+  const copy: Match = {
+    ...clone(src),
+    id: newId(),
+    number: nextNumber(getMatches()),
+    status: 'draft',
+    lastResult: null,
+    log: null,
+    createdAt: now,
+    updatedAt: now,
+  }
+  copy.main.forEach((q) => (q.id = newId()))
+  copy.backup.forEach((q) => (q.id = newId()))
+  setMatches([...getMatches(), copy])
+  save(copy)
+  return copy
+}
+
+export function deleteMatch(id: string) {
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+  setMatches(getMatches().filter((m) => m.id !== id))
+  db.matches.delete(id).catch(onSaveError)
+}
+
+/** Change a match. Any change to a saved match turns it back into a draft until it's saved again. */
+export function updateMatch(id: string, change: (draft: Match) => void) {
+  const m = findMatch(id)
+  if (!m || isPlayed(m)) return
+  const next = clone(m)
+  change(next)
+  next.status = 'draft'
+  next.updatedAt = Date.now()
+  setMatches(getMatches().map((x) => (x.id === id ? next : x)))
+  saveSoon(id)
+}
+
+/** Save the match as ready to play (only when nothing is missing). */
+export function markReady(id: string): boolean {
+  const m = findMatch(id)
+  if (!m || isPlayed(m) || !canSave(m)) return false
+  const next = { ...m, status: 'ready' as const, updatedAt: Date.now() }
+  setMatches(getMatches().map((x) => (x.id === id ? next : x)))
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+  save(next)
+  return true
+}
+
+/** A new match the organizer opened but wrote nothing in (no questions, default settings, never played). */
+export const isEmptyDraft = (m: Match) =>
+  m.status === 'draft' &&
+  !m.main.length &&
+  !m.backup.length &&
+  !m.lastResult &&
+  m.teamCount === MIN_TEAMS &&
+  (Object.keys(DEFAULT_SETTINGS) as (keyof MatchSettings)[]).every((k) => m.settings[k] === DEFAULT_SETTINGS[k])
+
+/** Delete this match if it's still empty (the organizer left a new match without writing anything). */
+export function dropIfEmpty(id: string) {
+  const m = findMatch(id)
+  if (m && isEmptyDraft(m)) deleteMatch(id)
+}
+
+/** Record how a played match ended. From now on the match is locked. */
+export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
+  const m = findMatch(id)
+  if (!m) return
+  const next: Match = { ...m, lastResult: result, log: clone(log), status: 'ready', updatedAt: Date.now() }
+  setMatches(getMatches().map((x) => (x.id === id ? next : x)))
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+  save(next)
+}
+
+/** Add matches from a file: the same match again replaces it; a new one keeps its number if free, else gets the next one. */
+export function importMatches(list: Match[]) {
+  let all = [...getMatches()]
+  for (const m of list) {
+    const idx = all.findIndex((x) => x.id === m.id)
+    if (idx !== -1) {
+      all[idx] = m
+    } else {
+      const number = !m.number || all.some((x) => x.number === m.number) ? nextNumber(all) : m.number
+      all = [...all, { ...m, number }]
+    }
+  }
+  setMatches(all)
+  for (const m of all) if (list.some((x) => x.id === m.id)) save(m)
+}
