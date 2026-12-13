@@ -4,7 +4,9 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-Being rebuilt from the old app, one feature at a time. Done so far: the matches list (make, copy, and delete matches, saved on the device).
+Being rebuilt from the old app, one feature at a time. Done so far:
+- the matches list (make, copy, and delete matches, saved on the device);
+- the question editor (4 question types, tie-break questions, what is missing before saving, reordering, and copying questions from other matches).
 
 ## Commands
 
@@ -27,10 +29,10 @@ Being rebuilt from the old app, one feature at a time. Done so far: the matches 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
 - `src/`: the app, in Feature-Sliced Design layers. A layer imports only from the layers below it. `@/` points to `src/`.
   - `app/`: start-up and the shared styles.
-  - `pages/`: one folder per screen (`home`).
+  - `pages/`: one folder per screen (`home`, `editor`).
   - `widgets/`: big blocks used by screens (`topbar`).
   - `entities/`: the data and its rules (`match`: the match, its questions, and saving them).
-  - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages), `lib` (small helpers).
+  - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages, dialogs), `router` (which screen is shown, kept in the address), `lib` (small helpers).
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon).
 - `.githooks/`: the git hooks (`pre-commit` runs gitleaks).

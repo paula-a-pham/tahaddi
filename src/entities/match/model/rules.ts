@@ -29,3 +29,7 @@ export function numberMatches(list: Match[]): Match[] {
     return number === m.number ? m : { ...m, number }
   })
 }
+
+const CHOICE_LETTERS = ['أ', 'ب', 'ج', 'د']
+/** The letter shown before a choice (أ، ب، ج، د). */
+export const choiceLetter = (i: number) => CHOICE_LETTERS[i] ?? String(i + 1)

@@ -291,6 +291,8 @@ textarea { min-height: 72px; resize: vertical; }
 /* Contrast: white text on these fills reaches WCAG AA (4.5:1). */
 .btn--good { border-color: #15803d; background: #15803d; }
 .btn--bad { border-color: #dc2626; background: #dc2626; }
+.btn--primary { border-color: #3d5ee0; background: #3d5ee0; }
+.btn--primary:hover:not(:disabled) { border-color: #7d97ff; background: #3554cc; }
 
 /* Touch screens: bigger tap targets. */
 @media (hover: none), (pointer: coarse) {
@@ -307,3 +309,33 @@ textarea { min-height: 72px; resize: vertical; }
   .display-btn { padding: 0 var(--s3); }
   .display-btn > span { display: none; }
 }
+
+/* ---------- dialogs ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 96px var(--s4) var(--s4);
+  background: rgba(5, 8, 22, 0.75);
+}
+
+.modal__box {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--s5);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  animation: enter 0.15s ease-out;
+}
+
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.modal__head h2 { display: flex; align-items: center; gap: var(--s2); }
+.modal__head h2 .ico { color: var(--gold); }
+.modal__box input { color: var(--gold); font-size: 1.1rem; font-weight: 800; }
+.modal__foot { display: flex; justify-content: flex-end; }
+
+.modal__foot { gap: var(--s2); }

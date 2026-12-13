@@ -10,6 +10,7 @@ import {
   useMatchesStore,
   type Match,
 } from '@/entities/match'
+import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import './home.css'
@@ -31,7 +32,23 @@ function MatchCard({ match }: { match: Match }) {
       </p>
       {match.lastResult && <ResultMini result={match.lastResult} />}
       <div className="match__actions">
-        <span className="spacer" />
+        {status === 'draft' && (
+          <button className="btn btn--primary btn--wide" type="button" onClick={() => navigate({ name: 'editor', id: match.id })}>
+            <Icon name="edit" /> {t('edit')}
+          </button>
+        )}
+        {status !== 'draft' && <span className="spacer" />}
+        {status === 'ready' && (
+          <button
+            className="icon-btn"
+            type="button"
+            onClick={() => navigate({ name: 'editor', id: match.id })}
+            title={t('edit')}
+            aria-label={t('edit')}
+          >
+            <Icon name="edit" />
+          </button>
+        )}
         <button
           className="icon-btn"
           type="button"
@@ -60,7 +77,7 @@ export function HomePage() {
         </h1>
       </div>
       <div className="matches">
-        <button className="match match--new" type="button" onClick={() => createMatch()}>
+        <button className="match match--new" type="button" onClick={() => navigate({ name: 'editor', id: createMatch().id })}>
           <span className="match--new__plus">
             <Icon name="plus" />
           </span>
