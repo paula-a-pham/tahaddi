@@ -40,8 +40,10 @@ This file is the source of truth. Claude's memory doesn't move between computers
 - Arabic only, right to left, like the old app.
 - Local-first: everything works without an account and without internet. Accounts are optional: a signed-in user's data syncs to a database when online; without an account, data stays on the device only.
 - Fully customizable (rounds, rules, look); themes like Christmas are settings, not separate copies.
+- Hosting: Vercel, connected to the GitHub repo. `main` is the live site; other branches get preview addresses (decided 2026-12-13).
+- Next, in order: go live, then customization, then installing on phones and tablets with full offline use (PWA) (decided 2026-12-13).
 
 ## Not decided yet
 
-- The exact libraries (local database, sync backend, hosting).
+- The sync backend for optional accounts.
 - How the Arabic name shows in the app.
