@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { canSave, isPlayed, matchTitle, useMatchesStore } from '@/entities/match'
-import { startGame } from '@/features/run-game'
+import { openDisplay, startGame } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
@@ -44,6 +44,7 @@ export function SetupPage({ id }: { id: string }) {
   )
 
   const start = () => {
+    openDisplay()
     if (startGame(id, Array.from({ length: n }, (_, i) => names[i] ?? ''))) navigate({ name: 'control' })
   }
 
@@ -78,6 +79,7 @@ export function SetupPage({ id }: { id: string }) {
         <button className="btn btn--gold btn--huge" type="button" onClick={start}>
           <Icon name="play" /> {t('startMatch')}
         </button>
+        <p className="muted small setup__help">{t('displayHelp')}</p>
       </section>
     </>
   )

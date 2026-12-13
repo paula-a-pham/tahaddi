@@ -1,7 +1,7 @@
 import { HELP_KINDS, choiceLetter, isJudged, questionChoices, questionLabel, rankOrder, type Question } from '@/entities/match'
-import { applyRule, clearGame, rules, useNow, type Game } from '@/features/run-game'
+import { applyRule, clearGame, rules, type Game } from '@/features/run-game'
 import { navigate } from '@/shared/router'
-import { formatTime } from '@/shared/lib'
+import { formatTime, useNow } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
