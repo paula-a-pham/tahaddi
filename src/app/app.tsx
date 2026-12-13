@@ -1,10 +1,15 @@
-import { TEXTS } from '@/shared/texts'
+import { HomePage } from '@/pages/home'
+import { Toast } from '@/shared/ui'
+import { Topbar } from '@/widgets/topbar'
 
 export function App() {
   return (
-    <main className="home">
-      <h1 className="home__title">{TEXTS.appName}</h1>
-      <p className="home__text">{TEXTS.tagline}</p>
-    </main>
+    <>
+      <Topbar />
+      <main className="page">
+        <HomePage />
+      </main>
+      <Toast />
+    </>
   )
 }
