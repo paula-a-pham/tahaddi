@@ -1,8 +1,10 @@
+import { TEXTS } from '@/shared/texts'
+
 export function App() {
   return (
     <main className="home">
-      <h1 className="home__title">Tahaddi</h1>
-      <p className="home__text">A quiz competition app you can make your own.</p>
+      <h1 className="home__title">{TEXTS.appName}</h1>
+      <p className="home__text">{TEXTS.tagline}</p>
     </main>
   )
 }

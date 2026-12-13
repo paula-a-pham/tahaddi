@@ -4,7 +4,7 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-The project is set up (React, Vite, TypeScript). The app shows only a start page for now.
+The project is set up (React, Vite, TypeScript), in Arabic, right to left. The app shows only a start page for now.
 
 ## Commands
 
@@ -24,7 +24,7 @@ The project is set up (React, Vite, TypeScript). The app shows only a start page
 ## Folders
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
-- `src/`: the app, in Feature-Sliced Design layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`). A layer imports only from the layers below it. Only `app` exists so far.
+- `src/`: the app, in Feature-Sliced Design layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`). A layer imports only from the layers below it. So far: `app` (start-up and styles) and `shared/texts` (all the Arabic text the app shows). `@/` points to `src/`.
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon).
 - `.githooks/`: the git hooks (`pre-commit` runs gitleaks).
