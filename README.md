@@ -4,11 +4,28 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-Just started. There's no app code yet.
+The project is set up (React, Vite, TypeScript). The app shows only a start page for now.
+
+## Commands
+
+- `npm install`: install everything.
+- `npm run dev`: run the app at http://localhost:5173.
+- `npm run build`: build the app into `dist/`.
+- `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests.
+- `npm run test:e2e`: browser tests on phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
+
+## Tech stack
+
+- **App:** React 19, TypeScript, Vite, the Cairo font (self-hosted).
+- **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules).
+- **Tests:** Vitest and Testing Library (unit and component), Playwright with axe (browser and accessibility).
 
 ## Folders
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
+- `src/`: the app, in Feature-Sliced Design layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`). A layer imports only from the layers below it. Only `app` exists so far.
+- `e2e/`: the browser tests.
+- `public/`: files served as they are (the icon).
 
 ## Branches and commits
 

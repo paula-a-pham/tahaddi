@@ -11,3 +11,35 @@
 # System files
 .DS_Store
 Thumbs.db
+
+# Vite: logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Vite: build output and dependencies
+node_modules
+dist
+dist-ssr
+*.local
+
+# Vite: editor folders and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/screenshots/
