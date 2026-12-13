@@ -14,7 +14,7 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 
 ## Commands
 
-- `npm install`: install everything, and turn on the git hooks.
+- `npm install`: install everything, and turn on the git hooks (skipped where there is no git, like on Vercel).
 - [gitleaks](https://github.com/gitleaks/gitleaks) must be installed (Windows: `winget install Gitleaks.Gitleaks`). Before every commit it checks the changes for secrets, and blocks the commit if it finds one.
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
@@ -41,6 +41,10 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon, and the sounds in `sounds/`).
 - `.githooks/`: the git hooks (`pre-commit` runs gitleaks).
+
+## Hosting
+
+Vercel, connected to this repo: `main` is the live site, and every other branch gets its own preview address. Vercel finds the Vite setup by itself (build: `npm run build`, output: `dist/`, with `index.html` for the organizer and `display.html` for the audience screen).
 
 ## Branches and commits
 
