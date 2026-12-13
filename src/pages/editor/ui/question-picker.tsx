@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { StatusBadge, getMatches, matchTitle, normalizeQuestion, questionKey, updateMatch, type Pool } from '@/entities/match'
+import { StatusBadge, getMatches, matchTitle, normalizeQuestion, questionKey, updateMatch, type LogEntry, type Pool } from '@/entities/match'
 import { clone, newId, searchText } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon, Modal, showToast } from '@/shared/ui'
@@ -9,8 +9,8 @@ import './question-picker.css'
 interface QuestionPickerProps {
   matchId: string
   pool: Pool
-  /** Questions asked in the running match (they count as played). */
-  extraPlayed?: Iterable<string>
+  /** What happened so far in the running match (its questions count as played). */
+  extraPlayed?: LogEntry[]
   onClose: () => void
   /** Called with the ids of the added copies. */
   onAdded: (ids: string[]) => void

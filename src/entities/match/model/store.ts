@@ -6,7 +6,7 @@ import { showToast } from '@/shared/ui'
 import { normalizeMatch } from './normalize'
 import { DEFAULT_SETTINGS, MIN_TEAMS } from './constants'
 import { isPlayed, nextNumber, numberMatches } from './rules'
-import type { Match, MatchSettings } from './types'
+import type { LogEntry, Match, MatchResult, MatchSettings } from './types'
 import { canSave } from './validation'
 
 interface MatchesState {
@@ -142,4 +142,15 @@ export const isEmptyDraft = (m: Match) =>
 export function dropIfEmpty(id: string) {
   const m = findMatch(id)
   if (m && isEmptyDraft(m)) deleteMatch(id)
+}
+
+/** Record how a played match ended. From now on the match is locked. */
+export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
+  const m = findMatch(id)
+  if (!m) return
+  const next: Match = { ...m, lastResult: result, log: clone(log), status: 'ready', updatedAt: Date.now() }
+  setMatches(getMatches().map((x) => (x.id === id ? next : x)))
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+  save(next)
 }

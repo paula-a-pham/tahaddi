@@ -16,6 +16,7 @@ import {
   type Pool,
   type Question,
 } from '@/entities/match'
+import { useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
@@ -55,6 +56,7 @@ export function EditorPage({ id }: { id: string }) {
   const [handleDown, setHandleDown] = useState<string | null>(null)
   const [dropMark, setDropMark] = useState<{ id: string; after: boolean } | null>(null)
 
+  const gameLog = useGameStore((s) => s.game?.log)
   const missing = !match
   const played = !!match && isPlayed(match)
   useEffect(() => {
@@ -327,6 +329,7 @@ export function EditorPage({ id }: { id: string }) {
         <QuestionPicker
           matchId={id}
           pool={picker}
+          extraPlayed={gameLog}
           onClose={() => setPicker(null)}
           onAdded={(ids) => {
             setOpenId(null)

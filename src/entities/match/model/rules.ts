@@ -1,5 +1,5 @@
 import { t } from '@/shared/texts'
-import type { Match, MatchStatus } from './types'
+import type { Match, MatchStatus, Question } from './types'
 
 /** A played match is locked: it can only be viewed (history) or copied. */
 export const isPlayed = (m: Match) => !!m.lastResult
@@ -33,3 +33,7 @@ export function numberMatches(list: Match[]): Match[] {
 const CHOICE_LETTERS = ['أ', 'ب', 'ج', 'د']
 /** The letter shown before a choice (أ، ب، ج، د). */
 export const choiceLetter = (i: number) => CHOICE_LETTERS[i] ?? String(i + 1)
+
+/** The choices as shown: the two words for true/false, the written choices for multiple choice, none otherwise. */
+export const questionChoices = (q: Pick<Question, 'type' | 'choices'>): string[] =>
+  q.type === 'tf' ? [t('true'), t('false')] : q.type === 'mcq' ? q.choices : []
