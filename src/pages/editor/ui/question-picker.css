@@ -1,0 +1,47 @@
+/* Add questions from other matches */
+.add-row__import { margin-inline-start: auto; }
+.modal--picker { padding-top: var(--s5); padding-bottom: var(--s5); }
+.modal--picker .modal__box { display: flex; flex-direction: column; gap: var(--s3); max-width: 820px; max-height: 100%; }
+.modal--picker .modal__head { margin-bottom: 0; }
+.modal--picker .modal__box > * { flex-shrink: 0; }
+.modal--picker .qi-list { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--s2); min-height: 0; overflow-y: auto; }
+.modal--picker input[type="text"] { color: inherit; font-size: 1rem; font-weight: 600; }
+.modal--picker input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--gold); cursor: pointer; }
+.modal--picker input[type="checkbox"]:disabled { cursor: default; }
+.qi-match { flex-shrink: 0; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.qi-match__head { display: flex; align-items: center; gap: var(--s3); padding-inline-start: var(--s3); }
+.qi-match__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  padding: var(--s2) 0;
+  padding-inline-end: var(--s3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.qi-match__toggle .q-chevron { margin-inline-start: auto; }
+.qi-match.is-open .q-chevron { color: var(--gold); transform: rotate(180deg); }
+.qi-match__list { display: none; border-top: var(--bw) solid var(--line); }
+.qi-match.is-open .qi-match__list { display: block; }
+.qi-q { display: flex; align-items: center; gap: var(--s3); min-height: var(--control-h); padding: var(--s2) var(--s3); cursor: pointer; }
+.qi-q + .qi-q { border-top: var(--bw) solid var(--line); }
+.qi-q:hover:not(.is-dup) { background: var(--surface-3); }
+.qi-q__text { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.qi-q .badge { flex-shrink: 0; }
+.qi-q.is-dup { cursor: default; }
+.qi-q.is-dup .qi-q__text { color: var(--muted); }
+.qi-played { background: var(--warn-soft); color: #fbbf24; }
+@media (max-width: 700px) {
+  .qi-q { flex-wrap: wrap; }
+  .qi-q__text { flex-basis: 60%; }
+}
+
+
+@media (hover: none), (pointer: coarse) {
+  .qi-match__head input[type="checkbox"] { width: 24px; height: 24px; }
+}

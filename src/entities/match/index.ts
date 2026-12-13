@@ -1,7 +1,8 @@
 export * from './model/types'
 export * from './model/constants'
 export { normalizeMatch, normalizeQuestion, createQuestion, hasChoices, isJudged } from './model/normalize'
-export { isPlayed, statusOf, matchTitle, rankOrder, nextNumber } from './model/rules'
+export { isPlayed, statusOf, matchTitle, rankOrder, nextNumber, choiceLetter } from './model/rules'
+export { questionKey } from './model/question-key'
 export {
   useMatchesStore,
   getMatches,
@@ -10,6 +11,20 @@ export {
   createMatch,
   duplicateMatch,
   deleteMatch,
+  updateMatch,
+  markReady,
+  isEmptyDraft,
+  dropIfEmpty,
+  flushSaves,
 } from './model/store'
+export {
+  questionLabel,
+  questionIssues,
+  isQuestionComplete,
+  matchIssues,
+  canSave,
+  tieQuestions,
+  type MatchIssue,
+} from './model/validation'
 export { StatusBadge } from './ui/status-badge'
 export { ResultMini } from './ui/result-mini'

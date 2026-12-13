@@ -3,8 +3,19 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/cairo'
 import './styles/base.css'
 import './styles/organizer.css'
-import { loadMatches } from '@/entities/match'
+import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
+import { onRouteChange } from '@/shared/router'
 import { App } from './app'
+
+// Leaving the editor of a new match without writing anything: don't keep it.
+onRouteChange((from, to) => {
+  if (from.name === 'editor' && !(to.name === 'editor' && to.id === from.id)) dropIfEmpty(from.id)
+})
+// Save what is still waiting when the page is hidden or closed.
+addEventListener('pagehide', flushSaves)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSaves()
+})
 
 const root = createRoot(document.getElementById('root')!)
 

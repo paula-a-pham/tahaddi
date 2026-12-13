@@ -1,29 +1,27 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { checkScreen, makeReadyMatch } from './helpers.ts'
 
-/** No sideways scrolling, no accessibility problems, and a screenshot to look at. */
-async function checkScreen(page: Page, name: string, project: string) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(0)
-  const axe = await new AxeBuilder({ page }).analyze()
-  expect(axe.violations).toEqual([])
-  await page.screenshot({ path: `screenshots/${project}/${name}.png`, fullPage: true })
-}
-
-test('matches list: Arabic, right to left, makes matches that stay after a reload', async ({ page }, testInfo) => {
+test('matches list: Arabic, right to left; matches stay after a reload; an empty new match is not kept', async ({ page }, info) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page).toHaveTitle(/تحدّي/)
   await expect(page.getByText('جهّز أول مباراة')).toBeVisible()
-  await checkScreen(page, 'home-empty', testInfo.project.name)
+  await checkScreen(page, 'home-empty', info)
 
+  // A new match opens the editor; leaving it empty doesn't keep it.
   await page.getByRole('button', { name: /مباراة جديدة/ }).click()
-  await page.getByRole('button', { name: /مباراة جديدة/ }).click()
-  await page.getByRole('button', { name: 'نسخ' }).first().click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['المباراة رقم 1', 'المباراة رقم 2', 'المباراة رقم 3'])
+  await expect(page).toHaveURL(/#\/editor\//)
+  await page.getByRole('button', { name: /رجوع/ }).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
+
+  await makeReadyMatch(page)
+  await page.getByRole('button', { name: 'نسخ' }).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['المباراة رقم 1', 'المباراة رقم 2'])
+  await expect(page.locator('.match--ready')).toHaveCount(1)
+  await expect(page.locator('.match--draft')).toHaveCount(1)
 
   await page.reload()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3)
-  await checkScreen(page, 'home', testInfo.project.name)
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2)
+  await checkScreen(page, 'home', info)
 })

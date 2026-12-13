@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+import { addTrueFalse, checkScreen, makeReadyMatch } from './helpers.ts'
+
+test('editor: questions of every type, what is missing, moving, saving, and picking from another match', async ({ page }, info) => {
+  await page.goto('/')
+  await makeReadyMatch(page)
+
+  await page.getByRole('button', { name: /مباراة جديدة/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'المباراة رقم 2' })).toBeVisible()
+  await expect(page.locator('#problems')).toContainText('أضف سؤالاً واحداً على الأقل')
+  await expect(page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' })).toBeDisabled()
+
+  // Multiple choice: 4 choices, pick the correct one.
+  await page.locator('.add-row--main').getByRole('button', { name: 'اختيار من متعدد' }).click()
+  const mcq = page.locator('.q-item.is-open')
+  await expect(mcq.getByPlaceholder('اكتب السؤال هنا…')).toBeFocused()
+  await mcq.getByPlaceholder('اكتب السؤال هنا…').fill('ما عاصمة مصر؟')
+  for (const [i, text] of ['القاهرة', 'الإسكندرية', 'أسوان', 'Luxor'].entries()) {
+    await mcq.locator('.choice-row').nth(i).locator('input[type="text"]').fill(text)
+  }
+  await mcq.locator('.choice-radio').first().click()
+  await expect(mcq.locator('.choice-row').first()).toHaveClass(/is-correct/)
+  await checkScreen(page, 'editor-mcq', info)
+
+  // Complete: needs its answer.
+  await page.locator('.add-row--main').getByRole('button', { name: 'أكمل' }).click()
+  await page.locator('.q-item.is-open').getByPlaceholder('اكتب السؤال هنا…').fill('عاصمة فرنسا هي ____')
+  await expect(page.locator('#problems')).toContainText('سؤال 2: اكتب الإجابة الصحيحة')
+  await page.locator('.q-item.is-open').getByPlaceholder('اكتب الإجابة الصحيحة…').fill('باريس')
+  await expect(page.locator('#problems')).not.toContainText('سؤال 2')
+
+  // Move the second question up.
+  await page.locator('.q-item.is-open').getByRole('button', { name: /نقل لأعلى/ }).click()
+  await expect(page.locator('.q-list').first().locator('.q-preview')).toHaveText(['عاصمة فرنسا هي ____', 'ما عاصمة مصر؟'])
+
+  // Tie-break questions, then save.
+  await page.locator('.backup-toggle').click()
+  for (let i = 1; i <= 4; i++) await addTrueFalse(page, 'backup', `احتياطي ${i}`)
+  await checkScreen(page, 'editor', info)
+
+  // Pick questions from match 1.
+  await page.locator('.add-row--main').getByRole('button', { name: /استيراد من مباراة أخرى/ }).click()
+  const picker = page.getByRole('dialog', { name: 'استيراد أسئلة من مباراة أخرى' })
+  await picker.getByRole('button', { name: /المباراة رقم 1/ }).click()
+  await picker.getByText('الشمس نجم').click()
+  await picker.getByText('القمر كوكب').click()
+  await checkScreen(page, 'editor-picker', info, { fullPage: false })
+  await picker.getByRole('button', { name: 'إضافة (2)' }).click()
+  await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(4)
+
+  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await expect(page.locator('.match--ready')).toHaveCount(2)
+})
