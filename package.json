@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run lint:fsd && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run lint:fsd && npm run test",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.1",

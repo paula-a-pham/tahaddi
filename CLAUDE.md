@@ -25,7 +25,7 @@ This file is the source of truth. Claude's memory doesn't move between computers
 ### Code
 13. Naming (only our own names; tools keep theirs): folders and files in lowercase with dashes (`team-card.tsx`); components and types in PascalCase; functions and variables in camelCase; hooks start with `use`; fixed values in UPPER_SNAKE_CASE; database names in snake_case, tables in plural.
 14. All code, comments, and commits in English. Arabic only in the translation files.
-15. Secrets never go into the repo (this file included). They live only in `.env` files (kept out by `.gitignore`) and the hosting and GitHub settings. gitleaks checks every commit once the project is set up.
+15. Secrets never go into the repo (this file included). They live only in `.env` files (kept out by `.gitignore`) and the hosting and GitHub settings. gitleaks checks every commit (`.githooks/pre-commit`, turned on by `npm install`) and blocks it if it finds a secret.
 16. `src/` follows Feature-Sliced Design: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. A layer imports only from the layers below it. Folders are created only when the first file needs them.
 17. `.gitignore`: tools add their own lines when they're set up; merge them, never replace ours. create-vite overwrites files with the same name, so create the Vite project in a temporary folder and copy its files in.
 
