@@ -24,19 +24,20 @@ This file is the source of truth. Claude's memory doesn't move between computers
 
 ### Code
 13. Naming (only our own names; tools keep theirs): folders and files in lowercase with dashes (`team-card.tsx`); components and types in PascalCase; functions and variables in camelCase; hooks start with `use`; fixed values in UPPER_SNAKE_CASE; database names in snake_case, tables in plural.
-14. All code, comments, and commits in English. Arabic only in the translation files.
+14. The app is in Arabic only, right to left (no English in the app). All screen text lives in one texts file, so wording is easy to change. Code, comments, and commits are in English.
 15. Secrets never go into the repo (this file included). They live only in `.env` files (kept out by `.gitignore`) and the hosting and GitHub settings. gitleaks checks every commit (`.githooks/pre-commit`, turned on by `npm install`) and blocks it if it finds a secret.
 16. `src/` follows Feature-Sliced Design: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. A layer imports only from the layers below it. Folders are created only when the first file needs them.
 17. `.gitignore`: tools add their own lines when they're set up; merge them, never replace ours. create-vite overwrites files with the same name, so create the Vite project in a temporary folder and copy its files in.
 
 ### Quality
-18. Every feature comes with its automatic tests and screenshot checks on phone, tablet, and desktop, in Arabic (right to left) and English. The organizer screen must work well on every size, touch included.
+18. Every feature comes with its automatic tests and screenshot checks on phone, tablet, and desktop, in Arabic, right to left. The organizer screen must work well on every size, touch included.
 19. Before asking the user for an OK, the checks must be green.
 20. Later ideas go in `docs/backlog.md`, one line each: what it is, why it waits, and the date.
 
 ## Agreed direction
 
 - React + Vite + TypeScript.
+- Arabic only, right to left, like the old app.
 - Local-first: everything works without an account and without internet. Accounts are optional: a signed-in user's data syncs to a database when online; without an account, data stays on the device only.
 - Fully customizable (rounds, rules, look); themes like Christmas are settings, not separate copies.
 

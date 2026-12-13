@@ -1,6 +1,6 @@
 # Tahaddi
 
-A quiz competition app that anyone can customize. It works without internet and without an account; an optional account syncs your data when you're online. Arabic and English.
+A quiz competition app that anyone can customize. It works without internet and without an account; an optional account syncs your data when you're online. The app is in Arabic.
 
 ## Status
 
