@@ -4,7 +4,7 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-The project is set up (React, Vite, TypeScript), in Arabic, right to left. The app shows only a start page for now.
+Being rebuilt from the old app, one feature at a time. Done so far: the matches list (make, copy, and delete matches, saved on the device).
 
 ## Commands
 
@@ -18,13 +18,19 @@ The project is set up (React, Vite, TypeScript), in Arabic, right to left. The a
 ## Tech stack
 
 - **App:** React 19, TypeScript, Vite, the Cairo font (self-hosted).
+- **Data on the device:** Dexie (IndexedDB) for saved data, Zustand for what the screens show.
 - **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules), gitleaks (secrets).
 - **Tests:** Vitest and Testing Library (unit and component), Playwright with axe (browser and accessibility).
 
 ## Folders
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
-- `src/`: the app, in Feature-Sliced Design layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`). A layer imports only from the layers below it. So far: `app` (start-up and styles) and `shared/texts` (all the Arabic text the app shows). `@/` points to `src/`.
+- `src/`: the app, in Feature-Sliced Design layers. A layer imports only from the layers below it. `@/` points to `src/`.
+  - `app/`: start-up and the shared styles.
+  - `pages/`: one folder per screen (`home`).
+  - `widgets/`: big blocks used by screens (`topbar`).
+  - `entities/`: the data and its rules (`match`: the match, its questions, and saving them).
+  - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages), `lib` (small helpers).
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon).
 - `.githooks/`: the git hooks (`pre-commit` runs gitleaks).
