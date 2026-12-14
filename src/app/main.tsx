@@ -8,7 +8,10 @@ import { loadCompetition } from '@/entities/competition'
 import { applyLook, loadLook, useLookStore } from '@/entities/look'
 import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
 import { loadGame, startDisplayLink } from '@/features/run-game'
-import { unlockSound } from '@/shared/lib'
+import { unlockSound, watchInstall } from '@/shared/lib'
+import { t } from '@/shared/texts'
+import { showToast } from '@/shared/ui'
+import { registerSW } from 'virtual:pwa-register'
 import { onRouteChange } from '@/shared/router'
 import { App } from './app'
 
@@ -21,6 +24,13 @@ addEventListener('pagehide', flushSaves)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushSaves()
 })
+
+// Works without internet: the files are saved on the device. A new version is used the next time the app opens.
+registerSW({
+  onOfflineReady: () => showToast(t('offlineReady')),
+  onNeedRefresh: () => showToast(t('updateReady')),
+})
+watchInstall()
 
 // Browsers play sound only after the first click.
 document.addEventListener('pointerdown', unlockSound)

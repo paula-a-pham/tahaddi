@@ -44,6 +44,7 @@ This file is the source of truth. Claude's memory doesn't move between computers
 - Helps are chosen per match, in the match settings, from 4 fixed helps: استشارة صديق، فتح الكتاب، تلميح (the organizer says the hint out loud)، وقت إضافي. Names and icons are fixed. Each team uses each help once per match; every help adds the extra time and gives the points with a help (decided 2026-12-14).
 - Hosting: Vercel, connected to the GitHub repo. `main` is the live site; other branches get preview addresses (decided 2026-12-13).
 - Next, in order: go live, then customization, then installing on phones and tablets with full offline use (PWA) (decided 2026-12-13).
+- PWA: every file is saved on the first visit; a new version waits and is used the next time the app opens (never reloads during a match); the install button is in the settings, with the Share-menu steps on iPhone (decided 2026-12-14).
 
 ## Not decided yet
 

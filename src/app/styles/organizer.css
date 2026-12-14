@@ -343,6 +343,8 @@ textarea { min-height: 72px; resize: vertical; }
 /* The dialog always fits the screen: nearer the top on short screens, and only its box scrolls when it is taller. */
 .modal { padding-top: min(96px, 8vh); }
 .modal__box { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* The buttons stay in view at the bottom while the box scrolls. */
+.modal__box > .modal__foot { position: sticky; bottom: calc(-1 * var(--s5)); margin: 0 calc(-1 * var(--s5)) calc(-1 * var(--s5)); padding: var(--s3) var(--s5) var(--s5); background: var(--surface); }
 
 /* With a logo, the badge shows the picture itself. */
 .brand__logo:has(.brand-mark) { background: transparent; }
