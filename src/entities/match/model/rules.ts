@@ -1,5 +1,6 @@
 import { t } from '@/shared/texts'
-import type { Match, MatchStatus, Question } from './types'
+import { HELP_ICONS } from './constants'
+import type { HelpKind, Match, MatchStatus, Question } from './types'
 
 /** A played match is locked: it can only be viewed (history) or copied. */
 export const isPlayed = (m: Match) => !!m.lastResult
@@ -37,3 +38,6 @@ export const choiceLetter = (i: number) => CHOICE_LETTERS[i] ?? String(i + 1)
 /** The choices as shown: the two words for true/false, the written choices for multiple choice, none otherwise. */
 export const questionChoices = (q: Pick<Question, 'type' | 'choices'>): string[] =>
   q.type === 'tf' ? [t('true'), t('false')] : q.type === 'mcq' ? q.choices : []
+
+/** A help's name and icon. */
+export const helpInfo = (kind: HelpKind) => ({ id: kind, name: t(`help_${kind}`), icon: HELP_ICONS[kind] })

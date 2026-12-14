@@ -1,4 +1,4 @@
-import { isJudged, matchTitle, questionChoices, type Match } from '@/entities/match'
+import { helpInfo, isJudged, matchTitle, questionChoices, type Match } from '@/entities/match'
 import * as rules from './rules'
 import type { Game } from './types'
 import type { View, ViewLook } from '@/shared/display-protocol'
@@ -32,6 +32,7 @@ export function buildView(game: Game | null, matches: Match[], competition: stri
     noBackup: game.noBackup,
     tbTeams: game.tbTeams ? [...game.tbTeams] : null,
     helpTime: game.match.settings.helpTime,
+    helps: game.match.helps.map(helpInfo),
     teams: game.teams.map((tm) => ({ name: tm.name, score: tm.score, helps: { ...tm.helps } })),
     tiles: game.match[game.pool].map((_, i) => game.opened[game.pool].includes(i)),
     q:

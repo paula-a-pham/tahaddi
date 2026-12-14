@@ -13,7 +13,8 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
 
 Customization so far:
-- the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it.
+- the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it;
+- the helps (match settings): each match chooses which of 4 helps teams get: استشارة صديق، فتح الكتاب، تلميح، وقت إضافي. Matches made before keep the two old ones.
 
 ## Commands
 
@@ -22,6 +23,7 @@ Customization so far:
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
 - `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests (including a check that every stylesheet closes its blocks).
+- `npx playwright test e2e/tour.spec.ts`: a screenshot of every screen in both themes at every size, in `screenshots/<size>/tour/`, to look at before a release.
 - `npm run test:e2e`: builds the app, then runs browser tests on it at phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
 
 ## Tech stack

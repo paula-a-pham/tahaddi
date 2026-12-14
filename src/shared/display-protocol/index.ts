@@ -10,7 +10,15 @@ export const PING_TIMEOUT_MS = 4000
 
 export type ViewPhase = 'board' | 'question' | 'reveal' | 'timeout' | 'result' | 'tie' | 'finished'
 export type ViewFxName = 'start' | 'open' | 'help' | 'reveal' | 'correct' | 'wrong' | 'timeout' | 'tie' | 'winner'
-export type ViewHelp = 'friend' | 'book'
+/** A help's id. */
+export type ViewHelp = string
+
+/** A help as the audience sees it: its name and icon. */
+export interface ViewHelpInfo {
+  id: string
+  name: string
+  icon: 'friend' | 'book' | 'hint' | 'timer'
+}
 export type ViewQuestionType = 'tf' | 'mcq' | 'complete' | 'essay'
 
 export interface ResultRow {
@@ -64,6 +72,8 @@ export interface GameView {
   noBackup: boolean
   tbTeams: number[] | null
   helpTime: number
+  /** The match's helps, in order. */
+  helps: ViewHelpInfo[]
   teams: { name: string; score: number; helps: Record<ViewHelp, boolean> }[]
   /** One per question on the board: true = already opened. */
   tiles: boolean[]

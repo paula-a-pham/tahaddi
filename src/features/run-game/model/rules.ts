@@ -1,5 +1,4 @@
 import {
-  HELP_KINDS,
   isJudged,
   questionChoices,
   tieQuestions,
@@ -26,7 +25,7 @@ export function newGame(match: Match, names: string[]): Game {
     teams: names.map((name, i) => ({
       name: name.trim() || t('defaultTeam', { n: i + 1 }),
       score: 0,
-      helps: Object.fromEntries(HELP_KINDS.map((k) => [k, true])) as Record<HelpKind, boolean>,
+      helps: Object.fromEntries(match.helps.map((k) => [k, true])) as Record<HelpKind, boolean>,
     })),
     turn: 0,
     pool: 'main',
@@ -107,7 +106,7 @@ export function openQuestion(g: Game, i: number, now: number): FxName | null {
 
 export function useHelp(g: Game, kind: HelpKind): FxName | null {
   const gq = g.q
-  if (g.phase !== 'question' || !gq || !g.teams[gq.team].helps[kind]) return null
+  if (g.phase !== 'question' || !gq || !g.teams[gq.team].helps[kind] || !g.match.helps.includes(kind)) return null
   g.teams[gq.team].helps[kind] = false
   gq.helpsUsed.push(kind)
   const extra = g.match.settings.helpTime * 1000

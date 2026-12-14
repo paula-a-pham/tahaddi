@@ -113,3 +113,10 @@ button:disabled {
   height: 1em;
   object-fit: contain;
 }
+
+/* Fields with dir="auto" follow what is typed (English left to right, Arabic right to left).
+   An empty field has no text to follow, so it stays right to left, with its Arabic placeholder on the right. */
+input[dir='auto']:placeholder-shown,
+textarea[dir='auto']:placeholder-shown {
+  direction: rtl; /* not text-align: centered fields (team names) stay centered */
+}
