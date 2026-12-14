@@ -5,3 +5,7 @@ This directory holds the local configuration for your Supabase project, along wi
 Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
+
+## Email texts
+
+`templates/` holds the Arabic emails (activation and new password). They are set by hand in Supabase → Authentication → Emails → Templates; the subject is in the first line of each file.

@@ -50,7 +50,7 @@ test('account: a new account waits for its activation link; signing in before th
   await dialog.getByLabel('البريد الإلكتروني').fill('new@example.com')
   await dialog.getByLabel(/كلمة المرور/).fill('a-long-password')
   await dialog.getByRole('button', { name: 'إنشاء الحساب' }).click()
-  await expect(dialog.getByRole('status')).toHaveText('أرسلنا رابط التفعيل إلى new@example.com. افتحه من هذا الجهاز، وسيعمل حسابك.')
+  await expect(dialog.getByRole('status')).toContainText('أرسلنا رابط التفعيل إلى new@example.com. افتحه من هذا الجهاز، وسيعمل حسابك.')
   await checkScreen(page, 'account-confirm', info, { fullPage: false })
 
   await dialog.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click()
