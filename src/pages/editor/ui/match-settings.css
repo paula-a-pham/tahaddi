@@ -6,16 +6,6 @@
 /* team count: 2 / 3 / 4 */
 .team-count { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s5); }
 .team-count__label { margin-inline-end: var(--s2); color: var(--muted); font-weight: 700; }
-.seg {
-  height: var(--control-h);
-  padding: 0 var(--s4);
-  border: var(--bw) solid var(--line-strong);
-  border-radius: var(--r);
-  background: var(--surface-2);
-  font-weight: 800;
-}
-.seg:hover { border-color: var(--gold); }
-.seg.is-on { border-color: var(--gold); background: var(--gold); color: var(--gold-ink); }
 .team-count--settings { display: flex; flex-wrap: wrap; margin: 0 0 var(--s4); }
 
 @media (max-width: 860px) {

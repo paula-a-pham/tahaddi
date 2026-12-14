@@ -156,18 +156,27 @@ export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
   save(next)
 }
 
-/** Add matches from a file: the same match again replaces it; a new one keeps its number if free, else gets the next one. */
-export function importMatches(list: Match[]) {
-  let all = [...getMatches()]
+/**
+ * Add matches from a file. For a match that is already in the app (same id), the organizer chooses:
+ * replace it (its number stays), or add the file's copy as a new match (new id). A new match keeps its number if free,
+ * else gets the next one.
+ */
+export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()) {
+  const all = [...getMatches()]
+  const changed: Match[] = []
   for (const m of list) {
-    const idx = all.findIndex((x) => x.id === m.id)
-    if (idx !== -1) {
-      all[idx] = m
-    } else {
-      const number = !m.number || all.some((x) => x.number === m.number) ? nextNumber(all) : m.number
-      all = [...all, { ...m, number }]
+    const at = all.findIndex((x) => x.id === m.id)
+    if (at !== -1 && replaceIds.has(m.id)) {
+      all[at] = { ...m, number: all[at].number }
+      changed.push(all[at])
+      continue
     }
+    const copy = at !== -1 ? { ...m, id: newId() } : m
+    const number = !copy.number || all.some((x) => x.number === copy.number) ? nextNumber(all) : copy.number
+    const next = { ...copy, number }
+    all.push(next)
+    changed.push(next)
   }
   setMatches(all)
-  for (const m of all) if (list.some((x) => x.id === m.id)) save(m)
+  changed.forEach(save)
 }
