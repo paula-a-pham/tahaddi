@@ -18,6 +18,10 @@ export {
   flushSaves,
   recordResult,
   importMatches,
+  applyRemoteMatch,
+  applyRemoteDelete,
+  fixNumbers,
+  clearMatches,
 } from './model/store'
 export {
   questionLabel,

@@ -48,9 +48,9 @@ This file is the source of truth. Claude's memory doesn't move between computers
 - Releases: work collects in `development`. Merge `development` into `main` only when the user says to release, and release everything together (decided 2026-12-14).
 - Next, in order: go live, then customization, then installing on phones and tablets with full offline use (PWA) (decided 2026-12-13).
 - Loading a match that is already in the app (same id) asks the organizer, per match: replace it (it keeps its number), or add the file's copy as a new match with the next free number. "Add as new" is chosen at first (decided 2026-12-14).
+- Accounts (decided 2026-12-14): Supabase (project `tahaddi`, Europe). Sign-in with email and password; the email must be confirmed (an activation link, so only real emails get accounts), and "forgot password" sends a link too. Emails go through the user's Gmail (custom SMTP in Supabase, app password; Brevo was preferred but its phone check failed). The account holds the matches and the settings (competition name, app name, theme, logo); a running match stays on its device. Sync: changes upload in the background, the newest change wins, deletes sync too. Signing in on a device with matches made without an account asks: add them, or remove them from the device. Signing out removes the account's data from the device. The publishable key lives in `.env.local` and Vercel's settings, never the secret key.
 - PWA: every file is saved on the first visit; a new version waits and is used the next time the app opens (never reloads during a match); the install button is in the settings, with the Share-menu steps on iPhone (decided 2026-12-14).
 
 ## Not decided yet
 
-- The online service for optional accounts and sync (Supabase suggested).
 - How the Arabic name shows in the app.
