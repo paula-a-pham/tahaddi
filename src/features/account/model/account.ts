@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { setCompetition } from '@/entities/competition'
 import { DEFAULT_LOOK, updateLook } from '@/entities/look'
 import { clearMatches, getMatches } from '@/entities/match'
-import { supabase } from '@/shared/api'
+import { supabase, takeResetLink } from '@/shared/api'
 import { SETTINGS_UPDATED_AT, db } from '@/shared/db'
 import { markAllForUpload, pendingCount, syncOnce, useSyncStore } from './sync'
 import { supabaseRemote, type Remote } from './remote'
@@ -122,6 +122,8 @@ export async function startAccount() {
     }
   })
   const { data } = await supabase.auth.getSession()
+  // Opened from the "forgot password" email: ask for the new password.
+  if (takeResetLink() && data.session) useAccountStore.setState({ recovering: true })
   if (data.session) await onSignedIn(data.session.user.id, data.session.user.email ?? null)
 
   db.changes.hook('creating', syncSoon)
@@ -186,7 +188,7 @@ export const resendActivation = (email: string) =>
 
 /** Email a link to set a new password; it opens the app again. */
 export const sendPasswordReset = (email: string) =>
-  run(() => supabase!.auth.resetPasswordForEmail(email, { redirectTo: backToApp() }))
+  run(() => supabase!.auth.resetPasswordForEmail(email, { redirectTo: `${backToApp()}?reset=1` }))
 
 export async function setNewPassword(password: string) {
   const error = await run(() => supabase!.auth.updateUser({ password }))

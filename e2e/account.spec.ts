@@ -59,3 +59,32 @@ test('account: a new account waits for its activation link; signing in before th
   await dialog.getByRole('button', { name: 'إعادة إرسال رابط التفعيل' }).click()
   await expect(page.getByText('أعدنا إرسال رابط التفعيل.')).toBeVisible()
 })
+
+// A fake signed-in session and fake Supabase replies: nothing reaches the real project.
+test('account: the forgot-password link asks for the new password', async ({ page }) => {
+  await page.route('**/rest/v1/**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/auth/v1/user', (route) => route.fulfill({ json: { id: 'u1', email: 'me@example.com' } }))
+  await page.addInitScript(() => {
+    const now = Math.floor(Date.now() / 1000)
+    const session = {
+      access_token: ['fake', btoa('{"sub":"u1"}'), 'token'].join('.'), // a made-up sign-in, never sent anywhere
+      refresh_token: 'r',
+      token_type: 'bearer',
+      expires_in: 3600,
+      expires_at: now + 3600,
+      user: { id: 'u1', email: 'me@example.com', aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' },
+    }
+    localStorage.setItem('sb-nlnyrkrfbsjhtwbjylsw-auth-token', JSON.stringify(session))
+  })
+  await page.goto('/?reset=1')
+  const dialog = page.getByRole('dialog', { name: 'كلمة مرور جديدة' })
+  await expect(dialog).toBeVisible()
+  await expect(page).not.toHaveURL(/reset=1/)
+  await dialog.getByLabel(/كلمة المرور/).fill('short')
+  await dialog.getByRole('button', { name: 'حفظ كلمة المرور' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('كلمة المرور يجب أن تكون 8 أحرف على الأقل.')
+  await dialog.getByLabel(/كلمة المرور/).fill('a-new-long-password')
+  await dialog.getByRole('button', { name: 'حفظ كلمة المرور' }).click()
+  await expect(page.getByText('تم حفظ كلمة المرور الجديدة.')).toBeVisible()
+  await expect(dialog).toBeHidden()
+})
