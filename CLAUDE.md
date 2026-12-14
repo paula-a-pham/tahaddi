@@ -44,7 +44,8 @@ This file is the source of truth. Claude's memory doesn't move between computers
 - Fully customizable (rounds, rules, look); themes like Christmas are settings, not separate copies.
 - The look is one setting for the whole app (gear button): theme (default or Christmas), the app's name (shown in the top bar; empty = تحدّي), and a logo; the audience screen follows the organizer. No main color choice (decided 2026-12-14).
 - Helps are chosen per match, in the match settings, from 4 fixed helps: استشارة صديق، فتح الكتاب، تلميح (the organizer says the hint out loud)، وقت إضافي. Names and icons are fixed. Each team uses each help once per match; every help adds the extra time and gives the points with a help (decided 2026-12-14).
-- Hosting: Vercel, connected to the GitHub repo. `main` is the live site; other branches get preview addresses (decided 2026-12-13).
+- Hosting: Vercel, connected to the GitHub repo. Only `main` deploys (the live site); other branches deploy nothing, set in `vercel.json` (decided 2026-12-14).
+- Releases: work collects in `development`. Merge `development` into `main` only when the user says to release, and release everything together (decided 2026-12-14).
 - Next, in order: go live, then customization, then installing on phones and tablets with full offline use (PWA) (decided 2026-12-13).
 - Loading a match that is already in the app (same id) asks the organizer, per match: replace it (it keeps its number), or add the file's copy as a new match with the next free number. "Add as new" is chosen at first (decided 2026-12-14).
 - PWA: every file is saved on the first visit; a new version waits and is used the next time the app opens (never reloads during a match); the install button is in the settings, with the Share-menu steps on iPhone (decided 2026-12-14).
