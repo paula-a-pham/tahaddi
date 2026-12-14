@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { rankOrder } from '@/entities/match'
 import type { IdleView, ResultRow } from '@/shared/display-protocol'
 import { t } from '@/shared/texts'
-import { Icon } from '@/shared/ui'
+import { BrandMark, appNameOf, normalizeLook } from '@/entities/look'
 
 function Row({ r }: { r: ResultRow }) {
   const isDraw = r.winner === 'draw'
@@ -62,6 +62,7 @@ function Row({ r }: { r: ResultRow }) {
 export function Idle({ view }: { view: IdleView | null }) {
   const results = view?.results ?? []
   const competition = view?.competition ?? ''
+  const appName = appNameOf(normalizeLook(view?.look))
   const twoCols = results.length > 6
   const rowsPerCol = twoCols ? Math.ceil(results.length / 2) : Math.max(results.length, 1)
   // Smaller rows when there are many, so the board always fits.
@@ -71,17 +72,17 @@ export function Idle({ view }: { view: IdleView | null }) {
       <div className="idle-hero">
         <div className="idle-hero__rays" aria-hidden="true" />
         <div className="idle-hero__icon">
-          <Icon name="trophy" />
+          <BrandMark logo={view?.look.logo ?? null} />
         </div>
         <div className="idle-hero__text">
           <h1 className="idle-hero__title" dir="auto">
-            {competition || t('appName')}
+            {competition || appName}
           </h1>
-          {competition && <div className="idle-hero__sub">{t('appName')}</div>}
+          {competition && <div className="idle-hero__sub">{appName}</div>}
         </div>
         {results.length > 0 && (
           <div className="idle-hero__icon" aria-hidden="true">
-            <Icon name="trophy" />
+            <BrandMark logo={view?.look.logo ?? null} />
           </div>
         )}
       </div>

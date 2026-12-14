@@ -14,7 +14,7 @@ async function shot(display: Page, name: string, info: Parameters<typeof checkSc
 test('audience screen: follows the match, hides the answer until the result, and shows the results board', async ({ page }, info) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'الإعدادات' }).click()
-  await page.getByLabel('اسم مسابقة هذا العام').fill('دوري القديسين 2026')
+  await page.getByLabel('اسم المسابقة').fill('دوري القديسين 2026')
   await page.getByRole('button', { name: 'تم' }).last().click()
   await makeMatch(page, { main: 2 })
   await page.getByRole('button', { name: 'ابدأ المباراة' }).click()

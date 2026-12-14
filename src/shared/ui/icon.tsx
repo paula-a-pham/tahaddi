@@ -1,3 +1,4 @@
+import { useTrophyStore } from './icon-theme'
 // Icons drawn inline (no downloads). Each is one SVG path on a 24×24 grid.
 const PATHS = {
   friend: 'M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.98.98 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z',
@@ -17,12 +18,15 @@ const PATHS = {
   download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
   history: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.95 8.95 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
   star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  tree: 'M12 .8l1.2 2.5 2.7.3-2 1.9.5 2.7L12 6.9 9.6 8.2l.5-2.7-2-1.9 2.7-.3zM12 8.6l-4.6 5h2.5L5.6 18h3L4.6 21.9H11V24h2v-2.1h6.4L15.4 18h3l-4.3-4.4h2.5z',
 } as const
 
 export type IconName = keyof typeof PATHS
 
 /** A decorative icon that takes the text color and size. Screen readers skip it. */
 export function Icon({ name }: { name: IconName }) {
+  const trophy = useTrophyStore((st) => st.trophy)
+  if (name === 'trophy') name = trophy
   return (
     <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d={PATHS[name]} />

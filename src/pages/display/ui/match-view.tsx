@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from 'react'
 import { choiceLetter, rankOrder } from '@/entities/match'
 import type { GameView } from '@/shared/display-protocol'
 import { formatTime, useNow } from '@/shared/lib'
+import { BrandMark, appNameOf, normalizeLook } from '@/entities/look'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
@@ -310,10 +311,10 @@ export function MatchView({ view }: { view: GameView }) {
       <header className="d-head">
         <div className="d-brand">
           <span className="d-brand__icon">
-            <Icon name="trophy" />
+            <BrandMark logo={view.look.logo} />
           </span>
           <span className="d-brand__name" dir="auto">
-            {view.competition || t('appName')}
+            {view.competition || appNameOf(normalizeLook(view.look))}
           </span>
         </div>
         <div className="d-head__match">

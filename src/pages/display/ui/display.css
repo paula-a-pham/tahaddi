@@ -584,7 +584,7 @@ body.hide-cursor * {
   width: calc(110 * var(--u));
   height: calc(110 * var(--u));
   margin: calc(-55 * var(--u)) 0 0 calc(-55 * var(--u));
-  background: repeating-conic-gradient(from 0deg, rgba(246, 196, 69, 0.1) 0deg 9deg, transparent 9deg 22deg);
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gold) 10%, transparent) 0deg 9deg, transparent 9deg 22deg);
   clip-path: circle(50%);
   animation: spin 24s linear infinite;
   pointer-events: none;
@@ -691,7 +691,7 @@ body.hide-cursor * {
   width: calc(70 * var(--u));
   height: calc(70 * var(--u));
   margin: calc(-35 * var(--u)) 0 0 calc(-35 * var(--u));
-  background: repeating-conic-gradient(from 0deg, rgba(246, 196, 69, 0.07) 0deg 8deg, transparent 8deg 20deg);
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gold) 7%, transparent) 0deg 8deg, transparent 8deg 20deg);
   clip-path: circle(50%);
   animation: spin 40s linear infinite;
   pointer-events: none;

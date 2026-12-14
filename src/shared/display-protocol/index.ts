@@ -20,9 +20,17 @@ export interface ResultRow {
   winner: number | 'draw'
 }
 
+/** How the app looks (theme, app name, logo); the audience screen follows the organizer. */
+export interface ViewLook {
+  theme: 'classic' | 'christmas'
+  appName: string
+  logo: string | null
+}
+
 export interface IdleView {
   phase: 'idle'
   competition: string
+  look: ViewLook
   results: ResultRow[]
 }
 
@@ -48,6 +56,7 @@ export interface ViewQuestion {
 export interface GameView {
   phase: ViewPhase
   competition: string
+  look: ViewLook
   matchName: string
   pool: 'main' | 'backup'
   turn: number

@@ -1,4 +1,5 @@
 export { Icon, type IconName } from './icon'
+export { setTrophyIcon } from './icon-theme'
 export { Toast } from './toast'
 export { showToast } from './toast-store'
 export { Modal } from './modal'

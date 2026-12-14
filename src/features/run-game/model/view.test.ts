@@ -9,9 +9,11 @@ const match = normalizeMatch({ id: 'm', number: 3, status: 'ready', main: [q, q]
 describe('what the audience sees', () => {
   it('shows the competition and played results when no match is running', () => {
     const played = { ...match, lastResult: { teams: ['أ', 'ب'], scores: [2, 0], winner: 0 as const, at: 1 } }
-    expect(buildView(null, [match, played], 'دوري')).toEqual({
+    const look = { theme: 'christmas' as const, appName: 'دوري الأبطال', logo: null }
+    expect(buildView(null, [match, played], 'دوري', look)).toEqual({
       phase: 'idle',
       competition: 'دوري',
+      look,
       results: [{ number: 3, teams: ['أ', 'ب'], scores: [2, 0], winner: 0 }],
     })
   })

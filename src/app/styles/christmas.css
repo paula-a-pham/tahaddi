@@ -1,0 +1,95 @@
+/*
+ * The Christmas theme (organizer screen): pine-green night, Christmas red, gold and snow white,
+ * a candy-cane stripe and a string of lights. Team colors stay the same so teams are as easy to tell apart.
+ * Turned on by data-theme="christmas" on <html> (see entities/look).
+ */
+:root[data-theme='christmas'] {
+  --bg: #07150f;
+  --bg-2: #0b1d15;
+  --surface: #10261c;
+  --surface-2: #153023;
+  --surface-3: #1e412f;
+  --line: #214433;
+  --line-strong: #2f5e46;
+  --text: #f3f8f3;
+  --muted: #9dbba9;
+  --primary: #e2414e;
+  --good-soft: #12402a;
+  --bad-soft: #43171d;
+  --warn-soft: #3d3014;
+}
+
+/* Colors written directly in the normal theme (blue tones). */
+[data-theme='christmas'] textarea::placeholder,
+[data-theme='christmas'] input::placeholder,
+[data-theme='christmas'] .q-preview.is-empty { color: #688a76; }
+[data-theme='christmas'] .q-preview { color: #d3e6da; }
+[data-theme='christmas'] .add-row__label { color: #ff9aa2; }
+[data-theme='christmas'] .btn--primary { border-color: #c22a37; background: #c22a37; }
+[data-theme='christmas'] .q-num { background: #c22a37; }
+[data-theme='christmas'] .team--0 { --team-soft: #13304a; }
+[data-theme='christmas'] .team--1 { --team-soft: #3a2420; }
+[data-theme='christmas'] .team--2 { --team-soft: #0e3532; }
+[data-theme='christmas'] .team--3 { --team-soft: #2a2944; }
+[data-theme='christmas'] .help-chip.is-used { color: #4f6f5c; }
+[data-theme='christmas'] .tile:not(.tile--backup):not(.tile--opened) { border-color: #d83a47; background: #b3202e; }
+[data-theme='christmas'] .tile:not(.tile--backup):not(.tile--opened) small { color: #ffd3d7; }
+[data-theme='christmas'] .tile:not(.tile--backup):not(.tile--opened):hover:not(:disabled) { border-color: var(--gold); background: #c72b39; }
+[data-theme='christmas'] .tile--opened,
+[data-theme='christmas'] .tile--opened:hover { border-color: var(--line); background: var(--bg-2); color: #36584a; }
+[data-theme='christmas'] .tile--opened small { color: #36584a; }
+[data-theme='christmas'] .modal { background: rgba(3, 12, 8, 0.78); }
+
+/* Snow sits behind the content. */
+.snow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+[data-theme='christmas'] .page { position: relative; z-index: 1; }
+
+/* Candy-cane stripe and a string of lights under the top bar. */
+[data-theme='christmas'] .topbar { border-bottom: 0; }
+[data-theme='christmas'] .topbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, #d6293a 0 12px, #fff 12px 24px);
+}
+/* Bulbs: red, gold, green and blue dots that twinkle in turns. */
+[data-theme='christmas'] .topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  border-top: var(--bw) solid var(--line);
+  background:
+    radial-gradient(circle, #ff4d5e 0 3.5px, transparent 4.5px) 0 50% / 64px 14px repeat-x,
+    radial-gradient(circle, #ffd34d 0 3.5px, transparent 4.5px) 16px 50% / 64px 14px repeat-x,
+    radial-gradient(circle, #4ade80 0 3.5px, transparent 4.5px) 32px 50% / 64px 14px repeat-x,
+    radial-gradient(circle, #60a5fa 0 3.5px, transparent 4.5px) 48px 50% / 64px 14px repeat-x;
+  pointer-events: none;
+  animation: xmas-twinkle 1.6s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes xmas-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+/* A green tree on a red badge; trophies of winners stay in the main color. */
+[data-theme='christmas'] .brand__logo { background: #b3202e; color: #fff; }
+[data-theme='christmas'] .setup__icon { color: #4ade80; }
+
+/* Match cards: a red ribbon on top. */
+[data-theme='christmas'] .match:not(.match--new) { border-top-color: #b3202e; }
+[data-theme='christmas'] .match--played { border-top-color: var(--gold); }
