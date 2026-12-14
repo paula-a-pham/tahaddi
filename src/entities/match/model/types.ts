@@ -1,7 +1,8 @@
 export const QUESTION_TYPES = ['tf', 'mcq', 'complete', 'essay'] as const
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 
-export const HELP_KINDS = ['friend', 'book'] as const
+/** The helps a match can give: call a friend, open the book, a hint (said by the organizer), and extra time. */
+export const HELP_KINDS = ['friend', 'book', 'hint', 'time'] as const
 export type HelpKind = (typeof HELP_KINDS)[number]
 
 /** "main" = the match questions, "backup" = the tie-break questions. */
@@ -84,6 +85,8 @@ export interface Match {
   main: Question[]
   backup: Question[]
   teamCount: number
+  /** The helps each team gets, in the fixed order (each once per match). */
+  helps: HelpKind[]
   createdAt: number
   updatedAt: number
   /** Set once the match is played. A played match is locked. */

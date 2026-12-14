@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { checkScreen, makeReadyMatch } from './helpers.ts'
+import { checkScreen, makeReadyMatch, savedMatches } from './helpers.ts'
 
 test('matches list: Arabic, right to left; matches stay after a reload; an empty new match is not kept', async ({ page }, info) => {
   await page.goto('/')
@@ -21,6 +21,7 @@ test('matches list: Arabic, right to left; matches stay after a reload; an empty
   await expect(page.locator('.match--ready')).toHaveCount(1)
   await expect(page.locator('.match--draft')).toHaveCount(1)
 
+  await expect.poll(() => savedMatches(page)).toBe(2)
   await page.reload()
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2)
   await checkScreen(page, 'home', info)

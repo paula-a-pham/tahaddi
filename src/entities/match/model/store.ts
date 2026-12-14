@@ -4,7 +4,7 @@ import { clone, newId } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { showToast } from '@/shared/ui'
 import { normalizeMatch } from './normalize'
-import { DEFAULT_SETTINGS, MIN_TEAMS } from './constants'
+import { DEFAULT_HELPS, DEFAULT_SETTINGS, MIN_TEAMS } from './constants'
 import { isPlayed, nextNumber, numberMatches } from './rules'
 import type { LogEntry, Match, MatchResult, MatchSettings } from './types'
 import { canSave } from './validation'
@@ -136,6 +136,7 @@ export const isEmptyDraft = (m: Match) =>
   !m.backup.length &&
   !m.lastResult &&
   m.teamCount === MIN_TEAMS &&
+  m.helps.join() === DEFAULT_HELPS.join() &&
   (Object.keys(DEFAULT_SETTINGS) as (keyof MatchSettings)[]).every((k) => m.settings[k] === DEFAULT_SETTINGS[k])
 
 /** Delete this match if it's still empty (the organizer left a new match without writing anything). */

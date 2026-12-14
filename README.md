@@ -12,6 +12,10 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - the audience screen (`display.html`, opened in a second window for the projector: results board, question board, timer, answers only after the result, effects; the organizer's button shows if it's connected);
 - the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
 
+Customization so far:
+- the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it;
+- the helps (match settings): each match chooses which of 4 helps teams get: استشارة صديق، فتح الكتاب، تلميح، وقت إضافي. Matches made before keep the two old ones.
+
 ## Commands
 
 - `npm install`: install everything, and turn on the git hooks (skipped where there is no git, like on Vercel).
@@ -19,6 +23,7 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
 - `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests (including a check that every stylesheet closes its blocks).
+- `npx playwright test e2e/tour.spec.ts`: a screenshot of every screen in both themes at every size, in `screenshots/<size>/tour/`, to look at before a release.
 - `npm run test:e2e`: builds the app, then runs browser tests on it at phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
 
 ## Tech stack
@@ -36,7 +41,7 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
   - `pages/`: one folder per screen (`home`, `editor`, `setup`, `control`, `history`, and `display` for the audience screen).
   - `widgets/`: big blocks used by screens (`topbar`).
   - `features/`: user actions (`run-game`: the match rules, the running match, its clock, and the link to the audience screen; `import-export`: backup files).
-  - `entities/`: the data and its rules (`match`: the match, its questions, and saving them; `competition`: this year's competition name).
+  - `entities/`: the data and its rules (`match`: the match, its questions, and saving them; `competition`: this year's competition name; `look`: theme, app name, and logo).
   - `shared/`: `texts` (all the Arabic text), `db` (the local database), `ui` (icons, messages, dialogs), `router` (which screen is shown, kept in the address), `display-protocol` (the messages between the organizer and the audience screen), `lib` (small helpers, sounds, and effects).
 - `e2e/`: the browser tests.
 - `public/`: files served as they are (the icon, and the sounds in `sounds/`).

@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PING_EVERY_MS, openChannel, type ToDisplay, type ToOrganizer, type View, type ViewFxName } from '@/shared/display-protocol'
 import { Fx, isSoundUnlocked, playSound, unlockSound } from '@/shared/lib'
+import { BrandMark, appNameOf, applyLook, normalizeLook } from '@/entities/look'
 import { t } from '@/shared/texts'
-import { Icon } from '@/shared/ui'
 import { refit } from './fit'
 import { Idle } from './idle'
 import { MatchView } from './match-view'
 import './display.css'
+import './christmas.css'
 
 function runFx(name: ViewFxName, root: HTMLElement | null) {
   playSound(name)
@@ -124,7 +125,13 @@ export function DisplayScreen() {
     }
   }, [])
 
-  const brand = view?.competition || t('appName')
+  // The audience screen looks like the organizer's (theme, main color, logo).
+  const lookKey = JSON.stringify(view?.look ?? null)
+  useEffect(() => {
+    applyLook(normalizeLook(JSON.parse(lookKey)))
+  }, [lookKey])
+
+  const brand = view?.competition || appNameOf(normalizeLook(view?.look))
   useEffect(() => {
     document.title = `${brand} — ${t('audience')}`
   }, [brand])
@@ -149,7 +156,7 @@ export function DisplayScreen() {
         >
           <div className="start__box">
             <div className="start__icon">
-              <Icon name="trophy" />
+              <BrandMark logo={view?.look.logo ?? null} />
             </div>
             <div className="start__brand" dir="auto">
               {brand}

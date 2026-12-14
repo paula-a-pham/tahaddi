@@ -1,23 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCompetitionStore } from '@/entities/competition'
+import { BrandMark, appNameOf, useLookStore } from '@/entities/look'
 import { DisplayButton } from '@/features/run-game'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { SettingsDialog } from './settings-dialog'
 
-/** The bar at the top of every organizer screen: the app's name, this year's competition, the settings, and the audience screen. */
+/** The bar at the top of every organizer screen: the app's name (the organizer can change it), this year's competition, the settings, and the audience screen. */
 export function Topbar() {
   const competition = useCompetitionStore((s) => s.name)
+  const logo = useLookStore((s) => s.look.logo)
+  const appName = useLookStore((s) => appNameOf(s.look))
+  useEffect(() => {
+    document.title = `${appName} — ${t('organizer')}`
+  }, [appName])
   const [settingsOpen, setSettingsOpen] = useState(false)
   return (
     <header className="topbar">
       <div className="topbar__inner">
         <div className="brand">
           <span className="brand__logo">
-            <Icon name="trophy" />
+            <BrandMark logo={logo} />
           </span>
           <span className="brand__text">
-            <strong>{t('appName')}</strong>
+            <strong dir="auto">{appName}</strong>
             <small dir="auto">{competition}</small>
           </span>
         </div>

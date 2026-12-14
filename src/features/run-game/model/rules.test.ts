@@ -171,3 +171,19 @@ describe('changing a score by hand', () => {
     expect(g.log).toEqual([])
   })
 })
+
+describe('chosen helps', () => {
+  it('gives each team only the helps the match chose, each once', () => {
+    const match = normalizeMatch({
+      id: 'm', number: 1, status: 'ready', main: [tf(), tf()], backup: [tf(), tf(), tf(), tf()],
+      helps: ['hint', 'time'],
+    })
+    const g = rules.newGame(match, ['أ', 'ب'])
+    expect(g.teams[0].helps).toEqual({ hint: true, time: true })
+    rules.openQuestion(g, 0, 0)
+    expect(rules.useHelp(g, 'friend')).toBeNull() // not a help of this match
+    expect(rules.useHelp(g, 'time')).toBe('help')
+    expect(g.teams[0].helps.time).toBe(false)
+    expect(g.q!.helpsUsed).toEqual(['time'])
+  })
+})

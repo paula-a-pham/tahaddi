@@ -5,6 +5,7 @@ import {
   StatusBadge,
   choiceLetter,
   duplicateMatch,
+  helpInfo,
   isJudged,
   isPlayed,
   matchTitle,
@@ -47,7 +48,7 @@ function Entry({ x }: { x: LogEntry }) {
   }
   const good = x.outcome === 'correct'
   const correct = correctText(x)
-  const helps = (x.helpsUsed ?? []).filter((k) => HELP_KINDS.includes(k))
+  const used = (x.helpsUsed ?? []).filter((k) => HELP_KINDS.includes(k)).map(helpInfo)
   return (
     <li className={`h-item h-item--${good ? 'good' : 'bad'}`}>
       <div className="h-item__head">
@@ -84,13 +85,13 @@ function Entry({ x }: { x: LogEntry }) {
             <dd dir="auto">{x.correction}</dd>
           </div>
         )}
-        {helps.length > 0 && (
+        {used.length > 0 && (
           <div>
             <dt>{t('helps')}</dt>
             <dd>
-              {helps.map((k) => (
-                <span key={k} className="h-help">
-                  <Icon name={k} /> {t(`help_${k}`)}
+              {used.map((h) => (
+                <span key={h.id} className="h-help">
+                  <Icon name={h.icon} /> <span dir="auto">{h.name}</span>
                 </span>
               ))}
             </dd>

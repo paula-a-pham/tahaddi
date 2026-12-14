@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from 'react'
 import { choiceLetter, rankOrder } from '@/entities/match'
 import type { GameView } from '@/shared/display-protocol'
 import { formatTime, useNow } from '@/shared/lib'
+import { BrandMark, appNameOf, normalizeLook } from '@/entities/look'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
@@ -67,11 +68,12 @@ function TeamCard({ view, index }: { view: GameView; index: number }) {
         <Score score={tm.score} />
         {gained && <div className="d-team__plus">{ltr(`+${view.q!.worth}`)}</div>}
       </div>
-      <div className="d-team__helps">
-        {(['friend', 'book'] as const).map((k) => (
-          <span key={k} className={`d-help ${tm.helps[k] ? '' : 'is-used'}`}>
-            <Icon name={k} />
-            <small>{t(`help_${k}`)}</small>
+      {/* With 3–4 helps the small cards show only the icons (the names would be cut off). */}
+      <div className={`d-team__helps ${view.helps.length > 2 ? 'd-team__helps--many' : ''}`}>
+        {view.helps.map((h) => (
+          <span key={h.id} className={`d-help ${tm.helps[h.id] ? '' : 'is-used'}`} title={h.name}>
+            <Icon name={h.icon} />
+            <small dir="auto">{h.name}</small>
           </span>
         ))}
       </div>
@@ -180,11 +182,16 @@ function Question({ view }: { view: GameView }) {
       </div>
       {q.helpsUsed.length > 0 && (
         <div className="d-used-row">
-          {q.helpsUsed.map((k) => (
-            <span key={k} className="d-used">
-              <Icon name={k} /> {t(`help_${k}`)} · {ltr(`+${view.helpTime}`)} ث
-            </span>
-          ))}
+          {q.helpsUsed.map((id) => {
+            const h = view.helps.find((x) => x.id === id)
+            return (
+              h && (
+                <span key={id} className="d-used">
+                  <Icon name={h.icon} /> <span dir="auto">{h.name}</span> · {ltr(`+${view.helpTime}`)} ث
+                </span>
+              )
+            )
+          })}
         </div>
       )}
       {q.choices.length > 0 && (
@@ -310,10 +317,10 @@ export function MatchView({ view }: { view: GameView }) {
       <header className="d-head">
         <div className="d-brand">
           <span className="d-brand__icon">
-            <Icon name="trophy" />
+            <BrandMark logo={view.look.logo} />
           </span>
           <span className="d-brand__name" dir="auto">
-            {view.competition || t('appName')}
+            {view.competition || appNameOf(normalizeLook(view.look))}
           </span>
         </div>
         <div className="d-head__match">

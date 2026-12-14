@@ -1,4 +1,4 @@
-import { HELP_KINDS, choiceLetter, isJudged, questionChoices, questionLabel, rankOrder, type Question } from '@/entities/match'
+import { choiceLetter, helpInfo, isJudged, questionChoices, questionLabel, rankOrder, type Question } from '@/entities/match'
 import { applyRule, clearGame, rules, type Game } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { formatTime, useNow } from '@/shared/lib'
@@ -88,20 +88,22 @@ export function QuestionStage({ game }: { game: Game }) {
           </button>
         </div>
       </div>
+      {game.match.helps.length > 0 && (
       <div className="helps-row">
         <span className="label">{t('helps')}:</span>
-        {HELP_KINDS.map((k) => (
+        {game.match.helps.map(helpInfo).map((h) => (
           <button
-            key={k}
-            className={`btn btn--small help-btn ${gq.helpsUsed.includes(k) ? 'help-btn--used' : ''}`}
+            key={h.id}
+            className={`btn btn--small help-btn ${gq.helpsUsed.includes(h.id) ? 'help-btn--used' : ''}`}
             type="button"
-            disabled={!team.helps[k]}
-            onClick={() => applyRule((g) => rules.useHelp(g, k))}
+            disabled={!team.helps[h.id]}
+            onClick={() => applyRule((g) => rules.useHelp(g, h.id))}
           >
-            <Icon name={k} /> {t(`help_${k}`)}
+            <Icon name={h.icon} /> <span dir="auto">{h.name}</span>
           </button>
         ))}
       </div>
+      )}
       {isJudged(q.type) ? (
         <>
           <p className="label">{t('essayJudge')}</p>

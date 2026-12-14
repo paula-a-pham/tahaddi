@@ -13,6 +13,7 @@
   --text: #eef1ff;
   --muted: #98a3cf;
   --gold: #f6c445;
+  --gold-2: #ffd877;
   --gold-soft: #3a3320;
   --gold-ink: #2d2100;
   --primary: #5b7cff;
@@ -143,7 +144,7 @@ strong { font-weight: 800; }
 .btn--primary:hover:not(:disabled) { border-color: #7d97ff; background: #7d97ff; }
 
 .btn--gold { border-color: var(--gold); background: var(--gold); color: var(--gold-ink); }
-.btn--gold:hover:not(:disabled) { border-color: #ffd877; background: #ffd877; }
+.btn--gold:hover:not(:disabled) { border-color: var(--gold-2); background: var(--gold-2); }
 
 .btn--good { border-color: var(--good); background: var(--good); color: #fff; }
 .btn--bad { border-color: var(--bad); background: var(--bad); color: #fff; }
@@ -339,3 +340,10 @@ textarea { min-height: 72px; resize: vertical; }
 .modal__foot { display: flex; justify-content: flex-end; }
 
 .modal__foot { gap: var(--s2); }
+/* The dialog always fits the screen: nearer the top on short screens, and only its box scrolls when it is taller. */
+.modal { padding-top: min(96px, 8vh); }
+.modal__box { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+
+/* With a logo, the badge shows the picture itself. */
+.brand__logo:has(.brand-mark) { background: transparent; }
+.brand__logo .brand-mark { width: 100%; height: 100%; border-radius: var(--r); }

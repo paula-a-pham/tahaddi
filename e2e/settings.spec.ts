@@ -7,9 +7,9 @@ test('settings: competition name, number of teams, times and points', async ({ p
   // This year's competition name, under the app name; it stays after a reload.
   await page.getByRole('button', { name: 'الإعدادات' }).click()
   const dialog = page.getByRole('dialog', { name: 'الإعدادات' })
-  await dialog.getByLabel('اسم مسابقة هذا العام').fill('دوري القديسين 2026')
+  await dialog.getByLabel('اسم المسابقة').fill('دوري القديسين 2026')
   await checkScreen(page, 'settings-dialog', info, { fullPage: false })
-  await dialog.getByLabel('اسم مسابقة هذا العام').press('Enter')
+  await dialog.getByLabel('اسم المسابقة').press('Enter')
   await expect(dialog).toBeHidden()
   await expect(page.locator('.brand__text small')).toHaveText('دوري القديسين 2026')
   await page.reload()

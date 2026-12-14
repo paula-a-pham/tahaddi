@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DEFAULT_SETTINGS, MAX_SETTING, TEAM_COUNTS, updateMatch, type Match, type MatchSettings } from '@/entities/match'
 import { t } from '@/shared/texts'
+import { HelpsEditor } from './helps-editor'
 import './match-settings.css'
 
 type SettingKey = keyof MatchSettings
@@ -37,7 +38,7 @@ function SettingField({ match, name }: { match: Match; name: SettingKey }) {
   )
 }
 
-/** The match settings: number of teams, times, and points. */
+/** The match settings: number of teams, times, points, and helps. */
 export function MatchSettingsCard({ match }: { match: Match }) {
   return (
     <section className="card">
@@ -63,6 +64,7 @@ export function MatchSettingsCard({ match }: { match: Match }) {
           <SettingField key={k} match={match} name={k} />
         ))}
       </div>
+      <HelpsEditor match={match} />
     </section>
   )
 }
