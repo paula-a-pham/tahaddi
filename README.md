@@ -53,7 +53,7 @@ Customization so far:
 
 ## Hosting
 
-Vercel, connected to this repo: `main` is the live site, and every other branch gets its own preview address. Vercel finds the Vite setup by itself (build: `npm run build`, output: `dist/`, with `index.html` for the organizer and `display.html` for the audience screen).
+Vercel, connected to this repo: only `main` deploys, and it is the live site. Pushes to `development` or any other branch deploy nothing (`vercel.json`: `git.deploymentEnabled`). Vercel finds the Vite setup by itself (build: `npm run build`, output: `dist/`, with `index.html` for the organizer and `display.html` for the audience screen).
 
 ## Branches and commits
 
