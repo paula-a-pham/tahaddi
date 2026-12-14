@@ -1,14 +1,17 @@
 import { isJudged, matchTitle, questionChoices, type Match } from '@/entities/match'
 import * as rules from './rules'
 import type { Game } from './types'
-import type { View } from '@/shared/display-protocol'
+import type { View, ViewLook } from '@/shared/display-protocol'
+
+const DEFAULT_VIEW_LOOK: ViewLook = { theme: 'classic', appName: '', logo: null }
 
 /** What the audience may see. The correct answer is only included once the result is shown. */
-export function buildView(game: Game | null, matches: Match[], competition: string): View {
+export function buildView(game: Game | null, matches: Match[], competition: string, look: ViewLook = DEFAULT_VIEW_LOOK): View {
   if (!game) {
     return {
       phase: 'idle',
       competition,
+      look,
       results: matches
         .filter((m) => m.lastResult)
         .sort((a, b) => a.number - b.number)
@@ -21,6 +24,7 @@ export function buildView(game: Game | null, matches: Match[], competition: stri
   return {
     phase: game.phase,
     competition,
+    look,
     matchName: matchTitle(game.match),
     pool: game.pool,
     turn: game.turn,

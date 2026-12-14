@@ -7,6 +7,8 @@
  * Browsers allow sound only after the first click on the page (see unlock()).
  * To add a sound: put the file in public/sounds and add its name here.
  */
+import { playChristmas } from './sound-christmas'
+
 const SOUND_FILES: Partial<Record<SoundName, string[]>> = {
   correct: ['correct-1.mp3', 'correct-2.mp3'],
   wrong: ['wrong-1.mp3', 'wrong-2.mp3'],
@@ -217,8 +219,23 @@ function playSynth(variant: Synth) {
   }
 }
 
+let christmas = false
+
+/** The Christmas theme plays its own sounds (bells, sleigh bells, and carols) instead of the normal ones. */
+export function setChristmasSounds(on: boolean) {
+  christmas = on
+}
+
 /** Play a sound: one random pick from its built-in variants and its working files. */
 export function playSound(name: SoundName) {
+  if (christmas) {
+    const c = getCtx()
+    if (c) {
+      if (c.state === 'suspended') void c.resume()
+      playChristmas(c, name)
+    }
+    return
+  }
   loadFiles()
   decodeAll()
   const synths = SYNTH[name] ?? []

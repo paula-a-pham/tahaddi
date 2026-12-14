@@ -5,7 +5,7 @@ export const TEXTS = {
   appName: 'تحدّي',
   organizer: 'لوحة المنظّم',
   audience: 'شاشة الجمهور',
-  competitionName: 'اسم مسابقة هذا العام',
+  competitionName: 'اسم المسابقة',
   competitionPlaceholder: 'اكتب اسم المسابقة… يظهر على شاشة الجمهور',
   matches: 'المباريات',
   newMatch: 'مباراة جديدة',
@@ -207,6 +207,18 @@ export const TEXTS = {
   hideQuestions: 'إخفاء الأسئلة',
   teamNoQuestions: 'لم يُجب هذا الفريق على أي سؤال.',
   matchShort: 'مباراة {n}',
+  look: 'المظهر',
+  theme: 'الشكل',
+  theme_classic: 'الافتراضي',
+  theme_christmas: 'عيد الميلاد',
+  themeHint: 'شكل عيد الميلاد: ألوان الشجرة، ثلج يتساقط، وأصوات الأجراس والترانيم.',
+  appNameLabel: 'اسم التطبيق',
+  appNameHint: 'يظهر في الشريط العلوي وعلى شاشة الجمهور. اتركه فارغاً لاستخدام الاسم الأصلي.',
+  logo: 'الشعار',
+  logoHint: 'صورة تظهر بجوار اسم التطبيق وعلى شاشة الجمهور بدل الكأس.',
+  logoUpload: 'اختيار صورة',
+  logoRemove: 'إزالة الشعار',
+  logoError: 'تعذّرت قراءة هذه الصورة.',
 } as const
 
 export type TextKey = keyof typeof TEXTS

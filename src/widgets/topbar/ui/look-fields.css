@@ -1,0 +1,13 @@
+/* The look section of the settings dialog. */
+.look { margin: 0 0 var(--s4); padding: 0; border: 0; }
+/* float: the title is a normal block with its own line above it (a legend would sit inside the border). */
+.look__title { float: inline-start; width: 100%; margin-bottom: var(--s3); padding: var(--s4) 0 0; border-top: var(--bw) solid var(--line); font-weight: 800; }
+.look__title + * { clear: both; }
+.look .field { margin-bottom: var(--s4); }
+.look__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.look__hint { margin: 0; }
+
+
+/* A hint under a field in the settings dialog. */
+.field--with-hint { margin-bottom: var(--s2); }
+.field-hint { margin: 0 0 var(--s4); }

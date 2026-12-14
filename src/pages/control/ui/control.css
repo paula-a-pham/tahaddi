@@ -127,7 +127,7 @@
 .timer--waiting { color: var(--muted); }
 .timer-box small { max-width: 150px; font-size: 0.78rem; text-align: center; }
 
-.org-note { margin-bottom: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--gold-soft); color: #fde68a; }
+.org-note { margin-bottom: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--gold-soft); color: var(--gold-2); }
 .helps-row .org-note { display: inline-flex; align-items: center; gap: var(--s1); flex: 1; min-width: 200px; margin: 0; padding: var(--s1) var(--s3); line-height: 1.6; }
 
 .helps-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }

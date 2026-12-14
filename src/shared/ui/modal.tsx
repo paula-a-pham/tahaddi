@@ -18,6 +18,15 @@ interface ModalProps {
 export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, className = '', footer, children }: ModalProps) {
   const titleId = useId()
 
+  // The page behind doesn't scroll while the dialog is open.
+  useEffect(() => {
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = before
+    }
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()

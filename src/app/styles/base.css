@@ -75,7 +75,7 @@ button:disabled {
 }
 
 .fx-flash--gold {
-  background: radial-gradient(ellipse at center, rgba(245, 197, 66, 0) 35%, rgba(245, 197, 66, 0.55) 100%);
+  background: radial-gradient(ellipse at center, transparent 35%, color-mix(in srgb, var(--gold) 55%, transparent) 100%);
 }
 
 @keyframes fx-flash {
@@ -104,4 +104,12 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
+}
+
+/* The organizer's logo (instead of the trophy): sized like an icon. */
+.brand-mark {
+  display: block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
 }

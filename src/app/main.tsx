@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/cairo'
 import './styles/base.css'
 import './styles/organizer.css'
+import './styles/christmas.css'
 import { loadCompetition } from '@/entities/competition'
+import { applyLook, loadLook, useLookStore } from '@/entities/look'
 import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
 import { loadGame, startDisplayLink } from '@/features/run-game'
 import { unlockSound } from '@/shared/lib'
@@ -26,7 +28,9 @@ document.addEventListener('pointerdown', unlockSound)
 const root = createRoot(document.getElementById('root')!)
 
 // Read the saved data first, so the first screen already shows it.
-Promise.all([loadMatches(), loadCompetition(), loadGame()]).finally(() => {
+Promise.all([loadMatches(), loadCompetition(), loadGame(), loadLook()]).finally(() => {
+  applyLook(useLookStore.getState().look)
+  useLookStore.subscribe((s) => applyLook(s.look))
   startDisplayLink()
   root.render(
     <StrictMode>

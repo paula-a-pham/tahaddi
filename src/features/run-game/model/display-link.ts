@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { useCompetitionStore } from '@/entities/competition'
+import { useLookStore } from '@/entities/look'
 import { useMatchesStore } from '@/entities/match'
 import { setClockSound } from './clock'
 import { setFxPlayer, useGameStore } from './store'
@@ -30,7 +31,12 @@ function send(msg: ToDisplay) {
 function publish() {
   send({
     type: 'view',
-    view: buildView(useGameStore.getState().game, useMatchesStore.getState().matches, useCompetitionStore.getState().name),
+    view: buildView(
+      useGameStore.getState().game,
+      useMatchesStore.getState().matches,
+      useCompetitionStore.getState().name,
+      useLookStore.getState().look,
+    ),
   })
 }
 
@@ -69,6 +75,7 @@ export function startDisplayLink() {
   // Every change the audience may see is sent right away.
   useGameStore.subscribe(publish)
   useMatchesStore.subscribe(publish)
+  useLookStore.subscribe(publish)
   let competitionTimer: ReturnType<typeof setTimeout> | undefined
   useCompetitionStore.subscribe(() => {
     clearTimeout(competitionTimer)
