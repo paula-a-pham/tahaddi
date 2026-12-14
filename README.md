@@ -64,3 +64,9 @@ Vercel, connected to this repo: only `main` deploys, and it is the live site. Pu
 - `development`: the latest work.
 - `feat/<name>`: one branch per feature, merged into `development` through a pull request.
 - Commit messages are one short line: `type: what changed` (types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`).
+
+## Copyright and license
+
+- The Tahaddi app, its name, and its website are owned by **St. Mary Shoubra**. Tahaddi is free and non-profit: it is not sold to anyone, and no profit is made from it.
+- The source code is © 2026 **Paula Ashraf**, licensed under the [Apache License 2.0](LICENSE). Anyone may use the website. Anyone may reuse the code, but must keep the copyright notices and the [NOTICE](NOTICE) file, and must not present it as their own work. The license gives no right to use the names.
+- St. Mary Shoubra and Paula Ashraf never sell Tahaddi. Anyone who sells it, or a copy or changed version of it, does so on their own, without our permission, and we are not responsible for it.
