@@ -9,7 +9,8 @@
     "module": "esnext",
     "types": [
       "vite/client",
-      "@testing-library/jest-dom/vitest"
+      "@testing-library/jest-dom/vitest",
+      "vite-plugin-pwa/client"
     ],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
