@@ -181,12 +181,26 @@ strong { font-weight: 800; }
 .icon-btn--danger:hover:not(:disabled) { border-color: var(--bad); color: #ff8a8a; }
 .icon-btn--small { width: 32px; height: 32px; font-size: 0.95rem; }
 
+/* ---------- toggle buttons (one of a few choices) ---------- */
+.seg {
+  height: var(--control-h);
+  padding: 0 var(--s4);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font-weight: 800;
+}
+.seg:hover { border-color: var(--gold); }
+.seg.is-on { border-color: var(--gold); background: var(--gold); color: var(--gold-ink); }
+
 /* ---------- forms ---------- */
 .field { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s4); }
 .field > span { color: var(--muted); font-size: 0.9rem; font-weight: 700; }
 
 input[type="text"],
 input[type="number"],
+input[type="email"],
+input[type="password"],
 textarea,
 select {
   width: 100%;

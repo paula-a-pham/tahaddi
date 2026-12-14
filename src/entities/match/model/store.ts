@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db } from '@/shared/db'
+import { db, markChanged } from '@/shared/db'
 import { clone, newId } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { showToast } from '@/shared/ui'
@@ -21,6 +21,7 @@ export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded
 const onSaveError = () => showToast(t('storageFull'))
 const save = (m: Match) => {
   db.matches.put(m).catch(onSaveError)
+  markChanged(`match:${m.id}`)
 }
 
 /* Typing saves often: wait a moment and save the latest version once. */
@@ -103,6 +104,7 @@ export function deleteMatch(id: string) {
   pending.delete(id)
   setMatches(getMatches().filter((m) => m.id !== id))
   db.matches.delete(id).catch(onSaveError)
+  markChanged(`match:${id}`)
 }
 
 /** Change a match. Any change to a saved match turns it back into a draft until it's saved again. */
@@ -156,18 +158,60 @@ export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
   save(next)
 }
 
-/** Add matches from a file: the same match again replaces it; a new one keeps its number if free, else gets the next one. */
-export function importMatches(list: Match[]) {
-  let all = [...getMatches()]
+/**
+ * Add matches from a file. For a match that is already in the app (same id), the organizer chooses:
+ * replace it (its number stays), or add the file's copy as a new match (new id). A new match keeps its number if free,
+ * else gets the next one.
+ */
+export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()) {
+  const all = [...getMatches()]
+  const changed: Match[] = []
   for (const m of list) {
-    const idx = all.findIndex((x) => x.id === m.id)
-    if (idx !== -1) {
-      all[idx] = m
-    } else {
-      const number = !m.number || all.some((x) => x.number === m.number) ? nextNumber(all) : m.number
-      all = [...all, { ...m, number }]
+    const at = all.findIndex((x) => x.id === m.id)
+    if (at !== -1 && replaceIds.has(m.id)) {
+      all[at] = { ...m, number: all[at].number }
+      changed.push(all[at])
+      continue
     }
+    const copy = at !== -1 ? { ...m, id: newId() } : m
+    const number = !copy.number || all.some((x) => x.number === copy.number) ? nextNumber(all) : copy.number
+    const next = { ...copy, number }
+    all.push(next)
+    changed.push(next)
   }
   setMatches(all)
-  for (const m of all) if (list.some((x) => x.id === m.id)) save(m)
+  changed.forEach(save)
+}
+
+/* ---------- for the account sync: apply what came from the account, without marking it as a change to upload ---------- */
+
+/** Put a match from the account on this device. */
+export function applyRemoteMatch(m: Match) {
+  const others = getMatches().filter((x) => x.id !== m.id)
+  setMatches([...others, m])
+  db.matches.put(m).catch(onSaveError)
+}
+
+/** A match deleted on another device: delete it here too. */
+export function applyRemoteDelete(id: string) {
+  setMatches(getMatches().filter((m) => m.id !== id))
+  db.matches.delete(id).catch(onSaveError)
+}
+
+/** Give repeated numbers (two devices made a match at the same time) the next free number. */
+export function fixNumbers() {
+  const before = getMatches()
+  const fixed = numberMatches(before)
+  const changed = fixed.filter((m) => !before.includes(m))
+  if (!changed.length) return
+  setMatches(fixed)
+  changed.forEach((m) => save({ ...m, updatedAt: Date.now() }))
+}
+
+/** Remove every match from this device (signing out). */
+export async function clearMatches() {
+  for (const timer of pending.values()) clearTimeout(timer)
+  pending.clear()
+  useMatchesStore.setState({ matches: [] })
+  await db.matches.clear()
 }

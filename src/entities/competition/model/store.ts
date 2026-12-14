@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db } from '@/shared/db'
+import { db, markSettingsChanged } from '@/shared/db'
 import { t } from '@/shared/texts'
 import { showToast } from '@/shared/ui'
 
@@ -15,7 +15,9 @@ export async function loadCompetition() {
   useCompetitionStore.setState({ name: typeof row?.value === 'string' ? row.value : '' })
 }
 
-export function setCompetition(name: string) {
+/** Change the name. `fromAccount`: it came from the account, so it isn't uploaded again. */
+export function setCompetition(name: string, fromAccount = false) {
   useCompetitionStore.setState({ name })
   db.values.put({ key: KEY, value: name }).catch(() => showToast(t('storageFull')))
+  if (!fromAccount) markSettingsChanged()
 }

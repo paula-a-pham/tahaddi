@@ -98,15 +98,22 @@ describe('editing a match', () => {
 })
 
 describe('importing matches', () => {
-  it('replaces the same match and numbers a new one after the others when its number is taken', async () => {
+  it('adds a match already here as a copy unless the organizer chose to replace it', async () => {
     const { importMatches } = await import('./store')
     const { normalizeMatch } = await import('./normalize')
     const a = createMatch()
     updateMatch(a.id, (m) => m.main.push(createQuestion('essay')))
     importMatches([normalizeMatch({ id: a.id, number: 1, teamCount: 4 }), normalizeMatch({ id: 'new', number: 1 })])
-    expect(getMatches().map((m) => [m.id, m.number, m.teamCount])).toEqual([
-      [a.id, 1, 4],
-      ['new', 2, 2],
-    ])
+    const list = getMatches()
+    expect(list).toHaveLength(3)
+    expect(list[0]).toMatchObject({ id: a.id, number: 1, teamCount: 2 }) // the match in the app is unchanged
+    expect(list[1]).toMatchObject({ number: 2, teamCount: 4 }) // the copy from the file
+    expect(list[1].id).not.toBe(a.id)
+    expect(list[2]).toMatchObject({ id: 'new', number: 3 })
+
+    // Replace: the file's version takes the place of the one in the app and keeps its number.
+    importMatches([normalizeMatch({ id: a.id, number: 9, teamCount: 3 })], new Set([a.id]))
+    expect(getMatches()).toHaveLength(3)
+    expect(findMatch(a.id)).toMatchObject({ number: 1, teamCount: 3 })
   })
 })

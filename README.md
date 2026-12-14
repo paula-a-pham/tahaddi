@@ -4,13 +4,15 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-Rebuilt from the old app, which stays live until this one replaces it. It does everything the old app does:
+Rebuilt from the old app (which stays live as it is). It does everything the old app does:
 - the matches list (make, copy, and delete matches, saved on the device);
 - the question editor (4 question types, tie-break questions, what is missing before saving, reordering, and copying questions from other matches);
 - the settings (this year's competition name; per match: number of teams, times, and points);
 - running a match (team names, the question board, timer, helps, judging, 3-2-1 reveal, timeouts, tie-break, fixing scores by hand, sounds and effects; a running match survives a reload);
 - the audience screen (`display.html`, opened in a second window for the projector: results board, question board, timer, answers only after the result, effects; the organizer's button shows if it's connected);
-- the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
+- the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two. When a loaded match is already in the app, you choose: replace it, or add the file's copy as a new match (chosen at first).
+
+Accounts (optional): sign in with email and password (account button in the top bar); a new account works once its activation link (sent by email) is opened, to save your matches and settings in your account and open them on any device. Changes sync in the background, offline changes upload later, and the newest change wins. Without an account everything stays on the device. Signing in on a device with matches made without an account asks whether to add them to the account; signing out removes the account's data from the device (it stays in the account).
 
 Install and offline: the app installs on phones, tablets, and computers (settings → تثبيت التطبيق; on iPhone from Safari's Share menu), and after the first visit it works without internet, the audience screen too. A new version downloads in the background and is used the next time the app opens, so it never reloads during a match.
 
@@ -32,6 +34,7 @@ Customization so far:
 
 - **App:** React 19, TypeScript, Vite, the Cairo font (self-hosted).
 - **Data on the device:** Dexie (IndexedDB) for saved data, Zustand for what the screens show.
+- **Accounts and sync:** Supabase (sign-in, Postgres with Row Level Security); the database setup is in `supabase/migrations/`. The app needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`; on Vercel in the project's Environment Variables). Without them there are no accounts.
 - **Install and offline:** vite-plugin-pwa (a service worker saves every file; the app icons are in `public/icons/`).
 - **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules), gitleaks (secrets).
 - **Tests:** Vitest and Testing Library (unit and component), Playwright with axe (browser and accessibility).
@@ -39,6 +42,7 @@ Customization so far:
 ## Folders
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
+- `docs/backlog.md`: ideas for later.
 - `src/`: the app, in Feature-Sliced Design layers. A layer imports only from the layers below it. `@/` points to `src/`.
   - `app/`: start-up and the shared styles (`app/display/` starts the audience screen).
   - `pages/`: one folder per screen (`home`, `editor`, `setup`, `control`, `history`, and `display` for the audience screen).
@@ -52,7 +56,7 @@ Customization so far:
 
 ## Hosting
 
-Vercel, connected to this repo: `main` is the live site, and every other branch gets its own preview address. Vercel finds the Vite setup by itself (build: `npm run build`, output: `dist/`, with `index.html` for the organizer and `display.html` for the audience screen).
+Vercel, connected to this repo: only `main` deploys, and it is the live site. Pushes to `development` or any other branch deploy nothing (`vercel.json`: `git.deploymentEnabled`). Vercel finds the Vite setup by itself (build: `npm run build`, output: `dist/`, with `index.html` for the organizer and `display.html` for the audience screen).
 
 ## Branches and commits
 

@@ -17,3 +17,18 @@
 .pick__name { flex-shrink: 0; }
 .pick__meta { flex: 1; min-width: 0; color: var(--muted); font-size: 0.85rem; }
 .pick--all { margin-bottom: var(--s2); border-style: dashed; background: transparent; }
+
+/* A match that is already in the app: replace it, or add the file's copy as a new match. */
+.import-note { margin-bottom: var(--s3); }
+.pick-item { display: flex; flex-direction: column; gap: var(--s2); }
+.pick-item.is-existing { padding: var(--s2); border: var(--bw) dashed var(--warn); border-radius: var(--r); }
+.import-exists { background: var(--warn-soft); color: #fbbf24; }
+.pick-choice { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.pick-choice .seg { flex: 1 1 140px; height: auto; min-height: var(--control-h); padding: var(--s1) var(--s3); }
+
+@media (max-width: 600px) {
+  /* the match details get their own line, and the two choices stack */
+  .pick { flex-wrap: wrap; }
+  .pick__meta { order: 3; flex-basis: 100%; }
+  .pick-choice .seg { flex-basis: 100%; }
+}

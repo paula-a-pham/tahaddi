@@ -54,4 +54,18 @@ test('history of a played match, copying it, and moving matches with files', asy
   await expect(page.getByText('تم تحميل 1 مباراة')).toBeVisible()
   await expect(page.locator('.match--played')).toHaveCount(1)
   await checkScreen(page, 'home-played', info)
+
+  // Loading the same file again asks: add it as a new match (chosen at first), or replace the one in the app.
+  await page.locator('input[type="file"]').setInputFiles(file)
+  const ask = page.getByRole('dialog', { name: 'هذه المباراة موجودة في التطبيق' })
+  await expect(ask.getByRole('radio', { name: 'إضافة كمباراة جديدة' })).toHaveAttribute('aria-checked', 'true')
+  await checkScreen(page, 'import-exists', info, { fullPage: false })
+  await ask.getByRole('button', { name: 'تحميل المحدد' }).click()
+  await expect(page.locator('.match--played')).toHaveCount(2)
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['المباراة رقم 1', 'المباراة رقم 2'])
+
+  await page.locator('input[type="file"]').setInputFiles(file)
+  await ask.getByRole('radio', { name: 'استبدال الموجودة' }).click()
+  await ask.getByRole('button', { name: 'تحميل المحدد' }).click()
+  await expect(page.locator('.match--played')).toHaveCount(2)
 })

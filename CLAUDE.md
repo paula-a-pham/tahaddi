@@ -1,6 +1,8 @@
 # Tahaddi: project context for Claude
 
-Tahaddi is a general quiz competition app that anyone can fully customize. It grows out of the Arabic quiz app "دوري القديسين" (live at https://saints-league-app.vercel.app/), rebuilt from scratch in React. The old app stays live until Tahaddi does everything it does.
+Tahaddi is a general quiz competition app that anyone can fully customize. It grows out of the Arabic quiz app "دوري القديسين" (live at https://saints-league-app.vercel.app/), rebuilt from scratch in React. Tahaddi does everything the old app does (2026-12-13). The old app stays live as it is: never change it, its files, or its Vercel project (decided 2026-12-14).
+
+Tahaddi is live at https://tahaddi-app.vercel.app.
 
 This file is the source of truth. Claude's memory doesn't move between computers, so whenever a rule or decision changes, update this file in the same change.
 
@@ -13,6 +15,9 @@ This file is the source of truth. Claude's memory doesn't move between computers
 4. When the user has to choose, list the options, each with its good and bad side, and mark the recommended one.
 5. Short, plain English. Lead with the answer. No tables or roadmaps unless asked.
 6. When the user adds or changes a requirement, restate it briefly and update this file.
+
+### Database
+7a. The database is the user's. Claude may only read from it (for example look at tables, rows, and settings). Every other action is the user's, unless the user says otherwise each time: no changes to data or tables, no applying changes, no test accounts, no deleting. Claude writes the change files (`supabase/migrations/`); the user runs them.
 
 ### Git
 7. `main` is the live app. `development` holds the latest work.
@@ -42,11 +47,13 @@ This file is the source of truth. Claude's memory doesn't move between computers
 - Fully customizable (rounds, rules, look); themes like Christmas are settings, not separate copies.
 - The look is one setting for the whole app (gear button): theme (default or Christmas), the app's name (shown in the top bar; empty = تحدّي), and a logo; the audience screen follows the organizer. No main color choice (decided 2026-12-14).
 - Helps are chosen per match, in the match settings, from 4 fixed helps: استشارة صديق، فتح الكتاب، تلميح (the organizer says the hint out loud)، وقت إضافي. Names and icons are fixed. Each team uses each help once per match; every help adds the extra time and gives the points with a help (decided 2026-12-14).
-- Hosting: Vercel, connected to the GitHub repo. `main` is the live site; other branches get preview addresses (decided 2026-12-13).
+- Hosting: Vercel, connected to the GitHub repo. Only `main` deploys (the live site); other branches deploy nothing, set in `vercel.json` (decided 2026-12-14).
+- Releases: work collects in `development`. Merge `development` into `main` only when the user says to release, and release everything together (decided 2026-12-14).
 - Next, in order: go live, then customization, then installing on phones and tablets with full offline use (PWA) (decided 2026-12-13).
+- Loading a match that is already in the app (same id) asks the organizer, per match: replace it (it keeps its number), or add the file's copy as a new match with the next free number. "Add as new" is chosen at first (decided 2026-12-14).
+- Accounts (decided 2026-12-14): Supabase (project `tahaddi`, Europe). Sign-in with email and password; the email must be confirmed (an activation link, so only real emails get accounts), and "forgot password" sends a link too. Emails go through the user's Gmail (custom SMTP in Supabase, app password; Brevo was preferred but its phone check failed). The account holds the matches and the settings (competition name, app name, theme, logo); a running match stays on its device. Sync: changes upload in the background, the newest change wins, deletes sync too. Signing in on a device with matches made without an account asks: add them, or remove them from the device. Signing out removes the account's data from the device. The publishable key lives in `.env.local` and Vercel's settings, never the secret key.
 - PWA: every file is saved on the first visit; a new version waits and is used the next time the app opens (never reloads during a match); the install button is in the settings, with the Share-menu steps on iPhone (decided 2026-12-14).
 
 ## Not decided yet
 
-- The sync backend for optional accounts.
 - How the Arabic name shows in the app.

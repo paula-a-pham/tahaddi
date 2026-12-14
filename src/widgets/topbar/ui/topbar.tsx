@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCompetitionStore } from '@/entities/competition'
+import { AccountButton } from '@/features/account'
 import { BrandMark, appNameOf, useLookStore } from '@/entities/look'
 import { DisplayButton } from '@/features/run-game'
 import { t } from '@/shared/texts'
@@ -37,6 +38,7 @@ export function Topbar() {
           >
             <Icon name="gear" />
           </button>
+          <AccountButton />
           <DisplayButton />
         </div>
       </div>
