@@ -6,6 +6,7 @@ import { HomePage } from '@/pages/home'
 import { SetupPage } from '@/pages/setup'
 import { useRoute } from '@/shared/router'
 import { Toast } from '@/shared/ui'
+import { Footer } from '@/widgets/footer'
 import { Topbar } from '@/widgets/topbar'
 
 function Screen() {
@@ -26,6 +27,7 @@ export function App() {
       <main className="page">
         <Screen />
       </main>
+      <Footer />
       <Toast />
     </>
   )

@@ -3,6 +3,9 @@
 // "{name}" parts are filled in by t().
 export const TEXTS = {
   appName: 'تحدّي',
+  // The copyright line is in English (the owner's choice); the details are in the repo's NOTICE file.
+  copyright: '© 2026 St. Mary Shoubra. All rights reserved.',
+  sourceCode: 'Source code © 2026 Paula Ashraf',
   organizer: 'لوحة المنظّم',
   audience: 'شاشة الجمهور',
   competitionName: 'اسم المسابقة',
