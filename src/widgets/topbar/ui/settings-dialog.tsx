@@ -2,6 +2,7 @@ import { setCompetition, useCompetitionStore } from '@/entities/competition'
 import { updateLook, useLookStore } from '@/entities/look'
 import { t } from '@/shared/texts'
 import { Icon, Modal } from '@/shared/ui'
+import { InstallField } from './install-field'
 import { LookFields } from './look-fields'
 
 /** The gear's dialog: the app's name, the competition's name, and the look. Changes save right away. */
@@ -45,6 +46,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         />
       </label>
       <LookFields />
+      <InstallField />
     </Modal>
   )
 }

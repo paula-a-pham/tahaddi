@@ -12,6 +12,8 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - the audience screen (`display.html`, opened in a second window for the projector: results board, question board, timer, answers only after the result, effects; the organizer's button shows if it's connected);
 - the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
 
+Install and offline: the app installs on phones, tablets, and computers (settings → تثبيت التطبيق; on iPhone from Safari's Share menu), and after the first visit it works without internet, the audience screen too. A new version downloads in the background and is used the next time the app opens, so it never reloads during a match.
+
 Customization so far:
 - the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it;
 - the helps (match settings): each match chooses which of 4 helps teams get: استشارة صديق، فتح الكتاب، تلميح، وقت إضافي. Matches made before keep the two old ones.
@@ -30,6 +32,7 @@ Customization so far:
 
 - **App:** React 19, TypeScript, Vite, the Cairo font (self-hosted).
 - **Data on the device:** Dexie (IndexedDB) for saved data, Zustand for what the screens show.
+- **Install and offline:** vite-plugin-pwa (a service worker saves every file; the app icons are in `public/icons/`).
 - **Checks:** oxlint (lint), Steiger (Feature-Sliced Design rules), gitleaks (secrets).
 - **Tests:** Vitest and Testing Library (unit and component), Playwright with axe (browser and accessibility).
 
