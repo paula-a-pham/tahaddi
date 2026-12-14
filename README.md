@@ -18,8 +18,8 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - [gitleaks](https://github.com/gitleaks/gitleaks) must be installed (Windows: `winget install Gitleaks.Gitleaks`). Before every commit it checks the changes for secrets, and blocks the commit if it finds one.
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
-- `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests.
-- `npm run test:e2e`: browser tests on phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
+- `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests (including a check that every stylesheet closes its blocks).
+- `npm run test:e2e`: builds the app, then runs browser tests on it at phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
 
 ## Tech stack
 

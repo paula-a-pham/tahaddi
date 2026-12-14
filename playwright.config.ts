@@ -26,8 +26,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --port 5173 --strictPort',
+    // Test the built app, as it runs on Vercel (the dev server loads each stylesheet on its own).
+    command: 'npm run build && npx vite preview --port 5173 --strictPort',
     url: 'http://localhost:5173',
-    reuseExistingServer: true,
+    reuseExistingServer: false,
+    timeout: 120000,
   },
 })
