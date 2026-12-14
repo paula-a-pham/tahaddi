@@ -23,6 +23,7 @@ Customization so far:
 - `npm run dev`: run the app at http://localhost:5173.
 - `npm run build`: build the app into `dist/`.
 - `npm run check`: types, lint, Feature-Sliced Design rules, and unit tests (including a check that every stylesheet closes its blocks).
+- `npx playwright test e2e/tour.spec.ts`: a screenshot of every screen in both themes at every size, in `screenshots/<size>/tour/`, to look at before a release.
 - `npm run test:e2e`: builds the app, then runs browser tests on it at phone, tablet, and desktop sizes, with accessibility checks. They use the installed Microsoft Edge and save screenshots in `screenshots/`.
 
 ## Tech stack

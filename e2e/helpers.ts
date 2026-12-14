@@ -54,3 +54,16 @@ export async function startMatch(page: Page, names: string[]) {
   await page.getByRole('button', { name: 'انطلاق!' }).click()
   await expect(page).toHaveURL(/#\/control/)
 }
+
+/** How many matches are saved on the device (read straight from the browser's database). */
+export const savedMatches = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const req = indexedDB.open('tahaddi')
+        req.onsuccess = () => {
+          const count = req.result.transaction('matches').objectStore('matches').count()
+          count.onsuccess = () => resolve(count.result)
+        }
+      }),
+  )
