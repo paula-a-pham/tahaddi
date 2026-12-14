@@ -16,6 +16,9 @@ This file is the source of truth. Claude's memory doesn't move between computers
 5. Short, plain English. Lead with the answer. No tables or roadmaps unless asked.
 6. When the user adds or changes a requirement, restate it briefly and update this file.
 
+### Database
+7a. The database is the user's. Claude may only read from it (for example look at tables, rows, and settings). Every other action is the user's, unless the user says otherwise each time: no changes to data or tables, no applying changes, no test accounts, no deleting. Claude writes the change files (`supabase/migrations/`); the user runs them.
+
 ### Git
 7. `main` is the live app. `development` holds the latest work.
 8. One branch per feature, from `development` (for example `feat/teams`). Before new work on an existing branch, update it with the latest `development`. Small changes that aren't a feature (like docs) go straight into `development`.
