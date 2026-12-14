@@ -26,3 +26,12 @@
   .team-count--settings .team-count__label { flex-basis: 100%; }
   .team-count--settings .seg { flex: 1; }
 }
+
+/* helps: which of the 4 this match gives */
+.helps-editor { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s4); padding-top: var(--s4); border-top: var(--bw) solid var(--line); }
+.helps-editor__options { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.help-toggle { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .help-toggle { flex: 1 1 calc(50% - var(--s2)); padding: 0 var(--s2); }
+}

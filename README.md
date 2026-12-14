@@ -13,7 +13,8 @@ Rebuilt from the old app, which stays live until this one replaces it. It does e
 - the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
 
 Customization so far:
-- the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it.
+- the look (gear button): a theme (default or Christmas, with snow and Christmas sounds), the app's name, and your own logo; the audience screen follows it;
+- the helps (match settings): each match chooses which of 4 helps teams get: استشارة صديق، فتح الكتاب، تلميح، وقت إضافي. Matches made before keep the two old ones.
 
 ## Commands
 

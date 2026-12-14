@@ -1,7 +1,7 @@
 export * from './model/types'
 export * from './model/constants'
 export { normalizeMatch, normalizeQuestion, createQuestion, hasChoices, isJudged } from './model/normalize'
-export { isPlayed, statusOf, matchTitle, rankOrder, nextNumber, choiceLetter, questionChoices } from './model/rules'
+export { isPlayed, statusOf, matchTitle, rankOrder, nextNumber, choiceLetter, questionChoices, helpInfo } from './model/rules'
 export { questionKey } from './model/question-key'
 export {
   useMatchesStore,

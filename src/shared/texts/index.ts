@@ -119,6 +119,8 @@ export const TEXTS = {
   helps: 'وسائل المساعدة',
   help_friend: 'استشارة صديق',
   help_book: 'فتح الكتاب',
+  help_hint: 'تلميح',
+  help_time: 'وقت إضافي',
   pause: 'إيقاف مؤقت',
   resumeTimer: 'استئناف',
   teamAnswer: 'اضغط على الإجابة التي اختارها الفريق:',
@@ -219,6 +221,8 @@ export const TEXTS = {
   logoUpload: 'اختيار صورة',
   logoRemove: 'إزالة الشعار',
   logoError: 'تعذّرت قراءة هذه الصورة.',
+  helpsNote: 'اختر وسائل المساعدة في هذه المباراة. كل فريق يستخدم كل وسيلة مرة واحدة، وتضيف الوسيلة الوقت الإضافي، وتعطي الإجابة الصحيحة "النقاط مع المساعدة". التلميح يقوله المنظّم.',
+  noHelps: 'لا توجد وسائل مساعدة في هذه المباراة.',
 } as const
 
 export type TextKey = keyof typeof TEXTS

@@ -1,6 +1,6 @@
 import { newId } from '@/shared/lib'
-import { DEFAULT_SETTINGS, MAX_CHOICES, MAX_SETTING, MAX_TEAMS, MIN_TEAMS } from './constants'
-import { QUESTION_TYPES, type LogEntry, type Match, type MatchResult, type Question, type QuestionType } from './types'
+import { DEFAULT_HELPS, DEFAULT_SETTINGS, MAX_CHOICES, MAX_SETTING, MAX_TEAMS, MIN_TEAMS } from './constants'
+import { HELP_KINDS, QUESTION_TYPES, type HelpKind, type LogEntry, type Match, type MatchResult, type Question, type QuestionType } from './types'
 
 /* Saved data and imported files can be old or broken: these functions always return a valid match or question. */
 
@@ -43,6 +43,12 @@ export function normalizeQuestion(value: unknown): Question {
 export const createQuestion = (type: QuestionType): Question =>
   normalizeQuestion({ type, choices: hasChoices(type) ? ['', '', '', ''] : [] })
 
+/** The match's helps, in the fixed order; matches made before helps could be chosen get the two old ones. */
+function normalizeHelps(value: unknown): HelpKind[] {
+  if (!Array.isArray(value)) return [...DEFAULT_HELPS]
+  return HELP_KINDS.filter((k) => value.includes(k))
+}
+
 function normalizeResult(value: unknown): MatchResult | null {
   const r = asObject(value)
   const teams = r.teams
@@ -73,6 +79,7 @@ export function normalizeMatch(value: unknown): Match {
     main: Array.isArray(src.main) ? src.main.map(normalizeQuestion) : [],
     backup: Array.isArray(src.backup) ? src.backup.map(normalizeQuestion) : [],
     teamCount: Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, Math.round(Number(src.teamCount)) || MIN_TEAMS)),
+    helps: normalizeHelps(src.helps),
     createdAt: Number(src.createdAt) || now,
     updatedAt: Number(src.updatedAt) || Number(src.createdAt) || now,
     lastResult,

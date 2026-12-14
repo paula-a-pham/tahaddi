@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test'
+import { addTrueFalse, checkScreen, startMatch } from './helpers.ts'
+
+test('helps: each match chooses from the 4 helps; teams use them; the audience screen and history show them', async ({ page, isMobile }, info) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /مباراة جديدة/ }).click()
+
+  // A new match has the two old helps; take "call a friend" off, put "hint" and "extra time" on.
+  const helps = page.getByRole('group', { name: 'وسائل المساعدة' })
+  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['استشارة صديق', 'فتح الكتاب'])
+  await helps.getByRole('button', { name: 'استشارة صديق' }).click()
+  await helps.getByRole('button', { name: 'تلميح' }).click()
+  await helps.getByRole('button', { name: 'وقت إضافي' }).click()
+  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
+
+  for (let i = 1; i <= 2; i++) await addTrueFalse(page, 'main', `سؤال ${i}`)
+  await page.locator('.backup-toggle').click()
+  for (let i = 1; i <= 4; i++) await addTrueFalse(page, 'backup', `احتياطي ${i}`)
+  await checkScreen(page, 'editor-helps', info)
+  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+
+  // The organizer sees the match's 3 helps; one is used.
+  await startMatch(page, ['النسور', 'Lions'])
+  await expect(page.locator('.team--0 .help-chip')).toHaveCount(3)
+  await page.locator('.tile').first().click()
+  await page.getByRole('button', { name: /تلميح/ }).click()
+  await expect(page.getByRole('button', { name: /تلميح/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeEnabled()
+  await checkScreen(page, 'question-helps', info)
+  await page.locator('.answer-btn', { hasText: 'صح' }).click()
+  await expect(page.locator('.result--good')).toBeVisible({ timeout: 6000 })
+
+  if (!isMobile) {
+    // Starting the match opened the audience screen.
+    const display = page.context().pages().find((p) => p.url().includes('display.html'))!
+    await display.setViewportSize({ width: 1280, height: 720 })
+    await display.locator('.start').click()
+    await expect(display.locator('.d-team--0 .d-help')).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
+    await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
+    await checkScreen(display, 'display-helps', info, { fullPage: false })
+  }
+
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
+  await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
+  await page.getByRole('button', { name: /عرض السجل/ }).click()
+  await page.locator('.h-team--0 .h-team__head').click()
+  await expect(page.locator('.h-team--0 .h-help')).toHaveText('تلميح')
+})

@@ -75,3 +75,14 @@ describe('normalizeMatch', () => {
     expect(normalizeMatch({ log: [{ kind: 'adjust' }] }).log).toBeNull()
   })
 })
+
+describe('helps', () => {
+  it('gives matches made before helps could be chosen the two old helps', () => {
+    expect(normalizeMatch({}).helps).toEqual(['friend', 'book'])
+  })
+
+  it('keeps only the 4 known helps, once each, in the fixed order', () => {
+    expect(normalizeMatch({ helps: [] }).helps).toEqual([])
+    expect(normalizeMatch({ helps: ['time', 'rocket', 'friend', 'time'] }).helps).toEqual(['friend', 'time'])
+  })
+})

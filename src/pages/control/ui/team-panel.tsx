@@ -1,4 +1,4 @@
-import { HELP_KINDS } from '@/entities/match'
+import { helpInfo } from '@/entities/match'
 import { applyRule, rules, type Game } from '@/features/run-game'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
@@ -22,15 +22,9 @@ export function TeamPanel({ game, index }: { game: Game; index: number }) {
           {isTurn && <span className="turn-tag">{t('yourTurn')}</span>}
         </div>
         <div className="team__helps">
-          {HELP_KINDS.map((k) => (
-            <span
-              key={k}
-              className={`help-chip ${team.helps[k] ? '' : 'is-used'}`}
-              title={t(`help_${k}`)}
-              role="img"
-              aria-label={t(`help_${k}`)}
-            >
-              <Icon name={k} />
+          {game.match.helps.map(helpInfo).map((h) => (
+            <span key={h.id} className={`help-chip ${team.helps[h.id] ? '' : 'is-used'}`} title={h.name} role="img" aria-label={h.name}>
+              <Icon name={h.icon} />
             </span>
           ))}
         </div>
