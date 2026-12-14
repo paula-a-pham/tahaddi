@@ -4,13 +4,13 @@ A quiz competition app that anyone can customize. It works without internet and 
 
 ## Status
 
-Rebuilt from the old app, which stays live until this one replaces it. It does everything the old app does:
+Rebuilt from the old app (which stays live as it is). It does everything the old app does:
 - the matches list (make, copy, and delete matches, saved on the device);
 - the question editor (4 question types, tie-break questions, what is missing before saving, reordering, and copying questions from other matches);
 - the settings (this year's competition name; per match: number of teams, times, and points);
 - running a match (team names, the question board, timer, helps, judging, 3-2-1 reveal, timeouts, tie-break, fixing scores by hand, sounds and effects; a running match survives a reload);
 - the audience screen (`display.html`, opened in a second window for the projector: results board, question board, timer, answers only after the result, effects; the organizer's button shows if it's connected);
-- the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two.
+- the history of played matches, and backup files (save all, download one match, load from a file). The files use the old app's format, so matches move between the two. When a loaded match is already in the app, you choose: replace it, or add the file's copy as a new match (chosen at first).
 
 Install and offline: the app installs on phones, tablets, and computers (settings → تثبيت التطبيق; on iPhone from Safari's Share menu), and after the first visit it works without internet, the audience screen too. A new version downloads in the background and is used the next time the app opens, so it never reloads during a match.
 
