@@ -7,6 +7,7 @@ test('matches list: Arabic, right to left; matches stay after a reload; an empty
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page).toHaveTitle(/تحدّي/)
   await expect(page.getByText('جهّز أول مباراة')).toBeVisible()
+  await expect(page.getByRole('contentinfo')).toHaveText('© 2026 St. Mary Shoubra. All rights reserved.Source code © 2026 Paula Ashraf')
   await checkScreen(page, 'home-empty', info)
 
   // A new match opens the editor; leaving it empty doesn't keep it.
