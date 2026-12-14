@@ -1,6 +1,8 @@
 # Tahaddi: project context for Claude
 
-Tahaddi is a general quiz competition app that anyone can fully customize. It grows out of the Arabic quiz app "دوري القديسين" (live at https://saints-league-app.vercel.app/), rebuilt from scratch in React. The old app stays live until Tahaddi does everything it does.
+Tahaddi is a general quiz competition app that anyone can fully customize. It grows out of the Arabic quiz app "دوري القديسين" (live at https://saints-league-app.vercel.app/), rebuilt from scratch in React. Tahaddi does everything the old app does (2026-12-13). The old app stays live as it is: never change it, its files, or its Vercel project (decided 2026-12-14).
+
+Tahaddi is live at https://tahaddi-app.vercel.app.
 
 This file is the source of truth. Claude's memory doesn't move between computers, so whenever a rule or decision changes, update this file in the same change.
 
@@ -48,5 +50,5 @@ This file is the source of truth. Claude's memory doesn't move between computers
 
 ## Not decided yet
 
-- The sync backend for optional accounts.
+- The online service for optional accounts and sync (Supabase suggested).
 - How the Arabic name shows in the app.

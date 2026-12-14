@@ -39,6 +39,7 @@ Customization so far:
 ## Folders
 
 - `CLAUDE.md`: the project rules and decisions; the source of truth.
+- `docs/backlog.md`: ideas for later.
 - `src/`: the app, in Feature-Sliced Design layers. A layer imports only from the layers below it. `@/` points to `src/`.
   - `app/`: start-up and the shared styles (`app/display/` starts the audience screen).
   - `pages/`: one folder per screen (`home`, `editor`, `setup`, `control`, `history`, and `display` for the audience screen).
