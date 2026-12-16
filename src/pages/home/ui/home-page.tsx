@@ -12,13 +12,18 @@ import {
 } from '@/entities/match'
 import { ExportAllButton, ExportMatchButton, ImportButton } from '@/features/import-export'
 import { clearGame, getGame, useGameStore } from '@/features/run-game'
+import { isLargeScreen } from '@/shared/lib'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import './home.css'
 
+/** Matches are played on a computer with a large screen; a phone or tablet only prepares and reviews them. */
+const canPlay = isLargeScreen()
+
 /** Start a ready match (a running one is closed first, after asking). */
 function play(match: Match) {
+  if (!canPlay) return
   if (getGame() && !confirm(t('confirmDiscard'))) return
   clearGame()
   navigate({ name: 'setup', id: match.id })
@@ -27,7 +32,7 @@ function play(match: Match) {
 /** A match is running: go back to it, or close it. */
 function ResumeBanner() {
   const game = useGameStore((s) => s.game)
-  if (!game) return null
+  if (!game || !canPlay) return null
   return (
     <div className="banner">
       <span className="banner__dot" />
@@ -59,12 +64,12 @@ function MatchCard({ match }: { match: Match }) {
       </p>
       {match.lastResult && <ResultMini result={match.lastResult} />}
       <div className="match__actions">
-        {status === 'draft' && (
+        {(status === 'draft' || (status === 'ready' && !canPlay)) && (
           <button className="btn btn--primary btn--wide" type="button" onClick={() => navigate({ name: 'editor', id: match.id })}>
             <Icon name="edit" /> {t('edit')}
           </button>
         )}
-        {status === 'ready' && (
+        {status === 'ready' && canPlay && (
           <button className="btn btn--gold btn--wide" type="button" onClick={() => play(match)}>
             <Icon name="play" /> {t('play')}
           </button>
@@ -74,7 +79,7 @@ function MatchCard({ match }: { match: Match }) {
             <Icon name="history" /> {t('viewHistory')}
           </button>
         )}
-        {status === 'ready' && (
+        {status === 'ready' && canPlay && (
           <button
             className="icon-btn"
             type="button"
@@ -118,6 +123,7 @@ export function HomePage() {
           <ExportAllButton />
         </div>
       </div>
+      {!canPlay && <p className="play-note">{t('playOnLargeScreen')}</p>}
       <div className="matches">
         <button className="match match--new" type="button" onClick={() => navigate({ name: 'editor', id: createMatch().id })}>
           <span className="match--new__plus">

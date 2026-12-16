@@ -1,0 +1,138 @@
+{
+  "app": "quiz-competition",
+  "version": 3,
+  "exportedAt": "2026-12-16T12:41:21.703Z",
+  "competition": "",
+  "matches": [
+    {
+      "id": "1042d97b-7447-4645-8c26-de23f75e2a88",
+      "number": 1,
+      "status": "ready",
+      "settings": {
+        "questionTime": 60,
+        "helpTime": 30,
+        "points": 2,
+        "helpPoints": 1
+      },
+      "main": [
+        {
+          "id": "9a0b5ce3-31a2-4b49-b4cf-b7c82eb1ef08",
+          "type": "tf",
+          "text": "الشمس نجم",
+          "choices": [],
+          "answer": 0,
+          "model": "",
+          "correction": ""
+        },
+        {
+          "id": "55896206-3c65-43a4-a9f3-d4509a026af5",
+          "type": "tf",
+          "text": "القمر كوكب",
+          "choices": [],
+          "answer": 1,
+          "model": "",
+          "correction": ""
+        }
+      ],
+      "backup": [
+        {
+          "id": "effe92a0-0578-4dd2-a223-377d748c1dd2",
+          "type": "tf",
+          "text": "احتياطي 1",
+          "choices": [],
+          "answer": 0,
+          "model": "",
+          "correction": ""
+        },
+        {
+          "id": "8d5b4af7-88bf-4cdd-9df7-510b59e85300",
+          "type": "tf",
+          "text": "احتياطي 2",
+          "choices": [],
+          "answer": 0,
+          "model": "",
+          "correction": ""
+        },
+        {
+          "id": "6db3d82e-ce55-4c75-8c1d-1ccb9aa47299",
+          "type": "tf",
+          "text": "احتياطي 3",
+          "choices": [],
+          "answer": 0,
+          "model": "",
+          "correction": ""
+        },
+        {
+          "id": "d7edc6b7-8a66-4729-8f0c-7a61a3d19725",
+          "type": "tf",
+          "text": "احتياطي 4",
+          "choices": [],
+          "answer": 0,
+          "model": "",
+          "correction": ""
+        }
+      ],
+      "teamCount": 2,
+      "helps": [
+        "friend",
+        "book"
+      ],
+      "createdAt": 1797424868103,
+      "updatedAt": 1797424881193,
+      "lastResult": {
+        "teams": [
+          "النسور",
+          "Lions"
+        ],
+        "scores": [
+          1,
+          0
+        ],
+        "winner": 0,
+        "at": 1797424881193
+      },
+      "log": [
+        {
+          "pool": "main",
+          "index": 0,
+          "team": 0,
+          "type": "tf",
+          "text": "الشمس نجم",
+          "choices": [
+            "صح",
+            "خطأ"
+          ],
+          "answer": 0,
+          "model": "",
+          "correction": "",
+          "selected": 0,
+          "outcome": "correct",
+          "points": 1,
+          "helpsUsed": [
+            "book"
+          ],
+          "at": 1797424877172
+        },
+        {
+          "pool": "main",
+          "index": 1,
+          "team": 1,
+          "type": "tf",
+          "text": "القمر كوكب",
+          "choices": [
+            "صح",
+            "خطأ"
+          ],
+          "answer": 1,
+          "model": "",
+          "correction": "",
+          "selected": 0,
+          "outcome": "wrong",
+          "points": 0,
+          "helpsUsed": [],
+          "at": 1797424880580
+        }
+      ]
+    }
+  ]
+}
