@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { checkScreen, makeMatch, startMatch } from './helpers.ts'
 
+// Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
+test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
+
 test('game: two teams play a match to the end', async ({ page }, info) => {
   await page.goto('/')
   await makeMatch(page)

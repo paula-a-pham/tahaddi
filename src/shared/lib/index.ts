@@ -6,4 +6,5 @@ export { playSound, unlockSound, isSoundUnlocked, setChristmasSounds, type Sound
 export { startSnow, stopSnow } from './snow'
 export { formatTime, formatDate } from './time'
 export { useNow } from './use-now'
+export { isLargeScreen, LARGE_SCREEN_MIN } from './screen'
 export { useInstallStore, watchInstall, installApp, type InstallState } from './install'

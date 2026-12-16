@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { addTrueFalse, checkScreen, startMatch } from './helpers.ts'
 
-test('helps: each match chooses from the 4 helps; teams use them; the audience screen and history show them', async ({ page, isMobile }, info) => {
+// Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
+test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
+
+test('helps: each match chooses from the 4 helps; teams use them; the audience screen and history show them', async ({ page }, info) => {
   await page.goto('/')
   await page.getByRole('button', { name: /مباراة جديدة/ }).click()
 
@@ -30,15 +33,13 @@ test('helps: each match chooses from the 4 helps; teams use them; the audience s
   await page.locator('.answer-btn', { hasText: 'صح' }).click()
   await expect(page.locator('.result--good')).toBeVisible({ timeout: 6000 })
 
-  if (!isMobile) {
-    // Starting the match opened the audience screen.
-    const display = page.context().pages().find((p) => p.url().includes('display.html'))!
-    await display.setViewportSize({ width: 1280, height: 720 })
-    await display.locator('.start').click()
-    await expect(display.locator('.d-team--0 .d-help')).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
-    await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
-    await checkScreen(display, 'display-helps', info, { fullPage: false })
-  }
+  // Starting the match opened the audience screen.
+  const display = page.context().pages().find((p) => p.url().includes('display.html'))!
+  await display.setViewportSize({ width: 1280, height: 720 })
+  await display.locator('.start').click()
+  await expect(display.locator('.d-team--0 .d-help')).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
+  await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
+  await checkScreen(display, 'display-helps', info, { fullPage: false })
 
   page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
