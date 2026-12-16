@@ -8,6 +8,9 @@ test('matches list: Arabic, right to left; matches stay after a reload; an empty
   await expect(page).toHaveTitle(/تحدّي/)
   await expect(page.getByText('جهّز أول مباراة')).toBeVisible()
   await expect(page.getByRole('contentinfo')).toHaveText('© 2026 St. Mary Shoubra. All rights reserved.Source code © 2026 Paula Ashraf')
+  // With nothing on the page, the footer still sits at the bottom of the screen.
+  const footerBottom = await page.getByRole('contentinfo').evaluate((el) => el.getBoundingClientRect().bottom)
+  expect(Math.round(footerBottom)).toBe(page.viewportSize()!.height)
   await checkScreen(page, 'home-empty', info)
 
   // A new match opens the editor; leaving it empty doesn't keep it.

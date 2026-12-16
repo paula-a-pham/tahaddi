@@ -42,6 +42,9 @@
 
 body { min-height: 100vh; background: var(--bg); color: var(--text); }
 
+/* The page fills the screen's height, so the footer stays at the bottom even when there is little on the page. */
+#root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
 h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
 h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
 h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
@@ -118,7 +121,7 @@ strong { font-weight: 800; }
 .display-btn--on .display-btn__dot { background: var(--good); }
 .display-btn--muted .display-btn__dot { background: var(--warn); animation: blink 1s steps(2) infinite; }
 
-.page { max-width: 1120px; margin: 0 auto; padding: var(--s5); }
+.page { flex: 1 0 auto; width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--s5); }
 
 /* ---------- buttons ---------- */
 .btn {

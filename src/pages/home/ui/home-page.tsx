@@ -123,7 +123,6 @@ export function HomePage() {
           <ExportAllButton />
         </div>
       </div>
-      {!canPlay && <p className="play-note">{t('playOnLargeScreen')}</p>}
       <div className="matches">
         <button className="match match--new" type="button" onClick={() => navigate({ name: 'editor', id: createMatch().id })}>
           <span className="match--new__plus">
