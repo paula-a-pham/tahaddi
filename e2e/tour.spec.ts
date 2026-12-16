@@ -53,20 +53,19 @@ for (const theme of ['classic', 'christmas'] as const) {
     await page.getByRole('group', { name: 'وسائل المساعدة' }).getByRole('button', { name: 'وقت إضافي' }).click()
     await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
     await shot(page, 'home')
+    if (isMobile) return // phones and tablets don't play matches (small-screen.spec.ts has their screens)
     await page.getByRole('button', { name: 'ابدأ المباراة' }).click()
     await page.getByPlaceholder('اسم الفريق').first().fill('فريق النسور الذهبية')
     await page.getByPlaceholder('اسم الفريق').nth(1).fill('Lions')
     await shot(page, 'setup')
-    const popup = isMobile ? null : page.waitForEvent('popup')
+    const popup = page.waitForEvent('popup')
     await page.getByRole('button', { name: 'انطلاق!' }).click()
-    const display = popup ? await popup : null
-    if (display) {
-      await display.setViewportSize({ width: 1280, height: 720 })
-      await display.locator('.start').click()
-    }
+    const display = await popup
+    await display.setViewportSize({ width: 1280, height: 720 })
+    await display.locator('.start').click()
     const both = async (name: string) => {
       await shot(page, name)
-      if (display) await shot(display, `display-${name}`)
+      await shot(display, `display-${name}`)
     }
 
     await both('board')
@@ -97,7 +96,7 @@ for (const theme of ['classic', 'christmas'] as const) {
     await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
     await both('finished')
     await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
-    if (display) await shot(display, 'display-idle')
+    await shot(display, 'display-idle')
 
     // History.
     await page.getByRole('button', { name: /عرض السجل/ }).click()

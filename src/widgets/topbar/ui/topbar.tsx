@@ -3,11 +3,12 @@ import { useCompetitionStore } from '@/entities/competition'
 import { AccountButton } from '@/features/account'
 import { BrandMark, appNameOf, useLookStore } from '@/entities/look'
 import { DisplayButton } from '@/features/run-game'
+import { isLargeScreen } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { SettingsDialog } from './settings-dialog'
 
-/** The bar at the top of every organizer screen: the app's name (the organizer can change it), this year's competition, the settings, and the audience screen. */
+/** The bar at the top of every organizer screen: the app's name (the organizer can change it), this year's competition, the settings, and the audience screen (on a large screen only). */
 export function Topbar() {
   const competition = useCompetitionStore((s) => s.name)
   const logo = useLookStore((s) => s.look.logo)
@@ -39,7 +40,7 @@ export function Topbar() {
             <Icon name="gear" />
           </button>
           <AccountButton />
-          <DisplayButton />
+          {isLargeScreen() && <DisplayButton />}
         </div>
       </div>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}

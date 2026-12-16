@@ -949,6 +949,12 @@ body.hide-cursor * {
 .start h1 { margin: var(--s3) 0 var(--s1); font-size: calc(6 * var(--u)); font-weight: 900; }
 .start p { margin: 0; font-size: calc(2.6 * var(--u)); color: var(--muted); }
 
+/* Opened on a phone or tablet: a note in normal sizes, nothing to click. */
+.start--note { padding: var(--s4); cursor: default; }
+.start--note .start__icon { font-size: 4rem; }
+.start--note h1 { font-size: 1.4rem; line-height: 1.5; }
+.start--note p { font-size: 1rem; }
+
 /* ---------- animations ---------- */
 @keyframes enter { from { opacity: 0; transform: translateY(calc(3 * var(--u))); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 50% { transform: scale(1.06); } }

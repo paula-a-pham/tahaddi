@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { checkScreen, makeMatch, startMatch } from './helpers.ts'
 
+// Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
+test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
+
 test('history of a played match, copying it, and moving matches with files', async ({ page }, info) => {
   await page.goto('/')
   await makeMatch(page)

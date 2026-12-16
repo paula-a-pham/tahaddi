@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PING_EVERY_MS, openChannel, type ToDisplay, type ToOrganizer, type View, type ViewFxName } from '@/shared/display-protocol'
-import { Fx, isSoundUnlocked, playSound, unlockSound } from '@/shared/lib'
+import { Fx, isLargeScreen, isSoundUnlocked, playSound, unlockSound } from '@/shared/lib'
 import { BrandMark, appNameOf, applyLook, normalizeLook } from '@/entities/look'
 import { t } from '@/shared/texts'
 import { refit } from './fit'
@@ -63,8 +63,31 @@ function enterFullscreen() {
   document.documentElement.requestFullscreen?.().catch(() => {})
 }
 
-/** The audience screen: no controls; it shows what the organizer sends. */
+/** The audience screen, on a computer with a large screen; on a phone or tablet, a note instead. */
 export function DisplayScreen() {
+  return isLargeScreen() ? <AudienceScreen /> : <NotHere />
+}
+
+/** Opened on a phone or tablet: matches are shown from a computer connected to a large screen. */
+function NotHere() {
+  useEffect(() => {
+    document.title = `${t('appName')} — ${t('audience')}`
+  }, [])
+  return (
+    <main className="start start--note">
+      <div className="start__box">
+        <div className="start__icon">
+          <BrandMark logo={null} />
+        </div>
+        <h1>{t('displayOnLargeScreen')}</h1>
+        <p>{t('displayOnLargeScreenSub')}</p>
+      </div>
+    </main>
+  )
+}
+
+/** The audience screen: no controls; it shows what the organizer sends. */
+function AudienceScreen() {
   const [view, setView] = useState<View | null>(null)
   const [started, setStarted] = useState(false)
   const root = useRef<HTMLElement>(null)
