@@ -52,7 +52,7 @@
 .q-head { display: flex; align-items: center; gap: var(--s2); padding-inline-end: var(--s3); }
 .q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); padding-inline-end: 0; cursor: pointer; user-select: none; }
 /* ✓ / !, delete and the arrow: three boxes of the same size as the number */
-.q-head > .q-delete { width: 32px; height: 32px; flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; }
+.q-head > .q-delete { width: 32px; height: 32px; flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; font-size: 1rem; }
 .q-head > .q-chevron {
   width: 32px;
   height: 32px;
@@ -108,8 +108,11 @@
   font-weight: 900;
 }
 
-.q-state.is-ok { background: var(--good-soft); color: #4ade80; }
-.q-state.is-warn { background: var(--warn-soft); color: #fbbf24; }
+/* same box as delete and the arrow: a border in its own color, the same icon size */
+.q-state { border: var(--bw) solid; font-size: 1rem; }
+.q-state.is-ok { border-color: rgba(74, 222, 128, 0.45); background: var(--good-soft); color: #4ade80; }
+.q-state.is-warn { border-color: rgba(251, 191, 36, 0.45); background: var(--warn-soft); color: #fbbf24; }
+.q-head > .q-chevron { font-size: 1.2rem; }
 
 .q-chevron { display: flex; color: var(--muted); font-size: 1.3rem; transition: transform 0.2s; }
 .q-item.is-open .q-chevron,
@@ -245,7 +248,7 @@ button.issue:hover .issue__go { color: #fcd34d; }
 
 @media (hover: none), (pointer: coarse) {
   /* touch: a bigger handle, and holding it drags the question instead of scrolling the page */
-  .drag-handle { padding: var(--s2) var(--s1); font-size: 1.3rem; touch-action: none; }
+  .drag-handle { height: 32px; align-items: center; padding: 0 var(--s1); font-size: 1.3rem; touch-action: none; }
 }
 
 @media (max-width: 700px) {
