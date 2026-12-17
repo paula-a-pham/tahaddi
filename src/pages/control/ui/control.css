@@ -19,16 +19,17 @@
 .team--1 { --team: var(--team1); --team-soft: #33202a; }
 .team--2 { --team: var(--team2); --team-soft: #10302f; }
 .team--3 { --team: var(--team3); --team-soft: #272348; }
+.team--4 { --team: var(--team4); --team-soft: #3c1a33; }
+.team--5 { --team: var(--team5); --team-soft: #233113; }
 .team--out { opacity: 0.4; }
 .scoreboard--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .scoreboard--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.scoreboard--3 .team__score,
-.scoreboard--4 .team__score { font-size: 2.1rem; }
-/* 3–4 teams: narrower panels, so a long name wraps to 2 lines instead of being cut short */
-.scoreboard--3 .team__top,
-.scoreboard--4 .team__top { flex-wrap: wrap; row-gap: var(--s1); }
-.scoreboard--3 .team__name,
-.scoreboard--4 .team__name {
+.scoreboard--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.scoreboard--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.scoreboard--multi .team__score { font-size: 2.1rem; }
+/* 3–6 teams: narrower panels, so a long name wraps to 2 lines instead of being cut short */
+.scoreboard--multi .team__top { flex-wrap: wrap; row-gap: var(--s1); }
+.scoreboard--multi .team__name {
   display: -webkit-box;
   font-size: 1.05rem;
   line-height: 1.5;
@@ -204,6 +205,8 @@
 
 @media (max-width: 1000px) {
   .scoreboard--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scoreboard--5,
+  .scoreboard--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
@@ -212,20 +215,14 @@
   .q-main { flex-direction: column; }
 }
 
-/* Compact team panel (3–4 teams, and every board on phones):
+/* Compact team panel (3–6 teams, and every board on phones):
    the name gets the full card width, then score · helps · ± share one row. */
-.scoreboard--3 .team,
-.scoreboard--4 .team { flex-wrap: wrap; align-content: space-between; gap: var(--s2) var(--s3); }
-.scoreboard--3 .team__info,
-.scoreboard--4 .team__info { display: contents; }
-.scoreboard--3 .team__top,
-.scoreboard--4 .team__top { flex-basis: 100%; }
-.scoreboard--3 .team__score,
-.scoreboard--4 .team__score { order: 1; }
-.scoreboard--3 .team__helps,
-.scoreboard--4 .team__helps { order: 2; }
-.scoreboard--3 .team__adjust,
-.scoreboard--4 .team__adjust { order: 3; flex-direction: row; margin-inline-start: auto; }
+.scoreboard--multi .team { flex-wrap: wrap; align-content: space-between; gap: var(--s2) var(--s3); }
+.scoreboard--multi .team__info { display: contents; }
+.scoreboard--multi .team__top { flex-basis: 100%; }
+.scoreboard--multi .team__score { order: 1; }
+.scoreboard--multi .team__helps { order: 2; }
+.scoreboard--multi .team__adjust { order: 3; flex-direction: row; margin-inline-start: auto; }
 
 /* Touch screens: no hover, so the ± buttons must not look disabled. */
 @media (hover: none), (pointer: coarse) {
@@ -235,8 +232,7 @@
 @media (max-width: 700px) {
   /* scoreboard: 2 compact cards per row so the question stays near the top */
   .scoreboard,
-  .scoreboard--3,
-  .scoreboard--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .scoreboard--multi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
   .scoreboard__vs { display: none; }
   .team { padding: var(--s2) var(--s3); }
   /* phones: helps as a small row under the name, then score + ± together */

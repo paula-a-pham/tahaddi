@@ -1,12 +1,12 @@
 import { questionWord, t } from '@/shared/texts'
-import { MIN_BACKUP_PER_TEAM } from './constants'
+import { MIN_BACKUP_PER_TEAM, type TeamCount } from './constants'
 import { hasChoices, isJudged } from './normalize'
 import type { Match, Pool, Question } from './types'
 
 /** "Question 3" or "Backup 3". */
 export const questionLabel = (pool: Pool, index: number) => t(pool === 'main' ? 'qLabel' : 'bLabel', { n: index + 1 })
 
-const teamsText = (n: number) => t(`teamsOption_${n as 2 | 3 | 4}`)
+const teamsText = (n: number) => t(`teamsOption_${n as TeamCount}`)
 
 /** What is missing in one question, as messages that start with `label`. */
 export function questionIssues(q: Question, label: string): string[] {

@@ -106,7 +106,7 @@ for (const theme of ['classic', 'christmas'] as const) {
     // A 4-team match with all 4 helps and long names.
     await page.getByRole('button', { name: /رجوع/ }).click()
     await page.getByRole('button', { name: /مباراة جديدة/ }).click()
-    await page.getByRole('button', { name: '4 فرق', exact: true }).click()
+    await page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: '4', exact: true }).click()
     const helps = page.getByRole('group', { name: 'وسائل المساعدة' })
     await helps.getByRole('button', { name: 'تلميح' }).click()
     await helps.getByRole('button', { name: 'وقت إضافي' }).click()

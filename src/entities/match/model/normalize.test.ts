@@ -71,10 +71,11 @@ describe('normalizeMatch', () => {
     expect(normalizeMatch({ helps: ['book', 'remove', 'nope'] }).helps).toEqual(['book', 'remove'])
   })
 
-  it('keeps the team count between 2 and 4', () => {
-    expect(normalizeMatch({ teamCount: 9 }).teamCount).toBe(4)
+  it('keeps the team count between 2 and 6', () => {
+    expect(normalizeMatch({ teamCount: 9 }).teamCount).toBe(6)
     expect(normalizeMatch({ teamCount: 1 }).teamCount).toBe(2)
     expect(normalizeMatch({ teamCount: 3 }).teamCount).toBe(3)
+    expect(normalizeMatch({ teamCount: 6 }).teamCount).toBe(6)
   })
 
   it('keeps a valid result and drops a broken one', () => {

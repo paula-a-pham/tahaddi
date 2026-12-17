@@ -27,6 +27,8 @@
   --team1: #ff6b4a;
   --team2: #14b8a6;
   --team3: #a78bfa;
+  --team4: #ec4899;
+  --team5: #84cc16;
 
   --r: 10px;
   --s1: 4px;
@@ -250,10 +252,14 @@ textarea { min-height: 72px; resize: vertical; }
 .team-color--1 { background: var(--team1); }
 .team-color--2 { background: var(--team2); }
 .team-color--3 { background: var(--team3); }
+.team-color--4 { background: var(--team4); }
+.team-color--5 { background: var(--team5); }
 .team-text--0 { color: var(--team0); }
 .team-text--1 { color: var(--team1); }
 .team-text--2 { color: var(--team2); }
 .team-text--3 { color: var(--team3); }
+.team-text--4 { color: var(--team4); }
+.team-text--5 { color: var(--team5); }
 
 .status--draft { border: var(--bw) dashed var(--warn); background: var(--warn-soft); color: #fbbf24; }
 .status--ready { border: var(--bw) solid var(--good); background: var(--good-soft); color: #4ade80; }

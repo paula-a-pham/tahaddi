@@ -35,7 +35,7 @@ export async function makeReadyMatch(page: Page) {
 /** A ready match with this many teams, true/false questions ("سؤال N", answer صح), and a question time. */
 export async function makeMatch(page: Page, { teams = 2, main = 2, backup = 4, time = 60 } = {}) {
   await page.getByRole('button', { name: /مباراة جديدة/ }).click()
-  if (teams !== 2) await page.getByRole('button', { name: `${teams} فرق`, exact: true }).click()
+  if (teams !== 2) await page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: String(teams), exact: true }).click()
   if (time !== 60) {
     await page.getByLabel('وقت السؤال (ثانية)').fill(String(time))
     await page.getByLabel('وقت السؤال (ثانية)').press('Enter')

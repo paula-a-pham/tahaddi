@@ -8,8 +8,9 @@ export const MAX_TIME = 120
 export const TIME_SETTINGS = ['questionTime', 'helpTime', 'tieTime'] as const satisfies readonly (keyof MatchSettings)[]
 export const MAX_CHOICES = 4
 export const MIN_TEAMS = 2
-export const MAX_TEAMS = 4
-export const TEAM_COUNTS = [2, 3, 4] as const
+export const MAX_TEAMS = 6
+export const TEAM_COUNTS = [2, 3, 4, 5, 6] as const
+export type TeamCount = (typeof TEAM_COUNTS)[number]
 /** Tie-break questions are optional; once there are any, at least 2 per team. */
 export const MIN_BACKUP_PER_TEAM = 2
 /** "Remove 2 wrong answers" needs a multiple choice question with at least this many choices. */

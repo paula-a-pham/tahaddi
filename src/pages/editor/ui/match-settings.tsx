@@ -6,8 +6,6 @@ import { HelpsEditor } from './helps-editor'
 import './match-settings.css'
 
 type SettingKey = keyof MatchSettings
-/** The match's own settings; the tie-break's are in its section. */
-const TIE_KEYS: SettingKey[] = ['tieTime', 'tiePoints']
 
 const isTime = (key: SettingKey) => (TIME_SETTINGS as readonly SettingKey[]).includes(key)
 /** Times: 15–120 seconds. Points: up to 3600; a correct answer is worth at least 1 (with a help it may be 0). */
@@ -67,7 +65,7 @@ export function MatchSettingsCard({ match }: { match: Match }) {
                 aria-pressed={n === match.teamCount}
                 onClick={() => n !== match.teamCount && updateMatch(match.id, (m) => (m.teamCount = n))}
               >
-                {t(`teamsOption_${n}`)}
+                {n}
               </button>
             ))}
           </div>
@@ -98,15 +96,24 @@ export function MatchSettingsCard({ match }: { match: Match }) {
   )
 }
 
-/** The tie-break's own settings: question time and points (no helps in the tie-break). */
+/** The tie-break's own settings, in the same boxes as the match's: question time and points (no helps in the tie-break). */
 export function TieSettings({ match }: { match: Match }) {
   return (
     <div className="tie-settings">
       <span className="tie-settings__title">{t('tieSettings')}</span>
-      <div className="settings-grid">
-        {TIE_KEYS.map((k) => (
-          <SettingField key={k} match={match} name={k} label={k === 'tieTime' ? 'tieTimeLabel' : 'tiePointsLabel'} />
-        ))}
+      <div className="set-groups set-groups--tie">
+        <div className="set-group">
+          <span className="set-group__title">
+            <Icon name="timer" /> {t('groupTime')}
+          </span>
+          <SettingField match={match} name="tieTime" text="short_questionTime" label="tieTimeLabel" />
+        </div>
+        <div className="set-group">
+          <span className="set-group__title">
+            <Icon name="star" /> {t('groupPoints')}
+          </span>
+          <SettingField match={match} name="tiePoints" text="short_points" label="tiePointsLabel" />
+        </div>
       </div>
     </div>
   )

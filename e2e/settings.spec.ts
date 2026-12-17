@@ -19,15 +19,15 @@ test('settings: competition name, number of teams, times and points', async ({ p
   await page.getByRole('button', { name: 'تعديل' }).click()
 
   // 3 teams: 2 questions don't divide equally, and 6 tie-break questions are needed.
-  await page.getByRole('button', { name: '3 فرق', exact: true }).click()
-  await expect(page.getByRole('button', { name: '3 فرق', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: '3', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: '3', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const problems = page.locator('#problems')
   await expect(problems).toContainText('عدد الأسئلة (2) لا يناسب 3 فرق')
   await expect(problems).toContainText('المطلوب 6 على الأقل')
   await problems.getByRole('button', { name: /عدد الأسئلة \(2\)/ }).click()
-  await expect(page.getByRole('button', { name: '3 فرق', exact: true })).toBeFocused()
+  await expect(page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: '3', exact: true })).toBeFocused()
   await checkScreen(page, 'editor-settings', info)
-  await page.getByRole('button', { name: 'فريقان', exact: true }).click()
+  await page.getByRole('group', { name: 'عدد الفرق' }).getByRole('button', { name: '2', exact: true }).click()
   await expect(problems).toBeEmpty()
 
   // Times are 15 to 120 seconds: a value out of range becomes the nearest one; a good one is kept.

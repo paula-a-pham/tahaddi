@@ -9,6 +9,7 @@ import {
   statusOf,
   useMatchesStore,
   type Match,
+  type TeamCount,
 } from '@/entities/match'
 import { ExportAllButton, ExportMatchButton, ImportButton } from '@/features/import-export'
 import { clearGame, getGame, useGameStore } from '@/features/run-game'
@@ -59,7 +60,7 @@ function MatchCard({ match }: { match: Match }) {
         <StatusBadge match={match} />
       </div>
       <p className="match__meta">
-        {t(`teamsOption_${match.teamCount as 2 | 3 | 4}`)} · {t('questionsCount', { n: match.main.length })} ·{' '}
+        {t(`teamsOption_${match.teamCount as TeamCount}`)} · {t('questionsCount', { n: match.main.length })} ·{' '}
         {t('backupCount', { n: match.backup.length })} · {t('timeSummary', { s: match.settings.questionTime })}
       </p>
       {match.lastResult && <ResultMini result={match.lastResult} />}

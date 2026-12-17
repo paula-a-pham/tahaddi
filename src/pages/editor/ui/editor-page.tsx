@@ -15,6 +15,7 @@ import {
   type Match,
   type Pool,
   type Question,
+  type TeamCount,
 } from '@/entities/match'
 import { useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
@@ -222,7 +223,7 @@ export function EditorPage({ id }: { id: string }) {
           <h2>
             {t('mainQuestions')} <span className="count">{match.main.length}</span>
           </h2>
-          <span className="muted small">{t('evenRule', { n: t(`teamsOption_${match.teamCount as 2 | 3 | 4}`) })}</span>
+          <span className="muted small">{t('evenRule', { n: t(`teamsOption_${match.teamCount as TeamCount}`) })}</span>
         </div>
         {match.main.length ? questionList('main') : <p className="q-empty">{t('noQuestions')}</p>}
         {addRow('main')}

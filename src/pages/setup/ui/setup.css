@@ -32,8 +32,12 @@
 .versus__team--1 { --team: var(--team1); }
 .versus__team--2 { --team: var(--team2); }
 .versus__team--3 { --team: var(--team3); }
+.versus__team--4 { --team: var(--team4); }
+.versus__team--5 { --team: var(--team5); }
 .versus--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .versus--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.versus--5,
+.versus--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .setup__teams { margin: var(--s4) 0 0; }
 .versus__team span { color: var(--team); font-weight: 800; }
 .versus__team input { font-size: 1.35rem; font-weight: 800; text-align: center; }

@@ -29,7 +29,7 @@ interface QuestionItemProps {
   drag: DragProps
 }
 
-/** One question: a short row (number, type, text, ✓ or !, delete) that opens into the edit form. */
+/** One question: a short row (number, type, text, ✓ or !, delete, arrow) that opens into the edit form. */
 export function QuestionItem({ question: q, index, pool, total, open, onToggle, onChange, onMove, onDelete, drag }: QuestionItemProps) {
   const ok = isQuestionComplete(q)
   const classes = [
@@ -77,11 +77,8 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
           {q.text.trim() || t('emptyQuestion')}
         </span>
         <span className={`q-state ${ok ? 'is-ok' : 'is-warn'}`}>{ok ? <Icon name="check" /> : '!'}</span>
-        <span className="q-chevron">
-          <Icon name="chevron" />
-        </span>
       </div>
-      {/* Delete without opening the question. */}
+      {/* Delete without opening the question: between the ✓ / ! and the arrow. */}
       <button
         className="icon-btn icon-btn--small icon-btn--danger q-delete"
         type="button"
@@ -91,6 +88,10 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
       >
         <Icon name="trash" />
       </button>
+      {/* The arrow opens the question too; keyboard users use the row itself. */}
+      <span className="q-chevron" aria-hidden="true" onClick={onToggle}>
+        <Icon name="chevron" />
+      </span>
       </div>
       {open && <QuestionBody question={q} index={index} total={total} onChange={onChange} onMove={onMove} onDelete={onDelete} />}
     </div>
