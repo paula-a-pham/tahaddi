@@ -30,11 +30,12 @@ import './editor.css'
 /** Where to scroll after the next render: a question (and focus its text), or a part of the editor. */
 type ScrollTarget = { questionId: string; focus?: boolean; block: ScrollLogicalPosition } | { selector: string } | null
 
-function SaveButton({ match, big, onSave }: { match: Match; big?: boolean; onSave: () => void }) {
+/** Saving: one button, in the top bar that stays in view while scrolling. */
+function SaveButton({ match, onSave }: { match: Match; onSave: () => void }) {
   const locked = !canSave(match)
   return (
     <button
-      className={`btn btn--gold ${big ? 'btn--big' : ''}`}
+      className="btn btn--gold"
       type="button"
       disabled={locked}
       title={locked ? t('saveLocked') : undefined}
@@ -194,7 +195,6 @@ export function EditorPage({ id }: { id: string }) {
   )
 
   const issues = matchIssues(match)
-  const saveButton = (big?: boolean) => <SaveButton match={match} big={big} onSave={save} />
 
   return (
     <>
@@ -205,7 +205,7 @@ export function EditorPage({ id }: { id: string }) {
         <h1>{matchTitle(match)}</h1>
         <StatusBadge match={match} />
         <span className="spacer" />
-        {saveButton()}
+        <SaveButton match={match} onSave={save} />
       </div>
 
       <MatchSettingsCard match={match} />
@@ -303,8 +303,6 @@ export function EditorPage({ id }: { id: string }) {
           </section>
         )}
       </div>
-
-      <section className="card editor-foot">{saveButton(true)}</section>
 
       {picker && (
         <QuestionPicker

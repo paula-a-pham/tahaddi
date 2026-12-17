@@ -20,7 +20,7 @@ test('helps: each match chooses from the helps; teams use them; the audience scr
   await page.locator('.backup-toggle').click()
   for (let i = 1; i <= 4; i++) await addTrueFalse(page, 'backup', `احتياطي ${i}`)
   await checkScreen(page, 'editor-helps', info)
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
 
   // The organizer sees the match's 3 helps; one is used.
   await startMatch(page, ['النسور', 'Lions'])

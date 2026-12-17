@@ -188,7 +188,6 @@
 .backup-toggle__text small { color: var(--muted); }
 
 /* the save section: only the big save button */
-.editor-foot { display: flex; justify-content: center; }
 
 .note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r); font-weight: 600; }
 .note--ok { background: var(--good-soft); color: #86efac; }
@@ -234,7 +233,6 @@ button.issue:hover .issue__go { color: #fcd34d; }
   .add-row { flex-direction: column; align-items: stretch; gap: var(--s2); }
   .add-row__types { display: grid; grid-template-columns: 1fr 1fr; }
   .add-row__types .btn, .add-row__import { justify-content: center; width: 100%; }
-  .editor-foot .btn { width: 100%; justify-content: center; }
 
   /* question text on its own line instead of a few cut-off letters */
   .q-row { flex-wrap: wrap; gap: var(--s1) var(--s2); }

@@ -60,6 +60,6 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(2)
   await expect(page.locator('.q-item.is-open')).toHaveCount(0)
 
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.locator('.match--ready')).toHaveCount(2)
 })

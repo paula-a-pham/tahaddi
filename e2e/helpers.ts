@@ -28,7 +28,7 @@ export async function makeReadyMatch(page: Page) {
   await addTrueFalse(page, 'main', 'القمر كوكب', 'خطأ')
   await page.locator('.backup-toggle').click()
   for (let i = 1; i <= 4; i++) await addTrueFalse(page, 'backup', `سؤال احتياطي ${i}`)
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.getByText('تم حفظ المباراة وأصبحت جاهزة للبدء ✓')).toBeVisible()
 }
 
@@ -43,7 +43,7 @@ export async function makeMatch(page: Page, { teams = 2, main = 2, backup = 4, t
   for (let i = 1; i <= main; i++) await addTrueFalse(page, 'main', `سؤال ${i}`)
   await page.locator('.backup-toggle').click()
   for (let i = 1; i <= backup; i++) await addTrueFalse(page, 'backup', `احتياطي ${i}`)
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.getByText('تم حفظ المباراة وأصبحت جاهزة للبدء ✓')).toBeVisible()
 }
 

@@ -56,6 +56,6 @@ test('settings: competition name, number of teams, times and points', async ({ p
   await page.getByLabel('نقاط إجابة كسر التعادل').fill('3')
   await page.getByLabel('نقاط إجابة كسر التعادل').press('Enter')
   await expect(page.getByLabel('نقاط إجابة كسر التعادل')).toHaveValue('3')
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.locator('.match__meta')).toContainText('45 ثانية لكل سؤال')
 })

@@ -23,7 +23,7 @@ test('no tie-break questions; "remove 2 wrong answers"; a tie stays a draw', asy
 
   // No tie-break questions at all: nothing is missing, and the match saves.
   await expect(page.locator('#problems')).toBeEmpty()
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.getByText('تم حفظ المباراة وأصبحت جاهزة للبدء ✓')).toBeVisible()
 
   await page.getByRole('button', { name: 'ابدأ المباراة' }).click()
