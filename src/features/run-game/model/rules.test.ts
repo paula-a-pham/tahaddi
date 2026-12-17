@@ -5,8 +5,9 @@ import type { Game } from './types'
 
 const tf = (answer: 0 | 1 = 0): Question => ({ ...createQuestion('tf'), text: 'س', answer })
 const essay = (): Question => ({ ...createQuestion('essay'), text: 'مقالي', model: 'نموذج' })
+const mcq = (choices: string[], answer = 0): Question => ({ ...createQuestion('mcq'), text: 'اختر', choices, answer })
 
-function game(opts: { main?: Question[]; backup?: Question[]; teams?: string[]; settings?: object } = {}): Game {
+function game(opts: { main?: Question[]; backup?: Question[]; teams?: string[]; settings?: object; helps?: string[] } = {}): Game {
   const match = normalizeMatch({
     id: 'm1',
     number: 1,
@@ -15,6 +16,7 @@ function game(opts: { main?: Question[]; backup?: Question[]; teams?: string[]; 
     main: opts.main ?? [tf(), tf()],
     backup: opts.backup ?? [tf(), tf(), tf(), tf()],
     settings: opts.settings,
+    helps: opts.helps,
   })
   return rules.newGame(match, opts.teams ?? ['أ', 'ب'])
 }
@@ -147,6 +149,31 @@ describe('turns and the end', () => {
     expect(rules.finish(g, 'draw', 0)).toBe('tie')
   })
 
+  it('with no tie-break questions at all, a tie ends as a draw', () => {
+    const g = game({ backup: [] })
+    play(g, 0, 1)
+    rules.continueGame(g, 0)
+    play(g, 1, 1)
+    expect(rules.continueGame(g, 0)).toBe('tie')
+    expect(g).toMatchObject({ phase: 'finished', winner: 'draw' })
+  })
+
+  it('the tie-break has its own time and points, and no helps', () => {
+    const g = game({ settings: { questionTime: 60, points: 2, helpPoints: 1, tieTime: 20, tiePoints: 5 }, helps: ['friend', 'time'] })
+    play(g, 0, 1)
+    rules.continueGame(g, 0)
+    play(g, 1, 1)
+    rules.continueGame(g, 0)
+    rules.startTiebreak(g)
+    rules.openQuestion(g, 0, 0)
+    expect(g.q).toMatchObject({ pool: 'backup', remaining: 20000 })
+    expect(rules.canUseHelp(g, 'friend')).toBe(false)
+    expect(rules.useHelp(g, 'time')).toBeNull()
+    rules.selectAnswer(g, 0, 0)
+    rules.finishReveal(g, rules.REVEAL_MS)
+    expect(g.teams[0].score).toBe(5)
+  })
+
   it('ending early: the leader wins, or it is a draw', () => {
     const g = game()
     expect(rules.endNow(g, 0)).toBe('tie')
@@ -185,5 +212,42 @@ describe('chosen helps', () => {
     expect(rules.useHelp(g, 'time')).toBe('help')
     expect(g.teams[0].helps.time).toBe(false)
     expect(g.q!.helpsUsed).toEqual(['time'])
+  })
+})
+
+describe('remove 2 wrong answers', () => {
+  it('takes away 2 wrong choices, never the right one, adds the extra time, and counts as a help', () => {
+    const g = game({ main: [mcq(['أ', 'ب', 'ج', 'د'], 2), tf()], helps: ['remove'], settings: { helpTime: 30, points: 2, helpPoints: 1 } })
+    rules.openQuestion(g, 0, 0)
+    expect(rules.useHelp(g, 'remove', () => 0)).toBe('help')
+    expect(g.q!.removed).toEqual([0, 1])
+    expect(g.q!.remaining).toBe(90000)
+    expect(rules.useHelp(g, 'remove')).toBeNull() // once per match
+    rules.selectAnswer(g, 2, 0)
+    rules.finishReveal(g, rules.REVEAL_MS)
+    expect(g.teams[0].score).toBe(1)
+  })
+
+  it('whatever the random pick, the 2 removed are wrong choices', () => {
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      const g = game({ main: [mcq(['أ', 'ب', 'ج', 'د'], 1), tf()], helps: ['remove'] })
+      rules.openQuestion(g, 0, 0)
+      rules.useHelp(g, 'remove', () => r)
+      expect(g.q!.removed).toHaveLength(2)
+      expect(g.q!.removed).not.toContain(1)
+    }
+  })
+
+  it('works only on multiple choice with 3 or more choices', () => {
+    const g = game({ main: [tf(), mcq(['أ', 'ب'])], helps: ['remove'] })
+    rules.openQuestion(g, 0, 0)
+    expect(rules.canUseHelp(g, 'remove')).toBe(false) // true/false
+    expect(rules.useHelp(g, 'remove')).toBeNull()
+    const h = game({ main: [mcq(['أ', 'ب']), tf()], helps: ['remove'] })
+    rules.openQuestion(h, 0, 0)
+    expect(rules.canUseHelp(h, 'remove')).toBe(false) // only 2 choices
+    const k = game({ main: [mcq(['أ', 'ب', 'ج']), tf()], helps: ['remove'] })
+    rules.openQuestion(k, 0, 0)
+    expect(rules.canUseHelp(k, 'remove')).toBe(true)
   })
 })

@@ -104,13 +104,3 @@
 
 /* The screen title (h1 for screen readers) keeps the size of a section title. */
 .page-head__title { font-size: 1.15rem; }
-
-/* On a phone or tablet: matches are played from a computer. */
-.play-note {
-  margin: 0 0 var(--s4);
-  padding: var(--s3) var(--s4);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-  color: var(--muted);
-}

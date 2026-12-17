@@ -1,5 +1,5 @@
 import { t } from '@/shared/texts'
-import { HELP_ICONS } from './constants'
+import { HELP_ICONS, MIN_CHOICES_TO_REMOVE } from './constants'
 import type { HelpKind, Match, MatchStatus, Question } from './types'
 
 /** A played match is locked: it can only be viewed (history) or copied. */
@@ -38,6 +38,9 @@ export const choiceLetter = (i: number) => CHOICE_LETTERS[i] ?? String(i + 1)
 /** The choices as shown: the two words for true/false, the written choices for multiple choice, none otherwise. */
 export const questionChoices = (q: Pick<Question, 'type' | 'choices'>): string[] =>
   q.type === 'tf' ? [t('true'), t('false')] : q.type === 'mcq' ? q.choices : []
+
+/** "Remove 2 wrong answers" works on multiple choice questions with at least 3 choices. */
+export const canRemoveTwo = (q: Pick<Question, 'type' | 'choices'>) => q.type === 'mcq' && q.choices.length >= MIN_CHOICES_TO_REMOVE
 
 /** A help's name and icon. */
 export const helpInfo = (kind: HelpKind) => ({ id: kind, name: t(`help_${kind}`), icon: HELP_ICONS[kind] })

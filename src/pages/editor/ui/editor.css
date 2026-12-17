@@ -13,6 +13,33 @@
   background: var(--bg);
 }
 
+/* The editor's top bar: on phones one line (arrow, title, status, save). */
+.narrow-only { display: none; }
+.editor-bar--edit h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-bar--edit .status,
+.editor-save,
+.editor-back { flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .editor-bar--edit { flex-wrap: nowrap; gap: var(--s2); }
+  .editor-bar--edit h1 { font-size: 1.2rem; }
+  .editor-bar--edit .wide-only { display: none; }
+  .editor-bar--edit .narrow-only { display: inline; }
+  .editor-back { padding: 0 var(--s2); font-size: 1.2rem; }
+  .editor-save { padding: 0 var(--s3); }
+}
+@media (max-width: 380px) {
+  .editor-bar--edit h1 { font-size: 1.05rem; }
+}
+/* the smallest phones: the type chip gets its own line, above the question text */
+@media (max-width: 340px) {
+  .q-row .q-type { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+  .q-row .q-preview { grid-row: 3; }
+}
+@media (max-width: 360px) {
+  .add-row__types .btn { gap: var(--s1); padding: 0 var(--s1); font-size: 0.85rem; }
+}
+
 .q-list { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s4); }
 
 .q-empty {
@@ -30,7 +57,21 @@
 .q-item.drop-before { border-top: 3px solid var(--gold); }
 .q-item.drop-after { border-bottom: 3px solid var(--gold); }
 
-.q-row { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); cursor: pointer; user-select: none; }
+.q-head { display: flex; align-items: center; gap: var(--s2); padding-inline-end: var(--s3); }
+.q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); padding-inline-end: 0; cursor: pointer; user-select: none; }
+/* ✓ / !, delete and the arrow: three boxes of the same size as the number */
+.q-head > .q-delete { width: 32px; height: 32px; flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; font-size: 1rem; }
+.q-head > .q-chevron {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  cursor: pointer;
+}
 .q-row:hover .q-preview { color: var(--text); }
 
 .drag-handle {
@@ -65,8 +106,8 @@
 .q-preview.is-empty { color: #6a74a0; font-style: italic; }
 
 .q-state {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -75,15 +116,17 @@
   font-weight: 900;
 }
 
-.q-state.is-ok { background: var(--good-soft); color: #4ade80; }
-.q-state.is-warn { background: var(--warn-soft); color: #fbbf24; }
+/* same box as delete and the arrow: a border in its own color, the same icon size */
+.q-state { border: var(--bw) solid; font-size: 1rem; }
+.q-state.is-ok { border-color: rgba(74, 222, 128, 0.45); background: var(--good-soft); color: #4ade80; }
+.q-state.is-warn { border-color: rgba(251, 191, 36, 0.45); background: var(--warn-soft); color: #fbbf24; }
+.q-head > .q-chevron { font-size: 1.2rem; }
 
 .q-chevron { display: flex; color: var(--muted); font-size: 1.3rem; transition: transform 0.2s; }
 .q-item.is-open .q-chevron,
 .card--backup.is-open .backup-toggle .q-chevron { color: var(--gold); transform: rotate(180deg); }
 
 .q-body { padding: var(--s4); border-top: var(--bw) solid var(--line); animation: enter 0.2s ease-out; }
-.q-body__foot { display: flex; justify-content: flex-end; padding-top: var(--s3); border-top: var(--bw) solid var(--line); }
 
 .choice-row { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
 
@@ -174,9 +217,7 @@
 .backup-toggle__text strong { color: var(--gold); font-size: 1.1rem; }
 .backup-toggle__text small { color: var(--muted); }
 
-.editor-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); }
-.editor-foot__info { display: flex; flex: 1; flex-direction: column; gap: var(--s2); min-width: 260px; }
-.editor-foot__summary { margin: 0; font-weight: 800; }
+/* the save section: only the big save button */
 
 .note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r); font-weight: 600; }
 .note--ok { background: var(--good-soft); color: #86efac; }
@@ -211,17 +252,26 @@ button.issue:hover .issue__go { color: #fcd34d; }
 .note ul { margin: var(--s1) 0 0; padding: 0 var(--s5); font-weight: 500; }
 
 .q-num { background: #3d5ee0; } /* contrast: white on this reaches WCAG AA */
-.q-body__foot { flex-wrap: wrap; gap: var(--s2); }
 .q-row:focus-visible { outline: var(--bw2) solid var(--gold); outline-offset: -2px; border-radius: var(--r); }
 
 @media (hover: none), (pointer: coarse) {
-  .drag-handle { display: none; } /* drag needs a mouse; touch uses the move up/down buttons */
+  /* touch: a bigger handle, and holding it drags the question instead of scrolling the page */
+  .drag-handle { height: 32px; align-items: center; padding: 0 var(--s1); font-size: 1.3rem; touch-action: none; }
 }
 
 @media (max-width: 700px) {
+  /* adding a question: the label, then the 4 types in two equal columns, then "copy from another match" across */
+  .add-row { flex-direction: column; align-items: stretch; gap: var(--s2); }
+  .add-row__types { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .add-row__types .btn { min-width: 0; padding: 0 var(--s2); }
+  .add-row__types .btn, .add-row__import { justify-content: center; width: 100%; }
+
   /* question text on its own line instead of a few cut-off letters */
-  .q-row { flex-wrap: wrap; gap: var(--s1) var(--s2); }
+  /* line 1: handle, number, type (shortened if needed), ✓ / !; line 2: the question text */
+  .q-row { display: grid; grid-template-columns: auto auto minmax(0, max-content) 1fr auto; gap: var(--s1) 6px; }
   .q-type { min-width: 0; overflow: hidden; flex-shrink: 1; text-overflow: ellipsis; white-space: nowrap; }
+  .q-type .wide-only { display: none; }
+  .q-type .narrow-only { display: inline; }
   .q-preview {
     order: 10;
     flex-basis: 100%;
@@ -230,5 +280,12 @@ button.issue:hover .issue__go { color: #fcd34d; }
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  .q-state { margin-inline-start: auto; }
+  /* first line: number, type, ✓ / !, delete, arrow; the question text gets the whole second line */
+  .q-head { position: relative; display: block; }
+  .q-row { padding-inline-end: var(--s3); }
+  .q-head { padding: 0; }
+  .q-state { grid-column: 5; grid-row: 1; margin-inline-end: calc(2 * 32px + 2 * var(--s2)); }
+  .q-head > .q-delete { position: absolute; top: var(--s2); inset-inline-end: calc(var(--s3) + 32px + var(--s2)); }
+  .q-head > .q-chevron { position: absolute; top: var(--s2); inset-inline-end: var(--s3); }
+  .q-preview { grid-column: 1 / -1; grid-row: 2; text-align: right; } /* a Latin question lines up with the Arabic ones */
 }

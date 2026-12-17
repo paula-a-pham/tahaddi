@@ -36,6 +36,7 @@ describe('match issues', () => {
   })
 
   it('wants at least 2 tie-break questions per team', () => {
+    expect(backupIssue(normalizeMatch({ teamCount: 2, backup: [] }))).toBeNull() // none at all: a tie stays a draw
     expect(backupIssue(normalizeMatch({ teamCount: 2, backup: [tf()] }))).toContain('أضف 3 أسئلة')
     expect(backupIssue(normalizeMatch({ teamCount: 2, backup: [tf(), tf(), tf(), tf()] }))).toBeNull()
   })

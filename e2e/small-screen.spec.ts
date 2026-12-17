@@ -5,15 +5,13 @@ import { checkScreen, makeMatch } from './helpers.ts'
 // Phones and tablets prepare and review matches; matches are played on a computer with a large screen.
 test.skip(({ isMobile }) => !isMobile, 'phones and tablets only')
 
-const NOTE = 'المباريات تُلعب من كمبيوتر متصل بشاشة كبيرة. من هذا الجهاز يمكنك تجهيز المباريات ومراجعة نتائجها.'
 const PLAYED = fileURLToPath(new URL('./fixtures/played-match.json', import.meta.url))
 
 test('small screen: no playing, no audience screen; editing and history still work', async ({ page }, info) => {
   await page.goto('/')
   await makeMatch(page)
 
-  // Home: the note, no start button, no audience screen button; a ready match is edited from its card.
-  await expect(page.getByText(NOTE)).toBeVisible()
+  // Home: no start button, no audience screen button; a ready match is edited from its card.
   await expect(page.getByRole('button', { name: 'ابدأ المباراة' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /شاشة الجمهور/ })).toHaveCount(0)
   await checkScreen(page, 'home-small', info)
@@ -24,7 +22,7 @@ test('small screen: no playing, no audience screen; editing and history still wo
   // A saved link to the setup or control screen goes back home.
   await page.goto(`/#/setup/${encodeURIComponent(id)}`)
   await expect(page).toHaveURL(/#\/$/)
-  await expect(page.getByText(NOTE)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /المباريات/ })).toBeVisible()
   await page.goto('/#/control')
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByRole('button', { name: 'انطلاق!' })).toHaveCount(0)

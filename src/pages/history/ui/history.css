@@ -37,6 +37,8 @@
 .h-team--1 { border-top-color: var(--team1); }
 .h-team--2 { border-top-color: var(--team2); }
 .h-team--3 { border-top-color: var(--team3); }
+.h-team--4 { border-top-color: var(--team4); }
+.h-team--5 { border-top-color: var(--team5); }
 .h-team__head {
   display: flex;
   align-items: center;
@@ -69,6 +71,8 @@
 .h-team--1 .h-team__score { color: var(--team1); }
 .h-team--2 .h-team__score { color: var(--team2); }
 .h-team--3 .h-team__score { color: var(--team3); }
+.h-team--4 .h-team__score { color: var(--team4); }
+.h-team--5 .h-team__score { color: var(--team5); }
 .h-team.is-winner .h-team__name { color: var(--gold); }
 .h-team__toggle { display: inline-flex; align-items: center; gap: var(--s2); flex-shrink: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
 .h-team.is-open .h-team__toggle .q-chevron { color: var(--gold); transform: rotate(180deg); }

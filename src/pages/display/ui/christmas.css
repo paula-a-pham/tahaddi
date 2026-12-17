@@ -15,6 +15,8 @@
 [data-theme='christmas'] .d-team--1 { --team-soft: #3d2118; }
 [data-theme='christmas'] .d-team--2 { --team-soft: #0c3936; }
 [data-theme='christmas'] .d-team--3 { --team-soft: #2b2a52; }
+[data-theme='christmas'] .d-team--4 { --team-soft: #44183a; }
+[data-theme='christmas'] .d-team--5 { --team-soft: #2a3a12; }
 [data-theme='christmas'] .d-q__body.is-bad,
 [data-theme='christmas'] .d-choice.is-wrong { background: #46161d; }
 [data-theme='christmas'] .d-countdown { background: rgba(3, 12, 8, 0.82); }

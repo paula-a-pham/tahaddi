@@ -31,6 +31,8 @@
 [data-theme='christmas'] .team--1 { --team-soft: #3a2420; }
 [data-theme='christmas'] .team--2 { --team-soft: #0e3532; }
 [data-theme='christmas'] .team--3 { --team-soft: #2a2944; }
+[data-theme='christmas'] .team--4 { --team-soft: #3a1c30; }
+[data-theme='christmas'] .team--5 { --team-soft: #263214; }
 [data-theme='christmas'] .help-chip.is-used { color: #4f6f5c; }
 [data-theme='christmas'] .tile:not(.tile--backup):not(.tile--opened) { border-color: #d83a47; background: #b3202e; }
 [data-theme='christmas'] .tile:not(.tile--backup):not(.tile--opened) small { color: #ffd3d7; }

@@ -2,7 +2,7 @@ import { HELP_KINDS, helpInfo, updateMatch, type Match } from '@/entities/match'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
-/** Which of the 4 helps this match gives each team. */
+/** Which of the helps this match gives each team. */
 export function HelpsEditor({ match }: { match: Match }) {
   const toggle = (kind: (typeof HELP_KINDS)[number]) =>
     updateMatch(match.id, (m) => {
@@ -13,8 +13,8 @@ export function HelpsEditor({ match }: { match: Match }) {
     })
   return (
     <div className="helps-editor">
-      <span className="team-count__label" id="helps-label">
-        {t('helps')}
+      <span className="set-group__title" id="helps-label">
+        <Icon name="hint" /> {t('helps')}
       </span>
       <div className="helps-editor__options" role="group" aria-labelledby="helps-label">
         {HELP_KINDS.map(helpInfo).map((h) => {
@@ -26,7 +26,6 @@ export function HelpsEditor({ match }: { match: Match }) {
           )
         })}
       </div>
-      <span className="muted small">{match.helps.length ? t('helpsNote') : t('noHelps')}</span>
     </div>
   )
 }
