@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { MAX_SETTING, MAX_TIME, MIN_TIME, TEAM_COUNTS, TIME_SETTINGS, updateMatch, type Match, type MatchSettings } from '@/entities/match'
 import { t, type TextKey } from '@/shared/texts'
+import { Icon } from '@/shared/ui'
 import { HelpsEditor } from './helps-editor'
 import './match-settings.css'
 
 type SettingKey = keyof MatchSettings
 /** The match's own settings; the tie-break's are in its section. */
-const MATCH_KEYS: SettingKey[] = ['questionTime', 'helpTime', 'points', 'helpPoints']
 const TIE_KEYS: SettingKey[] = ['tieTime', 'tiePoints']
 
 const isTime = (key: SettingKey) => (TIME_SETTINGS as readonly SettingKey[]).includes(key)
@@ -15,7 +15,8 @@ const minOf = (key: SettingKey) => (isTime(key) ? MIN_TIME : key === 'helpPoints
 const maxOf = (key: SettingKey) => (isTime(key) ? MAX_TIME : MAX_SETTING)
 
 /** A number field that saves when you leave it or press Enter. A value out of range becomes the nearest allowed one. */
-function SettingField({ match, name, label }: { match: Match; name: SettingKey; label?: TextKey }) {
+/** `text`: the label shown (default: the setting's full name); `label`: the name read out (default: the full name). */
+function SettingField({ match, name, text, label }: { match: Match; name: SettingKey; text?: TextKey; label?: TextKey }) {
   const saved = match.settings[name]
   const [draft, setDraft] = useState<string | null>(null)
   const commit = () => {
@@ -29,13 +30,13 @@ function SettingField({ match, name, label }: { match: Match; name: SettingKey; 
   }
   return (
     <label className="field field--setting">
-      <span>{t(name)}</span>
+      <span>{t(text ?? name)}</span>
       <input
         type="number"
         min={minOf(name)}
         max={maxOf(name)}
         inputMode="numeric"
-        aria-label={label ? t(label) : undefined}
+        aria-label={text || label ? t(label ?? name) : undefined}
         value={draft ?? String(saved)}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
@@ -52,26 +53,47 @@ export function MatchSettingsCard({ match }: { match: Match }) {
       <div className="card__head">
         <h2>{t('settings')}</h2>
       </div>
-      <div className="team-count team-count--settings" role="group" aria-label={t('teamCount')}>
-        <span className="team-count__label">{t('teamCount')}</span>
-        {TEAM_COUNTS.map((n) => (
-          <button
-            key={n}
-            className={`seg ${n === match.teamCount ? 'is-on' : ''}`}
-            type="button"
-            aria-pressed={n === match.teamCount}
-            onClick={() => n !== match.teamCount && updateMatch(match.id, (m) => (m.teamCount = n))}
-          >
-            {t(`teamsOption_${n}`)}
-          </button>
-        ))}
+      <div className="set-groups">
+        <div className="set-group">
+          <span className="set-group__title" id="teams-title">
+            <Icon name="person" /> {t('teamCount')}
+          </span>
+          <div className="team-count team-count--settings" role="group" aria-labelledby="teams-title">
+            {TEAM_COUNTS.map((n) => (
+              <button
+                key={n}
+                className={`seg ${n === match.teamCount ? 'is-on' : ''}`}
+                type="button"
+                aria-pressed={n === match.teamCount}
+                onClick={() => n !== match.teamCount && updateMatch(match.id, (m) => (m.teamCount = n))}
+              >
+                {t(`teamsOption_${n}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="set-group">
+          <span className="set-group__title">
+            <Icon name="timer" /> {t('groupTime')}
+          </span>
+          <div className="set-group__fields">
+            <SettingField match={match} name="questionTime" text="short_questionTime" />
+            <SettingField match={match} name="helpTime" text="short_helpTime" />
+          </div>
+        </div>
+        <div className="set-group">
+          <span className="set-group__title">
+            <Icon name="star" /> {t('groupPoints')}
+          </span>
+          <div className="set-group__fields">
+            <SettingField match={match} name="points" text="short_points" />
+            <SettingField match={match} name="helpPoints" text="short_helpPoints" />
+          </div>
+        </div>
+        <div className="set-group set-group--wide">
+          <HelpsEditor match={match} />
+        </div>
       </div>
-      <div className="settings-grid">
-        {MATCH_KEYS.map((k) => (
-          <SettingField key={k} match={match} name={k} />
-        ))}
-      </div>
-      <HelpsEditor match={match} />
     </section>
   )
 }
@@ -81,7 +103,7 @@ export function TieSettings({ match }: { match: Match }) {
   return (
     <div className="tie-settings">
       <span className="tie-settings__title">{t('tieSettings')}</span>
-      <div className="settings-grid settings-grid--tie">
+      <div className="settings-grid">
         {TIE_KEYS.map((k) => (
           <SettingField key={k} match={match} name={k} label={k === 'tieTime' ? 'tieTimeLabel' : 'tiePointsLabel'} />
         ))}

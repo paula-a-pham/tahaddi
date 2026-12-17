@@ -30,7 +30,9 @@
 .q-item.drop-before { border-top: 3px solid var(--gold); }
 .q-item.drop-after { border-bottom: 3px solid var(--gold); }
 
-.q-row { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); cursor: pointer; user-select: none; }
+.q-head { display: flex; align-items: center; }
+.q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); cursor: pointer; user-select: none; }
+.q-delete { margin-inline-end: var(--s3); }
 .q-row:hover .q-preview { color: var(--text); }
 
 .drag-handle {

@@ -13,8 +13,8 @@ export function HelpsEditor({ match }: { match: Match }) {
     })
   return (
     <div className="helps-editor">
-      <span className="team-count__label" id="helps-label">
-        {t('helps')}
+      <span className="set-group__title" id="helps-label">
+        <Icon name="hint" /> {t('helps')}
       </span>
       <div className="helps-editor__options" role="group" aria-labelledby="helps-label">
         {HELP_KINDS.map(helpInfo).map((h) => {

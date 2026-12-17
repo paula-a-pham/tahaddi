@@ -48,6 +48,14 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await picker.getByRole('button', { name: 'إضافة (2)' }).click()
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(4)
 
+  // A question is deleted from its row, without opening it (after asking, since it has text).
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'حذف السؤال — سؤال 4' }).click()
+  await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(3)
+  await page.getByRole('button', { name: 'حذف السؤال — سؤال 3' }).click()
+  await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(2)
+  await expect(page.locator('.q-item.is-open')).toHaveCount(0)
+
   await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.locator('.match--ready')).toHaveCount(2)
 })

@@ -1,5 +1,5 @@
 import type { DragEvent } from 'react'
-import { isQuestionComplete, type Pool, type Question } from '@/entities/match'
+import { isQuestionComplete, questionLabel, type Pool, type Question } from '@/entities/match'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { QuestionBody } from './question-body'
@@ -29,7 +29,7 @@ interface QuestionItemProps {
   drag: DragProps
 }
 
-/** One question: a short row (number, type, text, ✓ or !) that opens into the edit form. */
+/** One question: a short row (number, type, text, ✓ or !, delete) that opens into the edit form. */
 export function QuestionItem({ question: q, index, pool, total, open, onToggle, onChange, onMove, onDelete, drag }: QuestionItemProps) {
   const ok = isQuestionComplete(q)
   const classes = [
@@ -49,6 +49,7 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
       onDrop={drag.onDrop}
       onDragEnd={drag.onDragEnd}
     >
+      <div className="q-head">
       <div
         className="q-row"
         role="button"
@@ -79,6 +80,17 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
         <span className="q-chevron">
           <Icon name="chevron" />
         </span>
+      </div>
+      {/* Delete without opening the question. */}
+      <button
+        className="icon-btn icon-btn--small icon-btn--danger q-delete"
+        type="button"
+        title={t('removeQuestion')}
+        aria-label={`${t('removeQuestion')} — ${questionLabel(pool, index)}`}
+        onClick={onDelete}
+      >
+        <Icon name="trash" />
+      </button>
       </div>
       {open && <QuestionBody question={q} index={index} total={total} onChange={onChange} onMove={onMove} onDelete={onDelete} />}
     </div>
