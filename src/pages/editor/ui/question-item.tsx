@@ -1,14 +1,15 @@
-import type { DragEvent } from 'react'
+import type { DragEvent, PointerEvent } from 'react'
 import { isQuestionComplete, questionLabel, type Pool, type Question } from '@/entities/match'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { QuestionBody } from './question-body'
 
-/** Reordering by drag and drop (mouse only; touch screens use the move buttons). */
+/** Reordering by dragging the handle: the browser's drag and drop with a mouse, a finger on touch screens. */
 export interface DragProps {
   dropMark: 'before' | 'after' | null
   dragging: boolean
   onHandleDown: () => void
+  onTouchDrag: (e: PointerEvent) => void
   onDragStart: (e: DragEvent) => void
   onDragOver: (e: DragEvent) => void
   onDrop: (e: DragEvent) => void
@@ -65,12 +66,23 @@ export function QuestionItem({ question: q, index, pool, open, onToggle, onChang
           className="drag-handle"
           title={t('dragHint')}
           onMouseDown={drag.onHandleDown}
+          onPointerDown={(e) => e.pointerType !== 'mouse' && drag.onTouchDrag(e)}
           onClick={(e) => e.stopPropagation()}
         >
           <Icon name="drag" />
         </span>
         <span className="q-num">{index + 1}</span>
-        <span className="q-type">{t(`type_${q.type}`)}</span>
+        <span className="q-type">
+          {q.type === 'mcq' ? (
+            <>
+              {/* phones: the short name, so the first line keeps its icons */}
+              <span className="wide-only">{t('type_mcq')}</span>
+              <span className="narrow-only">{t('type_mcq_short')}</span>
+            </>
+          ) : (
+            t(`type_${q.type}`)
+          )}
+        </span>
         <span className={`q-preview ${q.text.trim() ? '' : 'is-empty'}`} dir="auto">
           {q.text.trim() || t('emptyQuestion')}
         </span>

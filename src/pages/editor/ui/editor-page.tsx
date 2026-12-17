@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   QUESTION_TYPES,
   StatusBadge,
@@ -112,11 +112,70 @@ export function EditorPage({ id }: { id: string }) {
     else setScrollTo({ selector: '#problems' })
   }
 
+  /** Touch screens: hold the handle and slide the question to its new place (the browser's drag and drop needs a mouse). */
+  const startTouchDrag = (pool: Pool, from: number, e: ReactPointerEvent) => {
+    e.preventDefault()
+    const handle = e.currentTarget as HTMLElement
+    try {
+      handle.setPointerCapture(e.pointerId)
+    } catch {
+      // not a live pointer (tests); the moves still reach the handle
+    }
+    setDrag({ pool, from })
+    let mark: { index: number; after: boolean } | null = null
+    let y = e.clientY
+    let speed = 0
+    let frame = 0
+    const update = () => {
+      const rows = [...document.querySelectorAll<HTMLElement>(`.q-list[data-pool="${pool}"] > .q-item`)]
+      let index = rows.findIndex((r) => y < r.getBoundingClientRect().bottom)
+      let after = true
+      if (index === -1) index = rows.length - 1
+      else {
+        const r = rows[index].getBoundingClientRect()
+        after = y > r.top + r.height / 2
+      }
+      if (index < 0 || (mark?.index === index && mark.after === after)) return
+      mark = { index, after }
+      setDropMark({ id: rows[index].dataset.id ?? '', after })
+    }
+    // Near the top or bottom of the screen, the page scrolls so far questions can be reached.
+    const scroll = () => {
+      window.scrollBy(0, speed)
+      update()
+      frame = speed ? requestAnimationFrame(scroll) : 0
+    }
+    const move = (ev: PointerEvent) => {
+      y = ev.clientY
+      speed = y < 150 ? -10 : y > window.innerHeight - 60 ? 10 : 0
+      if (speed && !frame) frame = requestAnimationFrame(scroll)
+      update()
+    }
+    const end = (ev: PointerEvent) => {
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', end)
+      handle.removeEventListener('pointercancel', end)
+      speed = 0
+      cancelAnimationFrame(frame)
+      if (ev.type === 'pointerup' && mark) {
+        let to = mark.index + (mark.after ? 1 : 0)
+        if (to > from) to -= 1
+        if (to !== from) change((m) => m[pool].splice(to, 0, m[pool].splice(from, 1)[0]))
+      }
+      setDrag(null)
+      setDropMark(null)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', end)
+    handle.addEventListener('pointercancel', end)
+  }
+
   const dragProps = (pool: Pool, q: Question, i: number): DragProps => ({
     draggable: handleDown === q.id || (drag?.pool === pool && drag.from === i),
     dragging: drag?.pool === pool && drag.from === i,
     dropMark: dropMark?.id === q.id ? (dropMark.after ? 'after' : 'before') : null,
     onHandleDown: () => setHandleDown(q.id),
+    onTouchDrag: (e) => startTouchDrag(pool, i, e),
     onDragStart: (e: DragEvent) => {
       if (handleDown !== q.id) return e.preventDefault()
       setDrag({ pool, from: i })
@@ -151,7 +210,7 @@ export function EditorPage({ id }: { id: string }) {
   })
 
   const questionList = (pool: Pool) => (
-    <div className="q-list" onMouseUp={() => !drag && setHandleDown(null)}>
+    <div className="q-list" data-pool={pool} onMouseUp={() => !drag && setHandleDown(null)}>
       {match[pool].map((q, i) => (
         <QuestionItem
           key={q.id}

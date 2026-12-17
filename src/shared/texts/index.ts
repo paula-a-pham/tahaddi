@@ -59,6 +59,7 @@ export const TEXTS = {
   noQuestions: 'لا توجد أسئلة بعد. اختر نوع السؤال من الأزرار بالأسفل لإضافته.',
   type_tf: 'صح / خطأ',
   type_mcq: 'اختيار من متعدد',
+  type_mcq_short: 'اختيار متعدد',
   type_complete: 'أكمل',
   type_essay: 'مقالي',
   questionText: 'نص السؤال',
