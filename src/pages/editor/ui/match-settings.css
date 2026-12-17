@@ -11,17 +11,18 @@
 }
 .set-group--wide { grid-column: 1 / -1; }
 .set-group__title { display: inline-flex; align-items: center; gap: var(--s2); color: var(--gold); font-weight: 800; }
-.set-group__fields { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: var(--s2); }
+.set-group { min-width: 0; }
+.set-group__fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s2); }
 
 .field--setting { margin: 0; }
 .field--setting > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.field--setting input { height: 48px; font-size: 1.2rem; font-weight: 800; text-align: center; }
+.field--setting input { min-width: 0; height: 48px; font-size: 1.2rem; font-weight: 800; text-align: center; }
 
 /* team count: 2 to 6, equal widths */
 .team-count { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s5); }
 .team-count__label { margin-inline-end: var(--s2); color: var(--muted); font-weight: 700; }
 /* the same height, look and place (at the bottom of the box) as the number fields beside it */
-.team-count--settings { display: grid; grid-template-columns: repeat(5, 1fr); margin: auto 0 0; }
+.team-count--settings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: auto 0 0; }
 .team-count--settings .seg { height: 48px; padding: 0 var(--s2); background: var(--bg-2); font-size: 1.2rem; font-weight: 800; }
 .team-count--settings .seg.is-on { background: var(--gold); }
 
@@ -45,7 +46,12 @@
   .set-groups.set-groups--tie { grid-template-columns: 1fr 1fr; gap: var(--s2); } /* one field each: side by side */
   .set-group { padding: var(--s3); }
   /* helps: two equal columns; an odd last one takes the whole row */
-  .helps-editor__options { display: grid; grid-template-columns: 1fr 1fr; }
+  .helps-editor__options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .help-toggle { padding: 0 var(--s2); }
   .help-toggle:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* very narrow phones: smaller help labels so they stay inside their buttons */
+@media (max-width: 360px) {
+  .help-toggle { gap: var(--s1); padding: 0 2px; font-size: 0.8rem; }
 }
