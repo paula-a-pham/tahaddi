@@ -212,7 +212,6 @@ export function EditorPage({ id }: { id: string }) {
         <h1>{matchTitle(match)}</h1>
         <StatusBadge match={match} />
         <span className="spacer" />
-        <span className="muted small hide-narrow">{t('autoSaveNote')}</span>
         {saveButton()}
       </div>
 

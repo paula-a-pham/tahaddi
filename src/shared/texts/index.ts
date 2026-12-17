@@ -34,7 +34,6 @@ export const TEXTS = {
   back: 'رجوع',
   saveMatch: 'حفظ المباراة',
   savedToast: 'تم حفظ المباراة وأصبحت جاهزة للبدء ✓',
-  autoSaveNote: 'لن تضيع كتابتك، يتم الحفظ تلقائياً كمسودة.',
   settings: 'إعدادات المباراة',
   questionTime: 'وقت السؤال (ثانية)',
   helpTime: 'وقت إضافي للمساعدة (ثانية)',
