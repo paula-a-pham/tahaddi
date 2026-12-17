@@ -505,6 +505,9 @@ body.hide-cursor * {
 .d-choice.is-wrong { border-color: var(--bad); background: #3a1730; }
 .d-choice.is-wrong .d-letter { background: var(--bad); color: #fff; }
 .d-choice.is-dim { opacity: 0.3; }
+/* Taken away by "remove 2 wrong answers". */
+.d-choice.is-removed { opacity: 0.18; }
+.d-choice.is-removed .d-choice__text { text-decoration: line-through; }
 
 .d-countdown {
   position: absolute;

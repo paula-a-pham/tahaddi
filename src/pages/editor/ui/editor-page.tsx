@@ -21,7 +21,7 @@ import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
 import { hasOtherQuestions } from '../model/sources'
-import { MatchSettingsCard } from './match-settings'
+import { MatchSettingsCard, TieSettings } from './match-settings'
 import { QuestionItem, type DragProps } from './question-item'
 import { QuestionPicker } from './question-picker'
 import './editor.css'
@@ -246,7 +246,6 @@ export function EditorPage({ id }: { id: string }) {
             <strong>
               {t('backupQuestions')} <span className="count count--gold">{match.backup.length}</span>
             </strong>
-            <small>{t('backupInfo')}</small>
           </span>
           <span className="q-chevron">
             <Icon name="chevron" />
@@ -254,6 +253,7 @@ export function EditorPage({ id }: { id: string }) {
         </button>
         {showBackup && (
           <>
+            <TieSettings match={match} />
             {match.backup.length > 0 && questionList('backup')}
             {addRow('backup')}
           </>
@@ -311,19 +311,7 @@ export function EditorPage({ id }: { id: string }) {
         )}
       </div>
 
-      <section className="card editor-foot">
-        <div className="editor-foot__info">
-          <p className="editor-foot__summary">{t('summary', { a: match.main.length, b: match.backup.length })}</p>
-          {issues.length ? (
-            <p className="note note--muted">{t('saveLocked')}</p>
-          ) : (
-            <p className="note note--ok">
-              <Icon name="check" /> {match.status === 'ready' ? t('readyNote') : t('draftNote')}
-            </p>
-          )}
-        </div>
-        {saveButton(true)}
-      </section>
+      <section className="card editor-foot">{saveButton(true)}</section>
 
       {picker && (
         <QuestionPicker

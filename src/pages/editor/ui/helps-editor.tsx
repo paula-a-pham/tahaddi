@@ -2,7 +2,7 @@ import { HELP_KINDS, helpInfo, updateMatch, type Match } from '@/entities/match'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
-/** Which of the 4 helps this match gives each team. */
+/** Which of the helps this match gives each team. */
 export function HelpsEditor({ match }: { match: Match }) {
   const toggle = (kind: (typeof HELP_KINDS)[number]) =>
     updateMatch(match.id, (m) => {
@@ -26,7 +26,6 @@ export function HelpsEditor({ match }: { match: Match }) {
           )
         })}
       </div>
-      <span className="muted small">{match.helps.length ? t('helpsNote') : t('noHelps')}</span>
     </div>
   )
 }

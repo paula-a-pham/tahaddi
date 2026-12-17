@@ -32,7 +32,8 @@ export function buildView(game: Game | null, matches: Match[], competition: stri
     noBackup: game.noBackup,
     tbTeams: game.tbTeams ? [...game.tbTeams] : null,
     helpTime: game.match.settings.helpTime,
-    helps: game.match.helps.map(helpInfo),
+    // No helps in the tie-break.
+    helps: game.pool === 'backup' ? [] : game.match.helps.map(helpInfo),
     teams: game.teams.map((tm) => ({ name: tm.name, score: tm.score, helps: { ...tm.helps } })),
     tiles: game.match[game.pool].map((_, i) => game.opened[game.pool].includes(i)),
     q:
@@ -46,6 +47,7 @@ export function buildView(game: Game | null, matches: Match[], competition: stri
             choices: [...questionChoices(q)],
             worth: rules.pointsFor(game, gq),
             helpsUsed: [...gq.helpsUsed],
+            removed: [...(gq.removed ?? [])],
             timer: { endsAt: gq.endsAt, remaining: gq.remaining, running: gq.running, total: gq.total, started: gq.started },
             revealAt: gq.revealAt,
             selected: game.phase === 'question' ? null : gq.selected,

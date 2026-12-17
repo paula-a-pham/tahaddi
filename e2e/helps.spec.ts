@@ -4,17 +4,17 @@ import { addTrueFalse, checkScreen, startMatch } from './helpers.ts'
 // Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
 test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
 
-test('helps: each match chooses from the 4 helps; teams use them; the audience screen and history show them', async ({ page }, info) => {
+test('helps: each match chooses from the helps; teams use them; the audience screen and history show them', async ({ page }, info) => {
   await page.goto('/')
   await page.getByRole('button', { name: /مباراة جديدة/ }).click()
 
   // A new match has the two old helps; take "call a friend" off, put "hint" and "extra time" on.
   const helps = page.getByRole('group', { name: 'وسائل المساعدة' })
-  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['استشارة صديق', 'فتح الكتاب'])
+  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['استشارة صديق', 'البحث'])
   await helps.getByRole('button', { name: 'استشارة صديق' }).click()
   await helps.getByRole('button', { name: 'تلميح' }).click()
   await helps.getByRole('button', { name: 'وقت إضافي' }).click()
-  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
+  await expect(helps.getByRole('button', { pressed: true })).toHaveText(['البحث', 'تلميح', 'وقت إضافي'])
 
   for (let i = 1; i <= 2; i++) await addTrueFalse(page, 'main', `سؤال ${i}`)
   await page.locator('.backup-toggle').click()
@@ -37,7 +37,7 @@ test('helps: each match chooses from the 4 helps; teams use them; the audience s
   const display = page.context().pages().find((p) => p.url().includes('display.html'))!
   await display.setViewportSize({ width: 1280, height: 720 })
   await display.locator('.start').click()
-  await expect(display.locator('.d-team--0 .d-help')).toHaveText(['فتح الكتاب', 'تلميح', 'وقت إضافي'])
+  await expect(display.locator('.d-team--0 .d-help')).toHaveText(['البحث', 'تلميح', 'وقت إضافي'])
   await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
   await checkScreen(display, 'display-helps', info, { fullPage: false })
 

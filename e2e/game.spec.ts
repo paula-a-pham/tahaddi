@@ -46,14 +46,16 @@ test('game: two teams play a match to the end', async ({ page }, info) => {
 })
 
 test('game: four teams, a timeout, fixing a score, and coming back after a reload', async ({ page }, info) => {
+  await page.clock.install() // so the 15-second question can time out without waiting
   await page.goto('/')
-  await makeMatch(page, { teams: 4, main: 4, backup: 8, time: 1 })
+  await makeMatch(page, { teams: 4, main: 4, backup: 8, time: 15 })
   await startMatch(page, ['الفريق الأحمر صاحب الاسم الطويل جداً', 'الأزرق', 'الأخضر', 'البنفسجي'])
   await expect(page.locator('.scoreboard--4 .team')).toHaveCount(4)
   await checkScreen(page, 'board-4', info)
 
   await page.locator('.tile').first().click()
   await page.keyboard.press('Space')
+  await page.clock.fastForward(16_000)
   await expect(page.getByText('انتهى الوقت!')).toBeVisible({ timeout: 4000 })
   await page.getByRole('button', { name: /عرض الإجابة/ }).click()
   await expect(page.locator('.result--bad')).toContainText('الإجابة الصحيحة: صح')

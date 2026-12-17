@@ -1,8 +1,11 @@
 export const QUESTION_TYPES = ['tf', 'mcq', 'complete', 'essay'] as const
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 
-/** The helps a match can give: call a friend, open the book, a hint (said by the organizer), and extra time. */
-export const HELP_KINDS = ['friend', 'book', 'hint', 'time'] as const
+/**
+ * The helps a match can give: call a friend, search (any source: a book, notes…; its id stays "book" for saved data),
+ * a hint (said by the organizer), extra time, and remove 2 wrong answers (multiple choice with 3 or more choices).
+ */
+export const HELP_KINDS = ['friend', 'book', 'hint', 'time', 'remove'] as const
 export type HelpKind = (typeof HELP_KINDS)[number]
 
 /** "main" = the match questions, "backup" = the tie-break questions. */
@@ -31,6 +34,10 @@ export interface MatchSettings {
   points: number
   /** Points for a correct answer after using a help. */
   helpPoints: number
+  /** Tie-break: seconds per question (no helps in the tie-break). */
+  tieTime: number
+  /** Tie-break: points for a correct answer. */
+  tiePoints: number
 }
 
 export interface MatchResult {

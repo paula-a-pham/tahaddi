@@ -32,9 +32,10 @@ export function turnsIssue(m: Match): string | null {
     : t('unevenFixAdd', { q, n: teamsText(n), add })
 }
 
-/** Tie-break questions: at least 2 per team, then any number. */
+/** Tie-break questions are optional (a tie then stays a draw); once there are any: at least 2 per team, then any number. */
 export function backupIssue(m: Match): string | null {
   const q = m.backup.length
+  if (!q) return null
   const min = m.teamCount * MIN_BACKUP_PER_TEAM
   return q < min ? t('backupMin', { q, min, add: questionWord(min - q) }) : null
 }

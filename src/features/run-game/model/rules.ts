@@ -1,4 +1,5 @@
 import {
+  canRemoveTwo,
   isJudged,
   questionChoices,
   tieQuestions,
@@ -40,7 +41,18 @@ export function newGame(match: Match, names: string[]): Game {
 }
 
 export const currentQuestion = (g: Game): Question | null => (g.q ? g.match[g.q.pool][g.q.index] : null)
-export const pointsFor = (g: Game, gq: GameQuestion) => (gq.helpsUsed.length ? g.match.settings.helpPoints : g.match.settings.points)
+/** Points for a correct answer: the tie-break has its own; in the match, a help gives fewer. */
+export const pointsFor = (g: Game, gq: GameQuestion) =>
+  gq.pool === 'backup' ? g.match.settings.tiePoints : gq.helpsUsed.length ? g.match.settings.helpPoints : g.match.settings.points
+
+/** Can the answering team use this help now? Not in the tie-break; "remove 2" only on multiple choice with 3 or more choices. */
+export function canUseHelp(g: Game, kind: HelpKind): boolean {
+  const gq = g.q
+  const q = currentQuestion(g)
+  if (g.phase !== 'question' || !gq || !q || gq.pool === 'backup') return false
+  if (!g.match.helps.includes(kind) || !g.teams[gq.team].helps[kind]) return false
+  return kind !== 'remove' || canRemoveTwo(q)
+}
 /** The team whose turn it is, or the team answering the open question. */
 export const activeTeam = (g: Game) => (g.q ? g.q.team : g.turn)
 
@@ -83,13 +95,14 @@ export function tieCount(g: Game) {
 
 export function openQuestion(g: Game, i: number, now: number): FxName | null {
   if (g.phase !== 'board' || g.opened[g.pool].includes(i) || !g.match[g.pool][i]) return null
-  const total = g.match.settings.questionTime * 1000
+  const total = (g.pool === 'backup' ? g.match.settings.tieTime : g.match.settings.questionTime) * 1000
   g.opened[g.pool].push(i)
   g.q = {
     pool: g.pool,
     index: i,
     team: g.turn,
     helpsUsed: [],
+    removed: [],
     total,
     remaining: total,
     endsAt: now + total,
@@ -104,11 +117,19 @@ export function openQuestion(g: Game, i: number, now: number): FxName | null {
   return 'open'
 }
 
-export function useHelp(g: Game, kind: HelpKind): FxName | null {
+export function useHelp(g: Game, kind: HelpKind, random: () => number = Math.random): FxName | null {
   const gq = g.q
-  if (g.phase !== 'question' || !gq || !g.teams[gq.team].helps[kind] || !g.match.helps.includes(kind)) return null
+  const q = currentQuestion(g)
+  if (!gq || !q || !canUseHelp(g, kind)) return null
   g.teams[gq.team].helps[kind] = false
   gq.helpsUsed.push(kind)
+  if (kind === 'remove') {
+    // Take away 2 of the wrong choices, picked at random.
+    const wrong = q.choices.map((_, i) => i).filter((i) => i !== q.answer)
+    const removed: number[] = []
+    while (removed.length < 2 && wrong.length) removed.push(wrong.splice(Math.floor(random() * wrong.length), 1)[0])
+    gq.removed = removed.sort((a, b) => a - b)
+  }
   const extra = g.match.settings.helpTime * 1000
   gq.total += extra
   if (gq.running) gq.endsAt += extra
@@ -233,6 +254,8 @@ export function continueGame(g: Game, now: number): FxName | null {
     }
     const top = topTeams(g)
     if (top.length === 1) return finish(g, top[0], now)
+    // No tie-break questions in this match: the tie stays a draw.
+    if (!g.match.backup.length) return finish(g, 'draw', now)
     return toTie(g, top, g.match.backup.length < top.length)
   }
 

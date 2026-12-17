@@ -151,6 +151,7 @@ function Question({ view }: { view: GameView }) {
   const open = !q.choices.length // no choices: the question gets the extra room
   const textSize = (q.text.length > 160 ? 3.4 : q.text.length > 90 ? 4 : 4.8) * (open ? 1.25 : 1)
   const choiceClass = (ci: number) => {
+    if (q.removed?.includes(ci)) return 'is-removed'
     if (view.phase === 'reveal' && q.selected === ci) return 'is-selected'
     if (!isResult) return ''
     return ci === q.correct ? 'is-correct' : ci === q.selected ? 'is-wrong' : 'is-dim'

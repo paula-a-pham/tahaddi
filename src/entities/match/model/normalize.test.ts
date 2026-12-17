@@ -49,12 +49,26 @@ describe('normalizeMatch', () => {
   it('fills in a new draft from nothing', () => {
     const m = normalizeMatch(undefined)
     expect(m).toMatchObject({ number: 0, status: 'draft', main: [], backup: [], teamCount: 2, lastResult: null, log: null })
-    expect(m.settings).toEqual({ questionTime: 60, helpTime: 30, points: 2, helpPoints: 1 })
+    expect(m.settings).toEqual({ questionTime: 60, helpTime: 30, points: 2, helpPoints: 1, tieTime: 60, tiePoints: 2 })
   })
 
-  it('keeps settings between 0 and 3600 and ignores others', () => {
-    const m = normalizeMatch({ settings: { questionTime: 90, helpTime: -5, points: 99999, helpPoints: 'x' } })
-    expect(m.settings).toEqual({ questionTime: 90, helpTime: 30, points: 2, helpPoints: 1 })
+  it('keeps points between 0 and 3600 and ignores others', () => {
+    const m = normalizeMatch({ settings: { questionTime: 90, helpTime: -5, points: 99999, helpPoints: 'x', tieTime: 45, tiePoints: 3 } })
+    expect(m.settings).toEqual({ questionTime: 90, helpTime: 30, points: 2, helpPoints: 1, tieTime: 45, tiePoints: 3 })
+  })
+
+  it('keeps times between 15 and 120 seconds', () => {
+    const m = normalizeMatch({ settings: { questionTime: 300, helpTime: 5, tieTime: 0 } })
+    expect(m.settings).toMatchObject({ questionTime: 120, helpTime: 15, tieTime: 15 })
+  })
+
+  it('an older match: the tie-break uses the match time and points it had', () => {
+    const m = normalizeMatch({ settings: { questionTime: 45, helpTime: 30, points: 5, helpPoints: 2 } })
+    expect(m.settings).toMatchObject({ tieTime: 45, tiePoints: 5 })
+  })
+
+  it('an older match keeps its helps; "search" keeps the old "book" id', () => {
+    expect(normalizeMatch({ helps: ['book', 'remove', 'nope'] }).helps).toEqual(['book', 'remove'])
   })
 
   it('keeps the team count between 2 and 4', () => {

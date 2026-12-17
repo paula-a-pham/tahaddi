@@ -1,10 +1,23 @@
 import { newId } from '@/shared/lib'
-import { DEFAULT_HELPS, DEFAULT_SETTINGS, MAX_CHOICES, MAX_SETTING, MAX_TEAMS, MIN_TEAMS } from './constants'
-import { HELP_KINDS, QUESTION_TYPES, type HelpKind, type LogEntry, type Match, type MatchResult, type Question, type QuestionType } from './types'
+import { DEFAULT_HELPS, DEFAULT_SETTINGS, MAX_CHOICES, MAX_SETTING, MAX_TEAMS, MAX_TIME, MIN_TEAMS, MIN_TIME, TIME_SETTINGS } from './constants'
+import {
+  HELP_KINDS,
+  QUESTION_TYPES,
+  type HelpKind,
+  type LogEntry,
+  type Match,
+  type MatchResult,
+  type MatchSettings,
+  type Question,
+  type QuestionType,
+} from './types'
 
 /* Saved data and imported files can be old or broken: these functions always return a valid match or question. */
 
 type Loose = Record<string, unknown>
+
+/** A time setting within 15–120 seconds. */
+export const clampTime = (seconds: number) => Math.min(MAX_TIME, Math.max(MIN_TIME, Math.round(seconds)))
 const asObject = (value: unknown): Loose => (value && typeof value === 'object' ? (value as Loose) : {})
 const isQuestionType = (value: unknown): value is QuestionType => QUESTION_TYPES.includes(value as QuestionType)
 
@@ -63,11 +76,13 @@ function normalizeResult(value: unknown): MatchResult | null {
 
 export function normalizeMatch(value: unknown): Match {
   const src = asObject(value)
-  const settings = { ...DEFAULT_SETTINGS }
   const srcSettings = asObject(src.settings)
-  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof typeof DEFAULT_SETTINGS)[]) {
-    const v = Math.round(Number(srcSettings[key]))
-    if (Number.isFinite(v) && v >= 0 && v <= MAX_SETTING) settings[key] = v
+  // Matches made before the tie-break had its own settings: it used the match's time and points.
+  const settings = { ...DEFAULT_SETTINGS, tieTime: srcSettings.questionTime, tiePoints: srcSettings.points } as Record<keyof MatchSettings, unknown>
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof MatchSettings)[]) {
+    const v = Math.round(Number(srcSettings[key] ?? settings[key]))
+    if (!Number.isFinite(v) || v < 0 || v > MAX_SETTING) settings[key] = DEFAULT_SETTINGS[key]
+    else settings[key] = (TIME_SETTINGS as readonly string[]).includes(key) ? clampTime(v) : v
   }
   const lastResult = normalizeResult(src.lastResult)
   const now = Date.now()
@@ -75,7 +90,7 @@ export function normalizeMatch(value: unknown): Match {
     id: typeof src.id === 'string' && src.id ? src.id : newId(),
     number: Number(src.number) > 0 ? Math.round(Number(src.number)) : 0,
     status: src.status === 'ready' ? 'ready' : 'draft',
-    settings,
+    settings: settings as MatchSettings,
     main: Array.isArray(src.main) ? src.main.map(normalizeQuestion) : [],
     backup: Array.isArray(src.backup) ? src.backup.map(normalizeQuestion) : [],
     teamCount: Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, Math.round(Number(src.teamCount)) || MIN_TEAMS)),

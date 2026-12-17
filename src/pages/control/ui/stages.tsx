@@ -88,7 +88,8 @@ export function QuestionStage({ game }: { game: Game }) {
           </button>
         </div>
       </div>
-      {game.match.helps.length > 0 && (
+      {/* No helps in the tie-break. */}
+      {game.match.helps.length > 0 && gq.pool !== 'backup' && (
       <div className="helps-row">
         <span className="label">{t('helps')}:</span>
         {game.match.helps.map(helpInfo).map((h) => (
@@ -96,7 +97,7 @@ export function QuestionStage({ game }: { game: Game }) {
             key={h.id}
             className={`btn btn--small help-btn ${gq.helpsUsed.includes(h.id) ? 'help-btn--used' : ''}`}
             type="button"
-            disabled={!team.helps[h.id]}
+            disabled={!rules.canUseHelp(game, h.id)}
             onClick={() => applyRule((g) => rules.useHelp(g, h.id))}
           >
             <Icon name={h.icon} /> <span dir="auto">{h.name}</span>
@@ -125,8 +126,16 @@ export function QuestionStage({ game }: { game: Game }) {
         <>
           <p className="label">{t('teamAnswer')}</p>
           <div className="answers">
-            {questionChoices(q).map((c, ci) => (
-              <button key={ci} className={`answer-btn ${ci === q.answer ? 'is-key' : ''}`} type="button" onClick={() => answer(ci)}>
+            {questionChoices(q).map((c, ci) => {
+              const removed = gq.removed?.includes(ci) ?? false
+              return (
+              <button
+                key={ci}
+                className={`answer-btn ${ci === q.answer ? 'is-key' : ''} ${removed ? 'is-removed' : ''}`}
+                type="button"
+                disabled={removed}
+                onClick={() => answer(ci)}
+              >
                 {q.type !== 'tf' && <span className="letter">{choiceLetter(ci)}</span>}
                 <span dir="auto">{c}</span>
                 {ci === q.answer && (
@@ -135,7 +144,8 @@ export function QuestionStage({ game }: { game: Game }) {
                   </span>
                 )}
               </button>
-            ))}
+              )
+            })}
           </div>
           {q.type === 'tf' && q.correction && (
             <p className="org-note" dir="auto">

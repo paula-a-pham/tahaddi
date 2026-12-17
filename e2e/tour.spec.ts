@@ -71,7 +71,7 @@ for (const theme of ['classic', 'christmas'] as const) {
     await both('board')
     await page.locator('.tile').first().click()
     await page.getByRole('button', { name: /تشغيل الوقت/ }).click()
-    await page.getByRole('button', { name: /فتح الكتاب/ }).click()
+    await page.getByRole('button', { name: /البحث/ }).click()
     await both('question')
     await page.locator('.answer-btn', { hasText: 'صح' }).click()
     await both('reveal')

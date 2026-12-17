@@ -17,7 +17,7 @@ export type ViewHelp = string
 export interface ViewHelpInfo {
   id: string
   name: string
-  icon: 'friend' | 'book' | 'hint' | 'timer'
+  icon: 'friend' | 'search' | 'hint' | 'timer' | 'remove'
 }
 export type ViewQuestionType = 'tf' | 'mcq' | 'complete' | 'essay'
 
@@ -51,6 +51,8 @@ export interface ViewQuestion {
   choices: string[]
   worth: number
   helpsUsed: ViewHelp[]
+  /** Choices taken away by "remove 2 wrong answers". */
+  removed: number[]
   timer: { endsAt: number; remaining: number; running: boolean; total: number; started: boolean }
   revealAt: number
   selected: number | null

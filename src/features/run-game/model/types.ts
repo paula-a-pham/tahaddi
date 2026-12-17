@@ -18,6 +18,8 @@ export interface GameQuestion {
   index: number
   team: number
   helpsUsed: HelpKind[]
+  /** The 2 wrong choices taken away by "remove 2 wrong answers" (none until it is used; older saved games have none). */
+  removed?: number[]
   total: number
   remaining: number
   endsAt: number
