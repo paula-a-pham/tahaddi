@@ -32,7 +32,7 @@
 
 .q-head { display: flex; align-items: center; }
 .q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); padding-inline-end: var(--s2); cursor: pointer; user-select: none; }
-.q-delete { flex-shrink: 0; }
+.q-delete { flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; }
 .q-head > .q-chevron { align-self: stretch; align-items: center; padding: 0 var(--s3) 0 var(--s3); cursor: pointer; }
 .q-row:hover .q-preview { color: var(--text); }
 

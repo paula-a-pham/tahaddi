@@ -15,13 +15,15 @@
 
 .field--setting { margin: 0; }
 .field--setting > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.field--setting input { font-size: 1.2rem; font-weight: 800; text-align: center; }
+.field--setting input { height: 48px; font-size: 1.2rem; font-weight: 800; text-align: center; }
 
 /* team count: 2 to 6, equal widths */
 .team-count { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s5); }
 .team-count__label { margin-inline-end: var(--s2); color: var(--muted); font-weight: 700; }
-.team-count--settings { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; }
-.team-count--settings .seg { padding: 0 var(--s2); font-size: 1.1rem; font-weight: 800; }
+/* the same height, look and place (at the bottom of the box) as the number fields beside it */
+.team-count--settings { display: grid; grid-template-columns: repeat(5, 1fr); margin: auto 0 0; }
+.team-count--settings .seg { height: 48px; padding: 0 var(--s2); background: var(--bg-2); font-size: 1.2rem; font-weight: 800; }
+.team-count--settings .seg.is-on { background: var(--gold); }
 
 /* helps: which of them this match gives */
 .helps-editor { display: flex; flex-direction: column; gap: var(--s3); }

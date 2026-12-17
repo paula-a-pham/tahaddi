@@ -8,11 +8,10 @@ interface QuestionBodyProps {
   total: number
   onChange: (change: (q: Question) => void) => void
   onMove: (dir: -1 | 1) => void
-  onDelete: () => void
 }
 
-/** The open question: its text, its answer, and the move and delete buttons. */
-export function QuestionBody({ question: q, index, total, onChange, onMove, onDelete }: QuestionBodyProps) {
+/** The open question: its text, its answer, and the move buttons (delete is on the question's row). */
+export function QuestionBody({ question: q, index, total, onChange, onMove }: QuestionBodyProps) {
   const radioName = `answer-${q.id}`
   let answer
   if (q.type === 'tf') {
@@ -141,10 +140,6 @@ export function QuestionBody({ question: q, index, total, onChange, onMove, onDe
         </button>
         <button className="btn btn--ghost btn--small" type="button" disabled={index >= total - 1} onClick={() => onMove(1)}>
           ↓ {t('moveDown')}
-        </button>
-        <span className="spacer" />
-        <button className="btn btn--ghost btn--small btn--danger" type="button" onClick={onDelete}>
-          <Icon name="trash" /> {t('removeQuestion')}
         </button>
       </div>
     </div>

@@ -93,7 +93,7 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
         <Icon name="chevron" />
       </span>
       </div>
-      {open && <QuestionBody question={q} index={index} total={total} onChange={onChange} onMove={onMove} onDelete={onDelete} />}
+      {open && <QuestionBody question={q} index={index} total={total} onChange={onChange} onMove={onMove} />}
     </div>
   )
 }
