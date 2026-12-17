@@ -4,15 +4,11 @@ import { Icon } from '@/shared/ui'
 
 interface QuestionBodyProps {
   question: Question
-  index: number
-  total: number
   onChange: (change: (q: Question) => void) => void
-  onMove: (dir: -1 | 1) => void
-  onDelete: () => void
 }
 
-/** The open question: its text, its answer, and the move and delete buttons. */
-export function QuestionBody({ question: q, index, total, onChange, onMove, onDelete }: QuestionBodyProps) {
+/** The open question: its text and its answer (delete is on the question's row; order by dragging the row). */
+export function QuestionBody({ question: q, onChange }: QuestionBodyProps) {
   const radioName = `answer-${q.id}`
   let answer
   if (q.type === 'tf') {
@@ -135,18 +131,6 @@ export function QuestionBody({ question: q, index, total, onChange, onMove, onDe
         />
       </label>
       {answer}
-      <div className="q-body__foot">
-        <button className="btn btn--ghost btn--small" type="button" disabled={index === 0} onClick={() => onMove(-1)}>
-          ↑ {t('moveUp')}
-        </button>
-        <button className="btn btn--ghost btn--small" type="button" disabled={index >= total - 1} onClick={() => onMove(1)}>
-          ↓ {t('moveDown')}
-        </button>
-        <span className="spacer" />
-        <button className="btn btn--ghost btn--small btn--danger" type="button" onClick={onDelete}>
-          <Icon name="trash" /> {t('removeQuestion')}
-        </button>
-      </div>
     </div>
   )
 }

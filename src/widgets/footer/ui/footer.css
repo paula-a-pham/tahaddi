@@ -1,5 +1,6 @@
 /* ---------- copyright, at the bottom of the organizer screens ---------- */
 .footer {
+  width: 100%;
   max-width: 1120px;
   margin: var(--s5) auto 0;
   padding: var(--s4) var(--s5) var(--s5);

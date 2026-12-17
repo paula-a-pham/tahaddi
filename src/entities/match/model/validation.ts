@@ -1,12 +1,12 @@
 import { questionWord, t } from '@/shared/texts'
-import { MIN_BACKUP_PER_TEAM } from './constants'
+import { MIN_BACKUP_PER_TEAM, type TeamCount } from './constants'
 import { hasChoices, isJudged } from './normalize'
 import type { Match, Pool, Question } from './types'
 
 /** "Question 3" or "Backup 3". */
 export const questionLabel = (pool: Pool, index: number) => t(pool === 'main' ? 'qLabel' : 'bLabel', { n: index + 1 })
 
-const teamsText = (n: number) => t(`teamsOption_${n as 2 | 3 | 4}`)
+const teamsText = (n: number) => t(`teamsOption_${n as TeamCount}`)
 
 /** What is missing in one question, as messages that start with `label`. */
 export function questionIssues(q: Question, label: string): string[] {
@@ -32,9 +32,10 @@ export function turnsIssue(m: Match): string | null {
     : t('unevenFixAdd', { q, n: teamsText(n), add })
 }
 
-/** Tie-break questions: at least 2 per team, then any number. */
+/** Tie-break questions are optional (a tie then stays a draw); once there are any: at least 2 per team, then any number. */
 export function backupIssue(m: Match): string | null {
   const q = m.backup.length
+  if (!q) return null
   const min = m.teamCount * MIN_BACKUP_PER_TEAM
   return q < min ? t('backupMin', { q, min, add: questionWord(min - q) }) : null
 }

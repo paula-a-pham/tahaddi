@@ -72,7 +72,7 @@ export function ControlPage() {
           {t('endMatch')}
         </button>
       </div>
-      <div className={`scoreboard scoreboard--${n}`}>
+      <div className={`scoreboard scoreboard--${n}${n > 2 ? ' scoreboard--multi' : ''}`}>
         {n === 2 ? (
           <>
             <TeamPanel game={game} index={0} />

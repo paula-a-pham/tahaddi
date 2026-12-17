@@ -24,6 +24,8 @@
   --team1: #ff6b4a;
   --team2: #14b8a6;
   --team3: #a78bfa;
+  --team4: #ec4899;
+  --team5: #84cc16;
   --tile: #2a4bb0;
   --tile-backup: #c99a1e;
 
@@ -138,6 +140,8 @@ body.hide-cursor * {
 .d-team--1 { --team: var(--team1); --team-soft: #3a1f3a; }
 .d-team--2 { --team: var(--team2); --team-soft: #0e3444; }
 .d-team--3 { --team: var(--team3); --team-soft: #2b2560; }
+.d-team--4 { --team: var(--team4); --team-soft: #461a40; }
+.d-team--5 { --team: var(--team5); --team-soft: #283c14; }
 
 .d-team.is-active { border-color: var(--team); background: var(--team-soft); }
 .d-team.is-winner { border-color: var(--gold); background: #3a3216; }
@@ -213,7 +217,7 @@ body.hide-cursor * {
 .d-help.is-used { opacity: 0.3; }
 .d-help.is-used small { text-decoration: line-through; color: var(--muted); }
 
-/* ---------- 3–4 teams: a row of compact cards on top, the center gets the full width ---------- */
+/* ---------- 3–6 teams: a row of compact cards on top, the center gets the full width ---------- */
 .d-main.d-main--multi {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -258,6 +262,19 @@ body.hide-cursor * {
 .d-teams .d-team__helps--many .d-help small { display: none; }
 .d-teams .d-team__helps--many .d-help { font-size: calc(2.6 * var(--u)); }
 
+/* 5–6 teams: narrower cards, so the name takes the whole top line (whole words), the turn tag and score under it. */
+.d-teams--5 .d-team,
+.d-teams--6 .d-team {
+  grid-template-areas:
+    "name  name"
+    "turn  score"
+    "helps helps";
+}
+.d-teams--5 .d-team__name,
+.d-teams--6 .d-team__name { overflow-wrap: break-word; word-break: normal; }
+.d-teams--5 .d-team__score,
+.d-teams--6 .d-team__score { min-width: calc(10 * var(--u)); font-size: calc(6.5 * var(--u)); }
+
 /* Less height for the center: smaller trophy / name on the winner screen. */
 .d-main--multi .d-win__trophy { font-size: calc(16 * var(--u)); }
 .d-main--multi .d-win__label { font-size: calc(4 * var(--u)); }
@@ -286,6 +303,8 @@ body.hide-cursor * {
 .d-prompt__team--1 { color: var(--team1); }
 .d-prompt__team--2 { color: var(--team2); }
 .d-prompt__team--3 { color: var(--team3); }
+.d-prompt__team--4 { color: var(--team4); }
+.d-prompt__team--5 { color: var(--team5); }
 
 .d-tiles { flex: 1; min-height: 0; display: grid; gap: var(--s2); }
 
@@ -350,6 +369,8 @@ body.hide-cursor * {
 .d-q__team--1 { background: var(--team1); }
 .d-q__team--2 { background: var(--team2); }
 .d-q__team--3 { background: var(--team3); }
+.d-q__team--4 { background: var(--team4); }
+.d-q__team--5 { background: var(--team5); }
 
 .d-q__worth { margin-inline-start: auto; color: var(--gold); display: flex; align-items: center; gap: var(--s1); }
 
@@ -505,6 +526,9 @@ body.hide-cursor * {
 .d-choice.is-wrong { border-color: var(--bad); background: #3a1730; }
 .d-choice.is-wrong .d-letter { background: var(--bad); color: #fff; }
 .d-choice.is-dim { opacity: 0.3; }
+/* Taken away by "remove 2 wrong answers". */
+.d-choice.is-removed { opacity: 0.18; }
+.d-choice.is-removed .d-choice__text { text-decoration: line-through; }
 
 .d-countdown {
   position: absolute;
@@ -560,6 +584,8 @@ body.hide-cursor * {
 .d-big__team--1 { color: var(--team1); }
 .d-big__team--2 { color: var(--team2); }
 .d-big__team--3 { color: var(--team3); }
+.d-big__team--4 { color: var(--team4); }
+.d-big__team--5 { color: var(--team5); }
 .d-big__title { font-size: calc(12 * var(--u)); font-weight: 900; line-height: 1.1; color: var(--gold); animation: pop-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1), pulse 1.6s 0.6s ease-in-out infinite; }
 .d-big__sub { font-size: calc(3.4 * var(--u)); font-weight: 700; color: var(--muted); }
 
@@ -651,7 +677,7 @@ body.hide-cursor * {
 .d-win__score b { font-size: calc(6 * var(--u)); font-weight: 900; font-variant-numeric: tabular-nums; }
 .d-win__score i { font-style: normal; color: var(--muted); font-size: calc(5 * var(--u)); }
 
-/* 3–4 teams: every team in ranked order, each name with its score in the team color. */
+/* 3–6 teams: every team in ranked order, each name with its score in the team color. */
 .d-win__score--multi { flex-wrap: wrap; justify-content: center; row-gap: 0; max-width: 100%; }
 .d-win__entry { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .d-win__entry span { min-width: 0; word-break: break-word; }
@@ -659,6 +685,8 @@ body.hide-cursor * {
 .d-win__entry--1 b { color: var(--team1); }
 .d-win__entry--2 b { color: var(--team2); }
 .d-win__entry--3 b { color: var(--team3); }
+.d-win__entry--4 b { color: var(--team4); }
+.d-win__entry--5 b { color: var(--team5); }
 .d-win__entry.is-win span { color: var(--gold); }
 
 /* ---------- idle: branded hero + results board ---------- */
@@ -1037,6 +1065,7 @@ body.hide-cursor * {
   /* 3–4 teams: the compact cards in two columns (a third card spans both). */
   .d-teams { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row; gap: var(--s2) var(--s3); }
   .d-teams .d-team { grid-column: auto; grid-row: auto; }
-  .d-teams--3 .d-team:last-child { grid-column: 1 / -1; }
+  .d-teams--3 .d-team:last-child,
+  .d-teams--5 .d-team:last-child { grid-column: 1 / -1; }
   .d-win__score--multi { display: flex; width: auto; }
 }

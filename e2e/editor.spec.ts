@@ -29,8 +29,23 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await page.locator('.q-item.is-open').getByPlaceholder('اكتب الإجابة الصحيحة…').fill('باريس')
   await expect(page.locator('#problems')).not.toContainText('سؤال 2')
 
-  // Move the second question up.
-  await page.locator('.q-item.is-open').getByRole('button', { name: /نقل لأعلى/ }).click()
+  // Move the second question up by dragging its handle: with a mouse, or with a finger on touch screens.
+  const rows = page.locator('.q-list').first().locator('.q-item')
+  await page.locator('.q-item.is-open .q-row').click() // close it first
+  if (!info.project.use.hasTouch) {
+    await rows.nth(1).locator('.drag-handle').dragTo(rows.nth(0), { targetPosition: { x: 20, y: 5 } })
+  } else {
+    const from = (await rows.nth(1).locator('.drag-handle').boundingBox())!
+    const to = (await rows.nth(0).boundingBox())!
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+    const x = from.x + from.width / 2
+    await touch('touchStart', x, from.y + from.height / 2)
+    for (const y of [from.y, to.y + 20, to.y + 5]) await touch('touchMove', x, y)
+    await expect(rows.nth(0)).toHaveClass(/drop-before/)
+    await touch('touchEnd', x, to.y + 5)
+  }
   await expect(page.locator('.q-list').first().locator('.q-preview')).toHaveText(['عاصمة فرنسا هي ____', 'ما عاصمة مصر؟'])
 
   // Tie-break questions, then save.
@@ -48,6 +63,14 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await picker.getByRole('button', { name: 'إضافة (2)' }).click()
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(4)
 
-  await page.locator('.editor-foot').getByRole('button', { name: 'حفظ المباراة' }).click()
+  // A question is deleted from its row, without opening it (after asking, since it has text).
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'حذف السؤال — سؤال 4' }).click()
+  await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(3)
+  await page.getByRole('button', { name: 'حذف السؤال — سؤال 3' }).click()
+  await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(2)
+  await expect(page.locator('.q-item.is-open')).toHaveCount(0)
+
+  await page.locator('.editor-bar').getByRole('button', { name: 'حفظ المباراة' }).click()
   await expect(page.locator('.match--ready')).toHaveCount(2)
 })

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { canSave, isPlayed, matchTitle, useMatchesStore } from '@/entities/match'
+import { canSave, isPlayed, matchTitle, useMatchesStore, type TeamCount } from '@/entities/match'
 import { openDisplay, startGame } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
 import './setup.css'
 
-const TEAM_LABELS = ['team1', 'team2', 'team3', 'team4'] as const
+const TEAM_LABELS = ['team1', 'team2', 'team3', 'team4', 'team5', 'team6'] as const
 
 /** Before a match: the team names, then start. */
 export function SetupPage({ id }: { id: string }) {
@@ -64,7 +64,7 @@ export function SetupPage({ id }: { id: string }) {
           {t('questionsCount', { n: match.main.length })} · {t('backupCount', { n: match.backup.length })} ·{' '}
           {t('timeSummary', { s: match.settings.questionTime })}
         </p>
-        <p className="muted setup__teams">{t('setupTeamsNote', { n: t(`teamsOption_${n as 2 | 3 | 4}`) })}</p>
+        <p className="muted setup__teams">{t('setupTeamsNote', { n: t(`teamsOption_${n as TeamCount}`) })}</p>
         <div className={`versus versus--${n}`}>
           {n === 2 ? (
             <>

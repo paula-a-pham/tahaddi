@@ -12,7 +12,7 @@ test('history of a played match, copying it, and moving matches with files', asy
 
   // Team 1: correct with a help; team 2: wrong; then a score fixed by hand.
   await page.locator('.tile').first().click()
-  await page.getByRole('button', { name: /فتح الكتاب/ }).click()
+  await page.getByRole('button', { name: /البحث/ }).click()
   await page.locator('.answer-btn', { hasText: 'صح' }).click()
   await expect(page.locator('.result--good')).toBeVisible({ timeout: 6000 })
   await page.keyboard.press('Enter')
@@ -30,7 +30,7 @@ test('history of a played match, copying it, and moving matches with files', asy
   await expect(page.locator('.h-result__title')).toContainText('الفائز: النسور')
   await page.locator('.h-team--0 .h-team__head').click()
   await page.locator('.h-team--1 .h-team__head').click()
-  await expect(page.locator('.h-team--0 .h-item--good')).toContainText('فتح الكتاب')
+  await expect(page.locator('.h-team--0 .h-item--good')).toContainText('البحث')
   await expect(page.locator('.h-team--1 .h-item--bad')).toContainText('إجابة الفريق')
   await expect(page.locator('.h-team--0 .h-item--adjust')).toContainText('+1')
   await checkScreen(page, 'history', info)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   QUESTION_TYPES,
   StatusBadge,
@@ -15,13 +15,14 @@ import {
   type Match,
   type Pool,
   type Question,
+  type TeamCount,
 } from '@/entities/match'
 import { useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
 import { Icon, showToast } from '@/shared/ui'
 import { hasOtherQuestions } from '../model/sources'
-import { MatchSettingsCard } from './match-settings'
+import { MatchSettingsCard, TieSettings } from './match-settings'
 import { QuestionItem, type DragProps } from './question-item'
 import { QuestionPicker } from './question-picker'
 import './editor.css'
@@ -29,17 +30,21 @@ import './editor.css'
 /** Where to scroll after the next render: a question (and focus its text), or a part of the editor. */
 type ScrollTarget = { questionId: string; focus?: boolean; block: ScrollLogicalPosition } | { selector: string } | null
 
-function SaveButton({ match, big, onSave }: { match: Match; big?: boolean; onSave: () => void }) {
+/** Saving: one button, in the top bar that stays in view while scrolling. */
+function SaveButton({ match, onSave }: { match: Match; onSave: () => void }) {
   const locked = !canSave(match)
   return (
     <button
-      className={`btn btn--gold ${big ? 'btn--big' : ''}`}
+      className="btn btn--gold editor-save"
       type="button"
       disabled={locked}
       title={locked ? t('saveLocked') : undefined}
+      aria-label={t('saveMatch')}
       onClick={onSave}
     >
-      <Icon name="check" /> {t('saveMatch')}
+      {/* phones show the short word, so the top bar fits on one line */}
+      <Icon name="check" /> <span className="wide-only">{t('saveMatch')}</span>
+      <span className="narrow-only">{t('save')}</span>
     </button>
   )
 }
@@ -107,11 +112,70 @@ export function EditorPage({ id }: { id: string }) {
     else setScrollTo({ selector: '#problems' })
   }
 
+  /** Touch screens: hold the handle and slide the question to its new place (the browser's drag and drop needs a mouse). */
+  const startTouchDrag = (pool: Pool, from: number, e: ReactPointerEvent) => {
+    e.preventDefault()
+    const handle = e.currentTarget as HTMLElement
+    try {
+      handle.setPointerCapture(e.pointerId)
+    } catch {
+      // not a live pointer (tests); the moves still reach the handle
+    }
+    setDrag({ pool, from })
+    let mark: { index: number; after: boolean } | null = null
+    let y = e.clientY
+    let speed = 0
+    let frame = 0
+    const update = () => {
+      const rows = [...document.querySelectorAll<HTMLElement>(`.q-list[data-pool="${pool}"] > .q-item`)]
+      let index = rows.findIndex((r) => y < r.getBoundingClientRect().bottom)
+      let after = true
+      if (index === -1) index = rows.length - 1
+      else {
+        const r = rows[index].getBoundingClientRect()
+        after = y > r.top + r.height / 2
+      }
+      if (index < 0 || (mark?.index === index && mark.after === after)) return
+      mark = { index, after }
+      setDropMark({ id: rows[index].dataset.id ?? '', after })
+    }
+    // Near the top or bottom of the screen, the page scrolls so far questions can be reached.
+    const scroll = () => {
+      window.scrollBy(0, speed)
+      update()
+      frame = speed ? requestAnimationFrame(scroll) : 0
+    }
+    const move = (ev: PointerEvent) => {
+      y = ev.clientY
+      speed = y < 150 ? -10 : y > window.innerHeight - 60 ? 10 : 0
+      if (speed && !frame) frame = requestAnimationFrame(scroll)
+      update()
+    }
+    const end = (ev: PointerEvent) => {
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', end)
+      handle.removeEventListener('pointercancel', end)
+      speed = 0
+      cancelAnimationFrame(frame)
+      if (ev.type === 'pointerup' && mark) {
+        let to = mark.index + (mark.after ? 1 : 0)
+        if (to > from) to -= 1
+        if (to !== from) change((m) => m[pool].splice(to, 0, m[pool].splice(from, 1)[0]))
+      }
+      setDrag(null)
+      setDropMark(null)
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', end)
+    handle.addEventListener('pointercancel', end)
+  }
+
   const dragProps = (pool: Pool, q: Question, i: number): DragProps => ({
     draggable: handleDown === q.id || (drag?.pool === pool && drag.from === i),
     dragging: drag?.pool === pool && drag.from === i,
     dropMark: dropMark?.id === q.id ? (dropMark.after ? 'after' : 'before') : null,
     onHandleDown: () => setHandleDown(q.id),
+    onTouchDrag: (e) => startTouchDrag(pool, i, e),
     onDragStart: (e: DragEvent) => {
       if (handleDown !== q.id) return e.preventDefault()
       setDrag({ pool, from: i })
@@ -146,26 +210,19 @@ export function EditorPage({ id }: { id: string }) {
   })
 
   const questionList = (pool: Pool) => (
-    <div className="q-list" onMouseUp={() => !drag && setHandleDown(null)}>
+    <div className="q-list" data-pool={pool} onMouseUp={() => !drag && setHandleDown(null)}>
       {match[pool].map((q, i) => (
         <QuestionItem
           key={q.id}
           question={q}
           index={i}
           pool={pool}
-          total={match[pool].length}
           open={openId === q.id}
           onToggle={() => {
             setOpenId(openId === q.id ? null : q.id)
             setScrollTo({ questionId: q.id, block: 'nearest' })
           }}
           onChange={(fn) => change((m) => fn(m[pool][i]))}
-          onMove={(dir) => {
-            const to = i + dir
-            if (to < 0 || to >= match[pool].length) return
-            change((m) => m[pool].splice(to, 0, m[pool].splice(i, 1)[0]))
-            setScrollTo({ questionId: q.id, block: 'nearest' })
-          }}
           onDelete={() => {
             if (q.text.trim() && !confirm(t('confirmDeleteQ'))) return
             change((m) => m[pool].splice(i, 1))
@@ -200,19 +257,17 @@ export function EditorPage({ id }: { id: string }) {
   )
 
   const issues = matchIssues(match)
-  const saveButton = (big?: boolean) => <SaveButton match={match} big={big} onSave={save} />
 
   return (
     <>
-      <div className="editor-bar">
-        <button className="btn btn--ghost" type="button" onClick={() => navigate({ name: 'home' })}>
-          → {t('back')}
+      <div className="editor-bar editor-bar--edit">
+        <button className="btn btn--ghost editor-back" type="button" aria-label={t('back')} onClick={() => navigate({ name: 'home' })}>
+          <span aria-hidden="true">→</span> <span className="wide-only">{t('back')}</span>
         </button>
         <h1>{matchTitle(match)}</h1>
         <StatusBadge match={match} />
         <span className="spacer" />
-        <span className="muted small hide-narrow">{t('autoSaveNote')}</span>
-        {saveButton()}
+        <SaveButton match={match} onSave={save} />
       </div>
 
       <MatchSettingsCard match={match} />
@@ -222,7 +277,7 @@ export function EditorPage({ id }: { id: string }) {
           <h2>
             {t('mainQuestions')} <span className="count">{match.main.length}</span>
           </h2>
-          <span className="muted small">{t('evenRule', { n: t(`teamsOption_${match.teamCount as 2 | 3 | 4}`) })}</span>
+          <span className="muted small">{t('evenRule', { n: t(`teamsOption_${match.teamCount as TeamCount}`) })}</span>
         </div>
         {match.main.length ? questionList('main') : <p className="q-empty">{t('noQuestions')}</p>}
         {addRow('main')}
@@ -246,7 +301,6 @@ export function EditorPage({ id }: { id: string }) {
             <strong>
               {t('backupQuestions')} <span className="count count--gold">{match.backup.length}</span>
             </strong>
-            <small>{t('backupInfo')}</small>
           </span>
           <span className="q-chevron">
             <Icon name="chevron" />
@@ -254,6 +308,7 @@ export function EditorPage({ id }: { id: string }) {
         </button>
         {showBackup && (
           <>
+            <TieSettings match={match} />
             {match.backup.length > 0 && questionList('backup')}
             {addRow('backup')}
           </>
@@ -310,20 +365,6 @@ export function EditorPage({ id }: { id: string }) {
           </section>
         )}
       </div>
-
-      <section className="card editor-foot">
-        <div className="editor-foot__info">
-          <p className="editor-foot__summary">{t('summary', { a: match.main.length, b: match.backup.length })}</p>
-          {issues.length ? (
-            <p className="note note--muted">{t('saveLocked')}</p>
-          ) : (
-            <p className="note note--ok">
-              <Icon name="check" /> {match.status === 'ready' ? t('readyNote') : t('draftNote')}
-            </p>
-          )}
-        </div>
-        {saveButton(true)}
-      </section>
 
       {picker && (
         <QuestionPicker
