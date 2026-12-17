@@ -29,9 +29,13 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await page.locator('.q-item.is-open').getByPlaceholder('اكتب الإجابة الصحيحة…').fill('باريس')
   await expect(page.locator('#problems')).not.toContainText('سؤال 2')
 
-  // Move the second question up.
-  await page.locator('.q-item.is-open').getByRole('button', { name: /نقل لأعلى/ }).click()
-  await expect(page.locator('.q-list').first().locator('.q-preview')).toHaveText(['عاصمة فرنسا هي ____', 'ما عاصمة مصر؟'])
+  // Move the second question up by dragging its handle (with a mouse; touch screens have no handle).
+  if (!info.project.use.hasTouch) {
+    const rows = page.locator('.q-list').first().locator('.q-item')
+    await page.locator('.q-item.is-open .q-row').click() // close it first
+    await rows.nth(1).locator('.drag-handle').dragTo(rows.nth(0), { targetPosition: { x: 20, y: 5 } })
+    await expect(page.locator('.q-list').first().locator('.q-preview')).toHaveText(['عاصمة فرنسا هي ____', 'ما عاصمة مصر؟'])
+  }
 
   // Tie-break questions, then save.
   await page.locator('.backup-toggle').click()

@@ -86,7 +86,6 @@
 .card--backup.is-open .backup-toggle .q-chevron { color: var(--gold); transform: rotate(180deg); }
 
 .q-body { padding: var(--s4); border-top: var(--bw) solid var(--line); animation: enter 0.2s ease-out; }
-.q-body__foot { display: flex; justify-content: flex-end; padding-top: var(--s3); border-top: var(--bw) solid var(--line); }
 
 .choice-row { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
 
@@ -213,7 +212,6 @@ button.issue:hover .issue__go { color: #fcd34d; }
 .note ul { margin: var(--s1) 0 0; padding: 0 var(--s5); font-weight: 500; }
 
 .q-num { background: #3d5ee0; } /* contrast: white on this reaches WCAG AA */
-.q-body__foot { flex-wrap: wrap; gap: var(--s2); }
 .q-row:focus-visible { outline: var(--bw2) solid var(--gold); outline-offset: -2px; border-radius: var(--r); }
 
 @media (hover: none), (pointer: coarse) {
@@ -238,5 +236,10 @@ button.issue:hover .issue__go { color: #fcd34d; }
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  .q-state { margin-inline-start: auto; }
+  /* first line: number, type, ✓ / !, delete, arrow; the question text gets the whole second line */
+  .q-head { position: relative; display: block; }
+  .q-row { padding-inline-end: var(--s3); }
+  .q-state { margin-inline-start: auto; margin-inline-end: calc(96px - var(--s3)); }
+  .q-head > .q-delete { position: absolute; top: calc(var(--s2) - 4px); inset-inline-end: 48px; width: 40px; height: 40px; }
+  .q-head > .q-chevron { position: absolute; top: 0; inset-inline-end: 0; width: 48px; height: calc(32px + 2 * var(--s2)); justify-content: center; padding: 0; }
 }

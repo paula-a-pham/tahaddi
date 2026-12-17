@@ -4,14 +4,11 @@ import { Icon } from '@/shared/ui'
 
 interface QuestionBodyProps {
   question: Question
-  index: number
-  total: number
   onChange: (change: (q: Question) => void) => void
-  onMove: (dir: -1 | 1) => void
 }
 
-/** The open question: its text, its answer, and the move buttons (delete is on the question's row). */
-export function QuestionBody({ question: q, index, total, onChange, onMove }: QuestionBodyProps) {
+/** The open question: its text and its answer (delete is on the question's row; order by dragging the row). */
+export function QuestionBody({ question: q, onChange }: QuestionBodyProps) {
   const radioName = `answer-${q.id}`
   let answer
   if (q.type === 'tf') {
@@ -134,14 +131,6 @@ export function QuestionBody({ question: q, index, total, onChange, onMove }: Qu
         />
       </label>
       {answer}
-      <div className="q-body__foot">
-        <button className="btn btn--ghost btn--small" type="button" disabled={index === 0} onClick={() => onMove(-1)}>
-          ↑ {t('moveUp')}
-        </button>
-        <button className="btn btn--ghost btn--small" type="button" disabled={index >= total - 1} onClick={() => onMove(1)}>
-          ↓ {t('moveDown')}
-        </button>
-      </div>
     </div>
   )
 }

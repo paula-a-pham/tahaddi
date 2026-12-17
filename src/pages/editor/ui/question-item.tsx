@@ -20,17 +20,15 @@ interface QuestionItemProps {
   question: Question
   index: number
   pool: Pool
-  total: number
   open: boolean
   onToggle: () => void
   onChange: (change: (q: Question) => void) => void
-  onMove: (dir: -1 | 1) => void
   onDelete: () => void
   drag: DragProps
 }
 
 /** One question: a short row (number, type, text, ✓ or !, delete, arrow) that opens into the edit form. */
-export function QuestionItem({ question: q, index, pool, total, open, onToggle, onChange, onMove, onDelete, drag }: QuestionItemProps) {
+export function QuestionItem({ question: q, index, pool, open, onToggle, onChange, onDelete, drag }: QuestionItemProps) {
   const ok = isQuestionComplete(q)
   const classes = [
     'q-item',
@@ -93,7 +91,7 @@ export function QuestionItem({ question: q, index, pool, total, open, onToggle, 
         <Icon name="chevron" />
       </span>
       </div>
-      {open && <QuestionBody question={q} index={index} total={total} onChange={onChange} onMove={onMove} />}
+      {open && <QuestionBody question={q} onChange={onChange} />}
     </div>
   )
 }

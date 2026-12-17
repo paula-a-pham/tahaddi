@@ -76,8 +76,6 @@ export const TEXTS = {
   dragHint: 'اسحب لتغيير الترتيب',
   removeChoice: 'حذف الاختيار',
   removeQuestion: 'حذف السؤال',
-  moveUp: 'نقل لأعلى',
-  moveDown: 'نقل لأسفل',
   confirmDeleteQ: 'حذف هذا السؤال؟',
   problems: 'أكمل ما يلي قبل الحفظ',
   goTo: 'انتقل للسؤال',

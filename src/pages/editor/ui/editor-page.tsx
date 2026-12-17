@@ -154,19 +154,12 @@ export function EditorPage({ id }: { id: string }) {
           question={q}
           index={i}
           pool={pool}
-          total={match[pool].length}
           open={openId === q.id}
           onToggle={() => {
             setOpenId(openId === q.id ? null : q.id)
             setScrollTo({ questionId: q.id, block: 'nearest' })
           }}
           onChange={(fn) => change((m) => fn(m[pool][i]))}
-          onMove={(dir) => {
-            const to = i + dir
-            if (to < 0 || to >= match[pool].length) return
-            change((m) => m[pool].splice(to, 0, m[pool].splice(i, 1)[0]))
-            setScrollTo({ questionId: q.id, block: 'nearest' })
-          }}
           onDelete={() => {
             if (q.text.trim() && !confirm(t('confirmDeleteQ'))) return
             change((m) => m[pool].splice(i, 1))
