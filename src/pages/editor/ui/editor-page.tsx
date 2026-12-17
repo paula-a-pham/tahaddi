@@ -35,13 +35,16 @@ function SaveButton({ match, onSave }: { match: Match; onSave: () => void }) {
   const locked = !canSave(match)
   return (
     <button
-      className="btn btn--gold"
+      className="btn btn--gold editor-save"
       type="button"
       disabled={locked}
       title={locked ? t('saveLocked') : undefined}
+      aria-label={t('saveMatch')}
       onClick={onSave}
     >
-      <Icon name="check" /> {t('saveMatch')}
+      {/* phones show the short word, so the top bar fits on one line */}
+      <Icon name="check" /> <span className="wide-only">{t('saveMatch')}</span>
+      <span className="narrow-only">{t('save')}</span>
     </button>
   )
 }
@@ -198,9 +201,9 @@ export function EditorPage({ id }: { id: string }) {
 
   return (
     <>
-      <div className="editor-bar">
-        <button className="btn btn--ghost" type="button" onClick={() => navigate({ name: 'home' })}>
-          → {t('back')}
+      <div className="editor-bar editor-bar--edit">
+        <button className="btn btn--ghost editor-back" type="button" aria-label={t('back')} onClick={() => navigate({ name: 'home' })}>
+          <span aria-hidden="true">→</span> <span className="wide-only">{t('back')}</span>
         </button>
         <h1>{matchTitle(match)}</h1>
         <StatusBadge match={match} />

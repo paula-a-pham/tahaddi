@@ -33,6 +33,7 @@ export const TEXTS = {
   confirmDiscard: 'إغلاق المباراة الجارية؟ ستضيع نتيجتها.',
   back: 'رجوع',
   saveMatch: 'حفظ المباراة',
+  save: 'حفظ',
   savedToast: 'تم حفظ المباراة وأصبحت جاهزة للبدء ✓',
   settings: 'إعدادات المباراة',
   questionTime: 'وقت السؤال (ثانية)',

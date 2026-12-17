@@ -13,6 +13,25 @@
   background: var(--bg);
 }
 
+/* The editor's top bar: on phones one line (arrow, title, status, save). */
+.narrow-only { display: none; }
+.editor-bar--edit h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-bar--edit .status,
+.editor-save,
+.editor-back { flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .editor-bar--edit { flex-wrap: nowrap; gap: var(--s2); }
+  .editor-bar--edit h1 { font-size: 1.2rem; }
+  .editor-bar--edit .wide-only { display: none; }
+  .editor-bar--edit .narrow-only { display: inline; }
+  .editor-back { padding: 0 var(--s2); font-size: 1.2rem; }
+  .editor-save { padding: 0 var(--s3); }
+}
+@media (max-width: 380px) {
+  .editor-bar--edit h1 { font-size: 1.05rem; }
+}
+
 .q-list { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s4); }
 
 .q-empty {
