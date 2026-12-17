@@ -30,10 +30,21 @@
 .q-item.drop-before { border-top: 3px solid var(--gold); }
 .q-item.drop-after { border-bottom: 3px solid var(--gold); }
 
-.q-head { display: flex; align-items: center; }
-.q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); padding-inline-end: var(--s2); cursor: pointer; user-select: none; }
-.q-delete { flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; }
-.q-head > .q-chevron { align-self: stretch; align-items: center; padding: 0 var(--s3) 0 var(--s3); cursor: pointer; }
+.q-head { display: flex; align-items: center; gap: var(--s2); padding-inline-end: var(--s3); }
+.q-row { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); padding-inline-end: 0; cursor: pointer; user-select: none; }
+/* ✓ / !, delete and the arrow: three boxes of the same size as the number */
+.q-head > .q-delete { width: 32px; height: 32px; flex-shrink: 0; border-color: rgba(239, 68, 68, 0.5); color: #ff8a8a; }
+.q-head > .q-chevron {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  cursor: pointer;
+}
 .q-row:hover .q-preview { color: var(--text); }
 
 .drag-handle {
@@ -68,8 +79,8 @@
 .q-preview.is-empty { color: #6a74a0; font-style: italic; }
 
 .q-state {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -239,7 +250,9 @@ button.issue:hover .issue__go { color: #fcd34d; }
   /* first line: number, type, ✓ / !, delete, arrow; the question text gets the whole second line */
   .q-head { position: relative; display: block; }
   .q-row { padding-inline-end: var(--s3); }
-  .q-state { margin-inline-start: auto; margin-inline-end: calc(96px - var(--s3)); }
-  .q-head > .q-delete { position: absolute; top: calc(var(--s2) - 4px); inset-inline-end: 48px; width: 40px; height: 40px; }
-  .q-head > .q-chevron { position: absolute; top: 0; inset-inline-end: 0; width: 48px; height: calc(32px + 2 * var(--s2)); justify-content: center; padding: 0; }
+  .q-head { padding: 0; }
+  .q-state { margin-inline-start: auto; margin-inline-end: calc(2 * 32px + 2 * var(--s2)); }
+  .q-head > .q-delete { position: absolute; top: var(--s2); inset-inline-end: calc(var(--s3) + 32px + var(--s2)); }
+  .q-head > .q-chevron { position: absolute; top: var(--s2); inset-inline-end: var(--s3); }
+  .q-preview { text-align: right; } /* a Latin question lines up with the Arabic ones */
 }
