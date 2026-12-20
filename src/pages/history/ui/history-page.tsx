@@ -123,16 +123,16 @@ export function HistoryPage({ id }: { id: string }) {
 
   return (
     <>
-      <div className="editor-bar">
-        <button className="btn btn--ghost" type="button" onClick={() => navigate({ name: 'home' })}>
-          → {t('back')}
+      <div className="editor-bar editor-bar--history">
+        <button className="btn btn--ghost h-back" type="button" aria-label={t('back')} onClick={() => navigate({ name: 'home' })}>
+          <span aria-hidden="true">→</span> <span className="btn__label">{t('back')}</span>
         </button>
         <h1>{matchTitle(match)}</h1>
         <StatusBadge match={match} />
         <span className="spacer" />
         <ExportMatchButton match={match} withText />
-        <button className="btn btn--gold" type="button" onClick={copy}>
-          <Icon name="copy" /> {t('copyToEdit')}
+        <button className="btn btn--gold" type="button" aria-label={t('copyToEdit')} onClick={copy}>
+          <Icon name="copy" /> <span className="btn__label">{t('copyToEdit')}</span>
         </button>
       </div>
 
