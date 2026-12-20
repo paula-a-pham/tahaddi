@@ -1,5 +1,5 @@
 /* ---------- the guide: title and parts row stay put, only the text scrolls ---------- */
-.modal--guide .modal__box { display: flex; flex-direction: column; max-width: 760px; height: 100%; overflow: hidden; }
+.modal--guide .modal__box { display: flex; flex-direction: column; max-width: 760px; height: min(100%, 760px); overflow: hidden; }
 .guide__nav {
   display: flex;
   flex-wrap: wrap;
@@ -18,6 +18,6 @@
 
 @media (max-width: 700px) {
   /* phones: the parts in one row that scrolls sideways */
-  .guide__nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .guide__nav { flex-wrap: nowrap; overflow-x: auto; }
   .guide__nav .seg { flex-shrink: 0; }
 }
