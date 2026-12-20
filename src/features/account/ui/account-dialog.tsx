@@ -145,7 +145,7 @@ function SignedOut({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Signed in: the email, the sync state, and signing out. */
+/** Signed in: rows with the email, the sync state and the last sync; syncing and signing out in the bottom bar. */
 function SignedIn({ onClose }: { onClose: () => void }) {
   const email = useAccountStore((s) => s.email)
   const { status, lastSync } = useSyncStore()
@@ -158,27 +158,33 @@ function SignedIn({ onClose }: { onClose: () => void }) {
     <Frame
       onClose={onClose}
       footer={
-        <button className="btn btn--ghost btn--danger" type="button" onClick={() => void out(waiting)}>
-          {waiting ? t('signOutAnyway') : t('signOut')}
-        </button>
-      }
-    >
-      <div className="account">
-        <p className="account__who">
-          <span className="muted small">{t('signedInAs')}</span>
-          <strong dir="ltr">{email}</strong>
-        </p>
-        <p className={`account__sync account__sync--${status}`}>
-          <Icon name="sync" /> {t(`sync_${status}`)}
-        </p>
-        {lastSync && <p className="muted small">{t('lastSync', { t: formatDate(lastSync) })}</p>}
-        <div className="account__actions">
-          <button className="btn btn--small" type="button" disabled={status === 'syncing'} onClick={() => void syncNow()}>
+        <>
+          <button className="btn btn--ghost btn--danger account__out" type="button" onClick={() => void out(waiting)}>
+            {waiting ? t('signOutAnyway') : t('signOut')}
+          </button>
+          <button className="btn btn--gold" type="button" disabled={status === 'syncing'} onClick={() => void syncNow()}>
             <Icon name="sync" /> {t('syncNow')}
           </button>
+        </>
+      }
+    >
+      <dl className="account__rows">
+        <div className="account__row">
+          <dt>{t('accountEmail')}</dt>
+          <dd dir="ltr">{email}</dd>
         </div>
-        {waiting && <p className="note note--warn">{t('signOutWaiting')}</p>}
-      </div>
+        <div className="account__row">
+          <dt>{t('syncRow')}</dt>
+          <dd>
+            <span className={`account__sync account__sync--${status}`}>{t(`sync_${status}`)}</span>
+          </dd>
+        </div>
+        <div className="account__row">
+          <dt>{t('lastSync')}</dt>
+          <dd>{lastSync ? formatDate(lastSync) : '—'}</dd>
+        </div>
+      </dl>
+      {waiting && <p className="note note--warn account__waiting">{t('signOutWaiting')}</p>}
     </Frame>
   )
 }
