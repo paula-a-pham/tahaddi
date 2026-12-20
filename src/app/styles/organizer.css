@@ -362,6 +362,7 @@ textarea { min-height: 72px; resize: vertical; }
 
 .modal__head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s5); border-bottom: var(--bw) solid var(--line); }
 .modal__body { flex: 1 1 auto; min-height: 0; padding: var(--s5); overflow-y: auto; overscroll-behavior: contain; }
+.modal__body > :last-child { margin-bottom: 0; }
 .modal__head h2 { display: flex; align-items: center; gap: var(--s2); }
 .modal__head h2 .ico { color: var(--gold); }
 .modal__box input { color: var(--gold); font-size: 1.1rem; font-weight: 800; }

@@ -4,7 +4,5 @@
 .look__title { float: inline-start; width: 100%; margin-bottom: var(--s3); padding: var(--s4) 0 0; border-top: var(--bw) solid var(--line); font-weight: 800; }
 .look__title + * { clear: both; }
 .look .field { margin-bottom: var(--s4); }
+.look .field:last-child { margin-bottom: 0; }
 .look__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-
-
-/* A hint under a field in the settings dialog. */
