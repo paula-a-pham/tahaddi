@@ -26,9 +26,11 @@ test('helps: each match chooses from the helps; teams use them; the audience scr
   await startMatch(page, ['النسور', 'Lions'])
   await expect(page.locator('.team--0 .help-chip')).toHaveCount(3)
   await page.locator('.tile').first().click()
+  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeEnabled()
   await page.getByRole('button', { name: /تلميح/ }).click()
   await expect(page.getByRole('button', { name: /تلميح/ })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeEnabled()
+  // One help per question: the others wait for the team's next question.
+  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeDisabled()
   await checkScreen(page, 'question-helps', info)
   await page.locator('.answer-btn', { hasText: 'صح' }).click()
   await expect(page.locator('.result--good')).toBeVisible({ timeout: 6000 })

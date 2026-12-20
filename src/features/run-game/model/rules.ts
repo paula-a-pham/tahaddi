@@ -50,6 +50,8 @@ export function canUseHelp(g: Game, kind: HelpKind): boolean {
   const gq = g.q
   const q = currentQuestion(g)
   if (g.phase !== 'question' || !gq || !q || gq.pool === 'backup') return false
+  // One help per question: after a help, the team's other helps wait for its next question.
+  if (gq.helpsUsed.length) return false
   if (!g.match.helps.includes(kind) || !g.teams[gq.team].helps[kind]) return false
   return kind !== 'remove' || canRemoveTwo(q)
 }
