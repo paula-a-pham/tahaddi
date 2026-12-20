@@ -180,6 +180,7 @@ export const TEXTS = {
   startTimer: 'تشغيل الوقت',
   settingsTitle: 'الإعدادات',
   done: 'تم',
+  close: 'إغلاق',
   exportMatch: 'تنزيل المباراة كملف',
   pickerOpen: 'استيراد من مباراة أخرى',
   pickerTitle: 'استيراد أسئلة من مباراة أخرى',

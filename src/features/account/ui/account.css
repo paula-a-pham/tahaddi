@@ -8,6 +8,7 @@
 
 .account { display: flex; flex-direction: column; gap: var(--s2); }
 .account .field { margin-bottom: var(--s2); }
+.account > :last-child { margin-bottom: 0; }
 .account__title { margin: 0; }
 .account__tabs { display: flex; gap: var(--s2); margin-bottom: var(--s2); }
 .account__tabs .seg { flex: 1; }
@@ -19,6 +20,5 @@
 .account__sync--syncing,
 .account__sync--waiting { color: #fbbf24; }
 .account__sync--error { color: #ff8a8a; }
-.account__line { width: 100%; margin: var(--s2) 0; border: 0; border-top: var(--bw) solid var(--line); }
 .account input[type='email'],
 .account input[type='password'] { color: var(--text); font-size: 1rem; font-weight: 600; }
