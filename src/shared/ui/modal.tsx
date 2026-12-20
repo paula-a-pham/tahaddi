@@ -14,7 +14,7 @@ interface ModalProps {
   children: ReactNode
 }
 
-/** A dialog box over the page. Esc and a click outside close it. */
+/** A dialog box over the page: a fixed title bar, the content (the only part that scrolls) and a fixed button bar. Esc and a click outside close it. */
 export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, className = '', footer, children }: ModalProps) {
   const titleId = useId()
 
@@ -51,7 +51,7 @@ export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, class
             ✕
           </button>
         </div>
-        {children}
+        <div className="modal__body">{children}</div>
         <div className="modal__foot">{footer}</div>
       </div>
     </div>
