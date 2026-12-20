@@ -5,9 +5,6 @@
 .look__title + * { clear: both; }
 .look .field { margin-bottom: var(--s4); }
 .look__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-.look__hint { margin: 0; }
 
 
 /* A hint under a field in the settings dialog. */
-.field--with-hint { margin-bottom: var(--s2); }
-.field-hint { margin: 0 0 var(--s4); }

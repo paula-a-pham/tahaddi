@@ -197,6 +197,19 @@ describe('changing a score by hand', () => {
     rules.adjustScore(g, 0, -1, 0)
     expect(g.log).toEqual([])
   })
+
+  it('still works after the end, and the winner follows the scores', () => {
+    const g = game()
+    rules.adjustScore(g, 0, 2, 0)
+    rules.endNow(g, 0)
+    expect(g.winner).toBe(0)
+    rules.adjustScore(g, 1, 2, 5)
+    expect(g.phase).toBe('finished')
+    expect(g.winner).toBe('draw')
+    rules.adjustScore(g, 1, 1, 6)
+    expect(g.winner).toBe(1)
+    expect(g.teams.map((x) => x.score)).toEqual([2, 3])
+  })
 })
 
 describe('chosen helps', () => {

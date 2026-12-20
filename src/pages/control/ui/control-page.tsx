@@ -62,7 +62,6 @@ export function ControlPage() {
         <h1>{matchTitle(game.match)}</h1>
         {game.pool === 'backup' && <span className="badge badge--gold">{t('tiebreak')}</span>}
         <span className="spacer" />
-        <span className="muted small hide-narrow kbd-hint">{t('shortcuts')}</span>
         <button
           className="btn btn--ghost btn--danger btn--small"
           type="button"

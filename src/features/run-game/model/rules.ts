@@ -283,9 +283,12 @@ export function startTiebreak(g: Game): null {
   return null
 }
 
-/** The organizer changed a score by hand. Several clicks in a row for the same team are one history line. */
+/**
+ * The organizer changed a score by hand, at any time, even after the end. Several clicks in a row for the same team are
+ * one history line. After the end, the winner follows the scores: the single leader, or a draw when the top is shared.
+ */
 export function adjustScore(g: Game, team: number, delta: number, now: number): null {
-  if (isOut(g, team) || g.phase === 'finished' || !g.teams[team]) return null
+  if (isOut(g, team) || !g.teams[team]) return null
   const tm = g.teams[team]
   const before = tm.score
   tm.score = Math.max(0, tm.score + delta)
@@ -297,6 +300,7 @@ export function adjustScore(g: Game, team: number, delta: number, now: number): 
   } else {
     g.log.push({ kind: 'adjust', team, delta: tm.score - before, at: now })
   }
+  if (g.phase === 'finished') g.winner = leader(g) ?? 'draw'
   return null
 }
 

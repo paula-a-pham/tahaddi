@@ -24,7 +24,7 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
 
   // Complete: needs its answer.
   await page.locator('.add-row--main').getByRole('button', { name: 'أكمل' }).click()
-  await page.locator('.q-item.is-open').getByPlaceholder('اكتب السؤال هنا…').fill('عاصمة فرنسا هي ____')
+  await page.locator('.q-item.is-open').getByPlaceholder('اكتب السؤال، وضع ____ مكان الفراغ…').fill('عاصمة فرنسا هي ____')
   await expect(page.locator('#problems')).toContainText('سؤال 2: اكتب الإجابة الصحيحة')
   await page.locator('.q-item.is-open').getByPlaceholder('اكتب الإجابة الصحيحة…').fill('باريس')
   await expect(page.locator('#problems')).not.toContainText('سؤال 2')

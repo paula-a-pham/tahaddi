@@ -75,7 +75,6 @@ export function QuestionPicker({ matchId, pool, extraPlayed, onClose, onAdded }:
         </>
       }
     >
-      <p className="muted small">{t('pickerInto', { pool: t(pool === 'main' ? 'mainQuestions' : 'backupQuestions') })}</p>
       <input
         type="text"
         autoComplete="off"

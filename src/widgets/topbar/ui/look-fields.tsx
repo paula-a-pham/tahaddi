@@ -36,7 +36,6 @@ export function LookFields() {
             </button>
           ))}
         </div>
-        {look.theme === 'christmas' && <p className="muted small look__hint">{t('themeHint')}</p>}
       </div>
 
 
@@ -54,7 +53,6 @@ export function LookFields() {
           )}
           <input ref={file} type="file" accept="image/*" hidden aria-label={t('logoUpload')} onChange={(e) => void pickLogo(e.target.files?.[0])} />
         </div>
-        <p className="muted small look__hint">{t('logoHint')}</p>
       </div>
     </fieldset>
   )

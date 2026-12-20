@@ -136,8 +136,6 @@ export function HistoryPage({ id }: { id: string }) {
         </button>
       </div>
 
-      <p className="note note--muted">{t('lockedNote')}</p>
-
       <section className="card h-result">
         <div className="h-result__title">
           <Icon name="trophy" />{' '}

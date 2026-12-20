@@ -21,7 +21,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
-      <label className="field field--with-hint">
+      <label className="field">
         <span>{t('appNameLabel')}</span>
         <input
           type="text"
@@ -33,7 +33,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onKeyDown={(e) => e.key === 'Enter' && onClose()}
         />
       </label>
-      <p className="muted small field-hint">{t('appNameHint')}</p>
       <label className="field">
         <span>{t('competitionName')}</span>
         <input

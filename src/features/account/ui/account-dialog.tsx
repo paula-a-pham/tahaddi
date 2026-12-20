@@ -54,7 +54,6 @@ function SignedOut() {
     return (
       <form className="account" onSubmit={submit}>
         <h3 className="account__title">{t('resetTitle')}</h3>
-        <p className="muted small">{t('resetIntro')}</p>
         <label className="field">
           <span>{t('email')}</span>
           <input type="email" dir="ltr" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -75,7 +74,6 @@ function SignedOut() {
 
   return (
     <form className="account" onSubmit={submit}>
-      <p className="muted small">{t('accountIntro')}</p>
       <div className="account__tabs" role="group">
         {(['in', 'up'] as const).map((m) => (
           <button key={m} type="button" className={`seg ${mode === m ? 'is-on' : ''}`} aria-pressed={mode === m} onClick={() => (setMode(m), setError(null))}>
@@ -150,7 +148,6 @@ function SignedIn({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <hr className="account__line" />
-      <p className="muted small">{t('signOutNote')}</p>
       {waiting && <p className="note note--warn">{t('signOutWaiting')}</p>}
       <div className="account__actions">
         <button className="btn btn--ghost btn--danger" type="button" onClick={() => void out(waiting)}>
