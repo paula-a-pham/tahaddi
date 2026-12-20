@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { canSave, isPlayed, matchTitle, useMatchesStore, type TeamCount } from '@/entities/match'
+import { canSave, isPlayed, matchTitle, useMatchesStore } from '@/entities/match'
 import { openDisplay, startGame } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
@@ -64,7 +64,6 @@ export function SetupPage({ id }: { id: string }) {
           {t('questionsCount', { n: match.main.length })} · {t('backupCount', { n: match.backup.length })} ·{' '}
           {t('timeSummary', { s: match.settings.questionTime })}
         </p>
-        <p className="muted setup__teams">{t('setupTeamsNote', { n: t(`teamsOption_${n as TeamCount}`) })}</p>
         <div className={`versus versus--${n}`}>
           {n === 2 ? (
             <>
@@ -79,7 +78,6 @@ export function SetupPage({ id }: { id: string }) {
         <button className="btn btn--gold btn--huge" type="button" onClick={start}>
           <Icon name="play" /> {t('startMatch')}
         </button>
-        <p className="muted small setup__help">{t('displayHelp')}</p>
       </section>
     </>
   )
