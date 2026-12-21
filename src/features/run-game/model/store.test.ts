@@ -35,6 +35,15 @@ describe('running game', () => {
     expect(findMatch('m1')!.log).toEqual([{ kind: 'adjust', team: 1, delta: 3, at: 0 }])
   })
 
+  it('a score fixed after the end updates the saved result, keeping when the match ended', () => {
+    startGame('m1', ['أ', 'ب'])
+    applyRule((g) => rules.adjustScore(g, 0, 1, 0))
+    applyRule((g) => rules.endNow(g, 0))
+    const at = findMatch('m1')!.lastResult!.at
+    applyRule((g) => rules.adjustScore(g, 1, 2, 9))
+    expect(findMatch('m1')!.lastResult).toMatchObject({ scores: [1, 2], winner: 1, at })
+  })
+
   it('closes the game', async () => {
     startGame('m1', ['أ', 'ب'])
     clearGame()

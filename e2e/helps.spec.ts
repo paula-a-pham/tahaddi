@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addTrueFalse, checkScreen, startMatch } from './helpers.ts'
+import { addTrueFalse, checkScreen, confirmYes, startMatch } from './helpers.ts'
 
 // Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
 test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
@@ -26,9 +26,11 @@ test('helps: each match chooses from the helps; teams use them; the audience scr
   await startMatch(page, ['النسور', 'Lions'])
   await expect(page.locator('.team--0 .help-chip')).toHaveCount(3)
   await page.locator('.tile').first().click()
+  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeEnabled()
   await page.getByRole('button', { name: /تلميح/ }).click()
   await expect(page.getByRole('button', { name: /تلميح/ })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeEnabled()
+  // One help per question: the others wait for the team's next question.
+  await expect(page.getByRole('button', { name: /وقت إضافي/ })).toBeDisabled()
   await checkScreen(page, 'question-helps', info)
   await page.locator('.answer-btn', { hasText: 'صح' }).click()
   await expect(page.locator('.result--good')).toBeVisible({ timeout: 6000 })
@@ -41,8 +43,8 @@ test('helps: each match chooses from the helps; teams use them; the audience scr
   await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
   await checkScreen(display, 'display-helps', info, { fullPage: false })
 
-  page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
+  await confirmYes(page)
   await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
   await page.getByRole('button', { name: /عرض السجل/ }).click()
   await page.locator('.h-team--0 .h-team__head').click()

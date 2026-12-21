@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { t } from '@/shared/texts'
-import { Modal, showToast } from '@/shared/ui'
+import { Modal, askConfirm, showToast } from '@/shared/ui'
 import { answerUpload, setNewPassword, useAccountStore, type AccountError } from '../model/account'
 
 /** Signed in on a device with matches made without an account: add them to the account? */
 function UploadQuestion({ count }: { count: number }) {
   const [busy, setBusy] = useState(false)
   const answer = async (add: boolean) => {
-    if (!add && !confirm(t('uploadNoConfirm'))) return
+    if (!add && !(await askConfirm({ title: t('uploadNoConfirmTitle'), text: t('uploadNoConfirm'), yes: t('delete') }))) return
     setBusy(true)
     await answerUpload(add)
   }

@@ -10,7 +10,6 @@ export function TeamPanel({ game, index }: { game: Game; index: number }) {
   const team = game.teams[index]
   const isTurn = rules.activeTeam(game) === index && TURN_PHASES.includes(game.phase)
   const out = rules.isOut(game, index)
-  const locked = out || game.phase === 'finished'
   const adjust = (delta: number) => applyRule((g) => rules.adjustScore(g, index, delta, Date.now()))
   return (
     <div className={`team team--${index} ${isTurn ? 'team--turn' : ''} ${out ? 'team--out' : ''}`} title={out ? t('outOfPlay') : undefined}>
@@ -33,10 +32,10 @@ export function TeamPanel({ game, index }: { game: Game; index: number }) {
         {team.score}
       </div>
       <div className="team__adjust" title={out ? t('outOfPlay') : t('adjust')}>
-        <button className="icon-btn icon-btn--small" type="button" disabled={locked} aria-label={`${t('adjust')} +1`} onClick={() => adjust(1)}>
+        <button className="icon-btn icon-btn--small" type="button" disabled={out} aria-label={`${t('adjust')} +1`} onClick={() => adjust(1)}>
           +
         </button>
-        <button className="icon-btn icon-btn--small" type="button" disabled={locked} aria-label={`${t('adjust')} −1`} onClick={() => adjust(-1)}>
+        <button className="icon-btn icon-btn--small" type="button" disabled={out} aria-label={`${t('adjust')} −1`} onClick={() => adjust(-1)}>
           −
         </button>
       </div>

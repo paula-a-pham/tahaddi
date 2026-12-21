@@ -8,17 +8,26 @@
 
 .account { display: flex; flex-direction: column; gap: var(--s2); }
 .account .field { margin-bottom: var(--s2); }
+.account > :last-child { margin-bottom: 0; }
 .account__title { margin: 0; }
 .account__tabs { display: flex; gap: var(--s2); margin-bottom: var(--s2); }
 .account__tabs .seg { flex: 1; }
-.account__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .account__error { margin: 0; }
-.account__who { display: flex; flex-direction: column; gap: var(--s1); margin: 0; }
-.account__sync { display: flex; align-items: center; gap: var(--s2); margin: 0; font-weight: 700; }
-.account__sync--synced { color: #4ade80; }
+
+/* Signed in: rows of facts; the sync state is a colored label. */
+.account__rows { margin: 0; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.account__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 52px; padding: var(--s2) var(--s4); }
+.account__row + .account__row { border-top: var(--bw) solid var(--line); }
+.account__row dt { flex-shrink: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.account__row dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.account__sync { display: inline-flex; padding: var(--s1) var(--s3); border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.account__sync--synced { background: var(--good-soft); color: #4ade80; }
 .account__sync--syncing,
-.account__sync--waiting { color: #fbbf24; }
-.account__sync--error { color: #ff8a8a; }
-.account__line { width: 100%; margin: var(--s2) 0; border: 0; border-top: var(--bw) solid var(--line); }
+.account__sync--waiting { background: var(--warn-soft); color: #fbbf24; }
+.account__sync--error { background: var(--bad-soft); color: #ff8a8a; }
+.account__waiting { margin: var(--s3) 0 0; }
+/* Signing out sits apart from syncing, at the other end of the bottom bar. */
+.account__out { margin-inline-end: auto; }
 .account input[type='email'],
 .account input[type='password'] { color: var(--text); font-size: 1rem; font-weight: 600; }
+

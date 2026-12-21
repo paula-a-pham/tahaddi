@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { useAccountStore } from '../model/account'
@@ -13,6 +13,14 @@ export function AccountButton() {
   const signedIn = useAccountStore((s) => !!s.userId)
   const status = useSyncStore((s) => s.status)
   const [open, setOpen] = useState(false)
+  // Once "add this device's matches to the account?" is answered, the account dialog under it closes too.
+  useEffect(
+    () =>
+      useAccountStore.subscribe((s, before) => {
+        if (before.askUpload !== null && s.askUpload === null) setOpen(false)
+      }),
+    [],
+  )
   if (!enabled) return null
   const label = `${t('account')} — ${t(`sync_${signedIn ? status : 'off'}`)}`
   return (

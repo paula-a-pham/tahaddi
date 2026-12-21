@@ -20,7 +20,7 @@ import {
 import { useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
-import { Icon, showToast } from '@/shared/ui'
+import { Icon, askConfirm, showToast } from '@/shared/ui'
 import { hasOtherQuestions } from '../model/sources'
 import { MatchSettingsCard, TieSettings } from './match-settings'
 import { QuestionItem, type DragProps } from './question-item'
@@ -223,8 +223,8 @@ export function EditorPage({ id }: { id: string }) {
             setScrollTo({ questionId: q.id, block: 'nearest' })
           }}
           onChange={(fn) => change((m) => fn(m[pool][i]))}
-          onDelete={() => {
-            if (q.text.trim() && !confirm(t('confirmDeleteQ'))) return
+          onDelete={async () => {
+            if (q.text.trim() && !(await askConfirm({ title: t('confirmDeleteQTitle'), text: t('confirmDeleteQ'), yes: t('delete') }))) return
             change((m) => m[pool].splice(i, 1))
             setOpenId(null)
           }}

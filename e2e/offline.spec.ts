@@ -22,9 +22,9 @@ test('installable, and works without internet after the first visit', async ({ p
   await page.getByRole('button', { name: /رجوع/ }).click()
   await expect(page.locator('.match--draft')).toHaveCount(1)
 
-  // The settings show how to install.
-  await page.getByRole('button', { name: 'الإعدادات' }).click()
-  await expect(page.getByRole('dialog').getByText('تثبيت التطبيق', { exact: true })).toBeVisible()
+  // The guide shows how to install (the settings have the install button only where the browser offers it).
+  await page.getByRole('button', { name: 'دليل الاستخدام' }).click()
+  await expect(page.getByRole('dialog').getByText(/^تثبيت التطبيق: /)).toBeAttached()
   await page.keyboard.press('Escape')
 
   // The audience screen opens offline too.

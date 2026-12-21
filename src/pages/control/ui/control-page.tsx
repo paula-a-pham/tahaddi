@@ -3,6 +3,7 @@ import { matchTitle } from '@/entities/match'
 import { applyRule, rules, useGameStore, type Game, type Phase } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
+import { askConfirm } from '@/shared/ui'
 import { BoardStage, FinishedStage, QuestionStage, ResultStage, RevealStage, TieStage, TimeoutStage } from './stages'
 import { TeamPanel } from './team-panel'
 import './control.css'
@@ -23,6 +24,7 @@ function useShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button') return
+      if (document.querySelector('.modal')) return // keys belong to the open popup
       const g = useGameStore.getState().game
       if (!g) return
       const now = Date.now()
@@ -62,12 +64,15 @@ export function ControlPage() {
         <h1>{matchTitle(game.match)}</h1>
         {game.pool === 'backup' && <span className="badge badge--gold">{t('tiebreak')}</span>}
         <span className="spacer" />
-        <span className="muted small hide-narrow kbd-hint">{t('shortcuts')}</span>
         <button
           className="btn btn--ghost btn--danger btn--small"
           type="button"
           disabled={game.phase === 'finished'}
-          onClick={() => confirm(t('confirmEnd')) && applyRule((g) => rules.endNow(g, Date.now()))}
+          onClick={() =>
+            void askConfirm({ title: t('confirmEndTitle'), text: t('confirmEnd'), yes: t('endMatch') }).then(
+              (yes) => yes && applyRule((g) => rules.endNow(g, Date.now())),
+            )
+          }
         >
           {t('endMatch')}
         </button>

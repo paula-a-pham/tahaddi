@@ -183,7 +183,6 @@ export function TimeoutStage({ game }: { game: Game }) {
           {t('answerIs', { a: key })}
         </p>
       )}
-      <p className="muted">{t('timeoutNote')}</p>
       <button className="btn btn--gold btn--big" type="button" onClick={() => applyRule((g) => rules.showAnswer(g, now()))}>
         <Icon name="check" /> {t('showAnswer')}
       </button>
@@ -246,7 +245,6 @@ export function TieStage({ game }: { game: Game }) {
         </>
       ) : (
         <>
-          <p>{t('tieSub')}</p>
           <p className="muted">{t('tieCount', { n, k: each })}</p>
           <button className="btn btn--gold btn--big" type="button" onClick={() => applyRule((g) => rules.startTiebreak(g))}>
             {t('startTiebreak')}

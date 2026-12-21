@@ -40,9 +40,16 @@ test('game: two teams play a match to the end', async ({ page }, info) => {
 
   await expect(page.locator('.result--win')).toContainText('مبروك! النسور')
   await checkScreen(page, 'finished', info)
+
+  // After the end, + and − still fix the scores, and the winner follows them.
+  const lions = page.locator('.team--1')
+  await lions.getByRole('button', { name: /\+1/ }).click()
+  await lions.getByRole('button', { name: /\+1/ }).click()
+  await expect(lions.locator('.team__score')).toHaveText('2')
+  await expect(page.locator('.result--win')).toContainText('مبروك! Lions')
   await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
   await expect(page.locator('.match--played')).toHaveCount(1)
-  await expect(page.locator('.match--played .mini__row.is-winner')).toContainText('النسور')
+  await expect(page.locator('.match--played .mini__row.is-winner')).toContainText('Lions')
 })
 
 test('game: four teams, a timeout, fixing a score, and coming back after a reload', async ({ page }, info) => {

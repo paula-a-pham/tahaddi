@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { StatusBadge, getMatches, matchTitle, normalizeQuestion, questionKey, updateMatch, type LogEntry, type Pool } from '@/entities/match'
-import { clone, newId, searchText } from '@/shared/lib'
+import { clone, newId } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon, Modal, showToast } from '@/shared/ui'
 import { playedKeys, questionsWithText } from '../model/sources'
@@ -18,7 +18,6 @@ interface QuestionPickerProps {
 
 /** Pick questions from other matches. Copies go to the end of the section; the other match never changes. */
 export function QuestionPicker({ matchId, pool, extraPlayed, onClose, onAdded }: QuestionPickerProps) {
-  const [find, setFind] = useState('')
   // question key → the ref of the copy that was ticked (the same question in two matches counts once)
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -27,10 +26,10 @@ export function QuestionPicker({ matchId, pool, extraPlayed, onClose, onAdded }:
   const match = all.find((m) => m.id === matchId)
   const have = useMemo(() => new Set([...(match?.main ?? []), ...(match?.backup ?? [])].map(questionKey)), [match])
   const played = useMemo(() => playedKeys(all, extraPlayed), [all, extraPlayed])
-  const query = searchText(find)
+  // The picker opens only when another match has questions.
   const groups = all
     .filter((m) => m.id !== matchId)
-    .map((src) => ({ src, list: questionsWithText(src).filter((x) => !query || searchText(x.question.text).includes(query)) }))
+    .map((src) => ({ src, list: questionsWithText(src) }))
     .filter((g) => g.list.length)
 
   const count = Object.keys(selected).length
@@ -75,20 +74,9 @@ export function QuestionPicker({ matchId, pool, extraPlayed, onClose, onAdded }:
         </>
       }
     >
-      <p className="muted small">{t('pickerInto', { pool: t(pool === 'main' ? 'mainQuestions' : 'backupQuestions') })}</p>
-      <input
-        type="text"
-        autoComplete="off"
-        placeholder={t('pickerSearch')}
-        aria-label={t('pickerSearch')}
-        value={find}
-        onChange={(e) => setFind(e.target.value)}
-        autoFocus
-      />
       <div className="qi-list">
-        {!groups.length && <p className="q-empty">{t('pickerNone')}</p>}
         {groups.map(({ src, list }) => {
-          const isOpen = !!query || !!open[src.id]
+          const isOpen = !!open[src.id]
           const free = list.filter((x) => !have.has(x.key))
           const on = free.filter((x) => selected[x.key]).length
           return (

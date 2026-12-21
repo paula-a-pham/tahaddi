@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addTrueFalse, checkScreen, makeReadyMatch } from './helpers.ts'
+import { addTrueFalse, checkScreen, confirmYes, makeReadyMatch } from './helpers.ts'
 
 test('editor: questions of every type, what is missing, moving, saving, and picking from another match', async ({ page }, info) => {
   await page.goto('/')
@@ -24,7 +24,7 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
 
   // Complete: needs its answer.
   await page.locator('.add-row--main').getByRole('button', { name: 'أكمل' }).click()
-  await page.locator('.q-item.is-open').getByPlaceholder('اكتب السؤال هنا…').fill('عاصمة فرنسا هي ____')
+  await page.locator('.q-item.is-open').getByPlaceholder('اكتب السؤال، وضع ____ مكان الفراغ…').fill('عاصمة فرنسا هي ____')
   await expect(page.locator('#problems')).toContainText('سؤال 2: اكتب الإجابة الصحيحة')
   await page.locator('.q-item.is-open').getByPlaceholder('اكتب الإجابة الصحيحة…').fill('باريس')
   await expect(page.locator('#problems')).not.toContainText('سؤال 2')
@@ -64,10 +64,12 @@ test('editor: questions of every type, what is missing, moving, saving, and pick
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(4)
 
   // A question is deleted from its row, without opening it (after asking, since it has text).
-  page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'حذف السؤال — سؤال 4' }).click()
+  await checkScreen(page, 'confirm-delete-question', info, { fullPage: false })
+  await confirmYes(page)
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(3)
   await page.getByRole('button', { name: 'حذف السؤال — سؤال 3' }).click()
+  await confirmYes(page)
   await expect(page.locator('.q-list').first().locator('.q-item')).toHaveCount(2)
   await expect(page.locator('.q-item.is-open')).toHaveCount(0)
 

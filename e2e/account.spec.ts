@@ -91,4 +91,32 @@ test.describe(() => {
     await expect(page.getByText('تم حفظ كلمة المرور الجديدة.')).toBeVisible()
     await expect(dialog).toBeHidden()
   })
+
+  test('account: signing in on a device with matches asks about them; an answer closes both popups', async ({ page }) => {
+    const user = { id: 'u1', email: 'me@example.com', aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' }
+    await page.route('**/rest/v1/**', (route) => route.fulfill({ json: [] }))
+    await page.route('**/auth/v1/**', (route) => {
+      const url = route.request().url()
+      if (url.includes('/token')) {
+        const access_token = ['fake', Buffer.from('{"sub":"u1"}').toString('base64'), 'token'].join('.') // a made-up sign-in, never sent anywhere
+        return route.fulfill({ json: { access_token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user } })
+      }
+      if (url.includes('/user')) return route.fulfill({ json: user })
+      return route.fulfill({ json: {} })
+    })
+    await page.goto('/')
+    await page.locator('input[type="file"]').setInputFiles('e2e/fixtures/played-match.json')
+    await expect(page.locator('.match--played')).toHaveCount(1)
+
+    await page.getByRole('button', { name: /^الحساب/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'الحساب' })
+    await dialog.getByLabel('البريد الإلكتروني').fill('me@example.com')
+    await dialog.getByLabel('كلمة المرور').fill('a-long-password')
+    await dialog.getByRole('button', { name: 'دخول', exact: true }).click()
+    const ask = page.getByRole('dialog', { name: 'مباريات على هذا الجهاز' })
+    await ask.locator('.modal__foot').getByRole('button', { name: 'إضافتها إلى حسابي' }).click() // ✕ has the same name
+    await expect(ask).toBeHidden()
+    await expect(dialog).toBeHidden()
+    await expect(page.locator('.match--played')).toHaveCount(1)
+  })
 })
