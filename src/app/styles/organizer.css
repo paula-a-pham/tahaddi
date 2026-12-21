@@ -103,7 +103,8 @@ strong { font-weight: 800; }
 .brand__text small:empty { display: none; }
 
 .topbar__actions { display: flex; align-items: center; gap: var(--s2); flex-shrink: 0; }
-.settings-btn { background: var(--surface); font-size: 1.25rem; }
+.settings-btn,
+.guide-btn { background: var(--surface); font-size: 1.25rem; }
 
 .display-btn {
   display: inline-flex;
@@ -322,7 +323,6 @@ textarea { min-height: 72px; resize: vertical; }
 @media (hover: none), (pointer: coarse) {
   .icon-btn--small { width: 40px; height: 40px; }
   .btn--small { height: 40px; }
-  .kbd-hint { display: none; }
 }
 
 /* Phones: the top bar keeps the brand readable; the audience button becomes icon + status dot. */
@@ -334,40 +334,51 @@ textarea { min-height: 72px; resize: vertical; }
   .display-btn > span { display: none; }
 }
 
-/* ---------- dialogs ---------- */
+/* ---------- dialogs: in the middle of the screen ---------- */
 .modal {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 96px var(--s4) var(--s4);
+  padding: var(--s4);
   background: rgba(5, 8, 22, 0.75);
 }
 
+/* Title bar and button bar stay put; only the content between them scrolls. */
 .modal__box {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 520px;
-  padding: var(--s5);
+  max-height: 100%;
+  overflow: hidden;
   border: var(--bw) solid var(--line-strong);
   border-radius: var(--r);
   background: var(--surface);
   animation: enter 0.15s ease-out;
 }
 
-.modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.modal__head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s5); border-bottom: var(--bw) solid var(--line); }
+.modal__body { flex: 1 1 auto; min-height: 0; padding: var(--s5); overflow-y: auto; overscroll-behavior: contain; }
+.modal__body > :last-child { margin-bottom: 0; }
 .modal__head h2 { display: flex; align-items: center; gap: var(--s2); }
 .modal__head h2 .ico { color: var(--gold); }
 .modal__box input { color: var(--gold); font-size: 1.1rem; font-weight: 800; }
-.modal__foot { display: flex; justify-content: flex-end; }
-
-.modal__foot { gap: var(--s2); }
-/* The dialog always fits the screen: nearer the top on short screens, and only its box scrolls when it is taller. */
-.modal { padding-top: min(96px, 8vh); }
-.modal__box { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-/* The buttons stay in view at the bottom while the box scrolls. */
-.modal__box > .modal__foot { position: sticky; bottom: calc(-1 * var(--s5)); margin: 0 calc(-1 * var(--s5)) calc(-1 * var(--s5)); padding: var(--s3) var(--s5) var(--s5); background: var(--surface); }
+.modal__foot { display: flex; flex-shrink: 0; justify-content: flex-end; gap: var(--s2); padding: var(--s3) var(--s5); border-top: var(--bw) solid var(--line); }
+/* The dialog always fits the screen; a long content scrolls (by wheel or finger), with no scroll bar showing. */
+.modal,
+.modal * { scrollbar-width: none; }
+.modal ::-webkit-scrollbar { display: none; }
+/* A yes/no question: narrower, the question as the title. */
+.modal--confirm .modal__box { max-width: 440px; }
+.confirm__text { margin: 0; line-height: 1.7; }
+@media (max-width: 700px) {
+  .modal__head,
+  .modal__foot { padding-inline: var(--s4); }
+  .modal__body { padding: var(--s4); }
+}
 
 /* With a logo, the badge shows the picture itself. */
 .brand__logo:has(.brand-mark) { background: transparent; }

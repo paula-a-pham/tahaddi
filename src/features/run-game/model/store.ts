@@ -42,7 +42,7 @@ export function setFxPlayer(player: FxPlayer) {
   playFx = player
 }
 
-/** Change the running game with one of the rules; saves it, records the result when the match ends, and plays the effect. */
+/** Change the running game with one of the rules; saves it, records the result when the match ends (and again when a score is fixed after the end), and plays the effect. */
 export function applyRule(change: (g: Game) => FxName | null) {
   const current = getGame()
   if (!current) return
@@ -50,12 +50,11 @@ export function applyRule(change: (g: Game) => FxName | null) {
   const fx = change(next)
   useGameStore.setState({ game: next })
   saveGame(next)
-  if (current.phase !== 'finished' && next.phase === 'finished' && next.winner !== null) {
-    recordResult(
-      next.matchId,
-      { teams: next.teams.map((x) => x.name), scores: next.teams.map((x) => x.score), winner: next.winner, at: Date.now() },
-      next.log,
-    )
+  const scoresChanged = next.teams.some((x, i) => x.score !== current.teams[i].score) || next.winner !== current.winner
+  if (next.phase === 'finished' && next.winner !== null && (current.phase !== 'finished' || scoresChanged)) {
+    // A fix after the end keeps the time the match ended.
+    const at = current.phase === 'finished' ? (findMatch(next.matchId)?.lastResult?.at ?? Date.now()) : Date.now()
+    recordResult(next.matchId, { teams: next.teams.map((x) => x.name), scores: next.teams.map((x) => x.score), winner: next.winner, at }, next.log)
   }
   if (fx) playFx(fx)
 }

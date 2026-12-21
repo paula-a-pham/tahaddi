@@ -42,9 +42,7 @@ export function QuestionBody({ question: q, onChange }: QuestionBodyProps) {
   } else if (hasChoices(q.type)) {
     answer = (
       <div className="field">
-        <span>
-          {t('choices')} — {t('markCorrectInfo')}
-        </span>
+        <span>{t('choices')}</span>
         {q.choices.map((c, ci) => (
           <div key={ci} className={`choice-row ${q.answer === ci ? 'is-correct' : ''}`}>
             <label className="choice-radio" title={t('correctAnswer')}>
@@ -117,15 +115,12 @@ export function QuestionBody({ question: q, onChange }: QuestionBodyProps) {
   return (
     <div className="q-body">
       <label className="field">
-        <span>
-          {t('questionText')}
-          {q.type === 'complete' ? ` — ${t('completeHint')}` : ''}
-        </span>
+        <span>{t('questionText')}</span>
         <textarea
           rows={2}
           dir="auto"
           data-question-text
-          placeholder={t('questionPlaceholder')}
+          placeholder={t(q.type === 'complete' ? 'completePlaceholder' : 'questionPlaceholder')}
           value={q.text}
           onChange={(e) => onChange((x) => (x.text = e.target.value))}
         />

@@ -6,9 +6,10 @@ import { DisplayButton } from '@/features/run-game'
 import { isLargeScreen } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
+import { GuideDialog } from './guide-dialog'
 import { SettingsDialog } from './settings-dialog'
 
-/** The bar at the top of every organizer screen: the app's name (the organizer can change it), this year's competition, the settings, and the audience screen (on a large screen only). */
+/** The bar at the top of every organizer screen: the app's name (the organizer can change it), this year's competition, the guide, the settings, and the audience screen (on a large screen only). */
 export function Topbar() {
   const competition = useCompetitionStore((s) => s.name)
   const logo = useLookStore((s) => s.look.logo)
@@ -17,6 +18,7 @@ export function Topbar() {
     document.title = `${appName} — ${t('organizer')}`
   }, [appName])
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   return (
     <header className="topbar">
       <div className="topbar__inner">
@@ -30,6 +32,9 @@ export function Topbar() {
           </span>
         </div>
         <div className="topbar__actions">
+          <button className="icon-btn guide-btn" type="button" title={t('guide')} aria-label={t('guide')} onClick={() => setGuideOpen(true)}>
+            <Icon name="info" />
+          </button>
           <button
             className="icon-btn settings-btn"
             type="button"
@@ -44,6 +49,7 @@ export function Topbar() {
         </div>
       </div>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {guideOpen && <GuideDialog onClose={() => setGuideOpen(false)} />}
     </header>
   )
 }

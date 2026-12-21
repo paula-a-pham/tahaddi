@@ -17,9 +17,10 @@ export function ExportAllButton() {
 /** Download one match as a file: an icon button, or a button with text. */
 export function ExportMatchButton({ match, withText }: { match: Match; withText?: boolean }) {
   const onClick = () => exportOne(match, getCompetition())
+  // With text: the words sit in .btn__label, so a small screen can show the icon alone (the name stays for screen readers).
   return withText ? (
-    <button className="btn" type="button" onClick={onClick}>
-      <Icon name="download" /> {t('exportMatch')}
+    <button className="btn" type="button" aria-label={t('exportMatch')} onClick={onClick}>
+      <Icon name="download" /> <span className="btn__label">{t('exportMatch')}</span>
     </button>
   ) : (
     <button className="icon-btn" type="button" onClick={onClick} title={t('exportMatch')} aria-label={t('exportMatch')}>

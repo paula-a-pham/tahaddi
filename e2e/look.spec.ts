@@ -7,12 +7,19 @@ test('look: Christmas theme, app name, and a logo, on both screens', async ({ pa
   await makeMatch(page)
   await page.getByRole('button', { name: 'الإعدادات' }).click()
   const dialog = page.getByRole('dialog', { name: 'الإعدادات' })
+  // Nothing changes until "تم": closing with ✕ leaves the look as it was.
   await dialog.getByRole('button', { name: 'عيد الميلاد' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas')
-  await expect(page.locator('canvas.snow')).toHaveCount(1)
+  await dialog.getByLabel('اسم التطبيق').fill('اسم لن يُحفظ')
+  await dialog.getByRole('button', { name: 'إلغاء' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'classic')
+  await expect(page.locator('.brand__text strong')).toHaveText('تحدّي')
+  await page.getByRole('button', { name: 'الإعدادات' }).click()
+  await expect(dialog.getByLabel('اسم التطبيق')).toHaveValue('')
+  await expect(dialog.getByRole('button', { name: 'الافتراضي' })).toHaveAttribute('aria-pressed', 'true')
+
+  await dialog.getByRole('button', { name: 'عيد الميلاد' }).click()
   await dialog.getByLabel('اسم التطبيق').fill('دوري الأبطال')
-  await expect(page.locator('.brand__text strong')).toHaveText('دوري الأبطال')
-  await expect(page).toHaveTitle(/دوري الأبطال/)
   // A small red square, made as a PNG file by the browser.
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas')
@@ -23,9 +30,14 @@ test('look: Christmas theme, app name, and a logo, on both screens', async ({ pa
     return c.toDataURL('image/png').split(',')[1]
   })
   await dialog.locator('input[type="file"]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
-  await expect(page.locator('.brand .brand__logo img')).toBeVisible()
+  await expect(dialog.locator('.brand__logo img')).toBeVisible()
   await checkScreen(page, 'look-dialog', info, { fullPage: false })
-  await dialog.getByRole('button', { name: 'تم' }).last().click()
+  await dialog.getByRole('button', { name: 'تم' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas')
+  await expect(page.locator('canvas.snow')).toHaveCount(1)
+  await expect(page.locator('.brand__text strong')).toHaveText('دوري الأبطال')
+  await expect(page).toHaveTitle(/دوري الأبطال/)
+  await expect(page.locator('.brand .brand__logo img')).toBeVisible()
   await checkScreen(page, 'home-christmas', info)
 
   // It stays after a reload.
@@ -46,6 +58,7 @@ test('look: Christmas theme, app name, and a logo, on both screens', async ({ pa
   await page.getByRole('button', { name: 'الإعدادات' }).click()
   await dialog.getByRole('button', { name: 'الافتراضي' }).click()
   await dialog.getByRole('button', { name: 'إزالة الشعار' }).click()
+  await dialog.getByRole('button', { name: 'تم' }).click()
   await expect(display.locator('html')).toHaveAttribute('data-theme', 'classic')
   await expect(display.locator('.idle-hero__icon img')).toHaveCount(0)
   await expect(display.locator('canvas.snow')).toHaveCount(0)

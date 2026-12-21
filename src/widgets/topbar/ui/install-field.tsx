@@ -2,9 +2,10 @@ import { installApp, useInstallStore } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 
-/** Installing the app on this device: a button where the browser offers it, otherwise the steps. */
+/** Installing the app on this device: a button where the browser offers it (the guide has the steps for other browsers). */
 export function InstallField() {
   const state = useInstallStore((s) => s.state)
+  if (state !== 'installed' && state !== 'available') return null
   return (
     <fieldset className="look">
       <legend className="look__title">{t('install')}</legend>
@@ -21,9 +22,6 @@ export function InstallField() {
             </button>
           </div>
         )}
-        {state !== 'installed' && <p className="muted small look__hint">{t('installHint')}</p>}
-        {state === 'ios' && <p className="muted small look__hint">{t('installIos')}</p>}
-        {state === 'other' && <p className="muted small look__hint">{t('installOther')}</p>}
       </div>
     </fieldset>
   )

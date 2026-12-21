@@ -15,7 +15,7 @@ test('audience screen: follows the match, hides the answer until the result, and
   await page.goto('/')
   await page.getByRole('button', { name: 'الإعدادات' }).click()
   await page.getByLabel('اسم المسابقة').fill('دوري القديسين 2026')
-  await page.getByRole('button', { name: 'تم' }).last().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'تم' }).click()
   await makeMatch(page, { main: 2 })
   await page.getByRole('button', { name: 'ابدأ المباراة' }).click()
   await page.getByPlaceholder('اسم الفريق').first().fill('النسور')

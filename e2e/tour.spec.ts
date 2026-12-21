@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
-import { addTrueFalse, makeMatch, startMatch } from './helpers.ts'
+import { addTrueFalse, confirmYes, makeMatch, startMatch } from './helpers.ts'
 
 /*
  * A screenshot of every screen, in both themes, at every size: screenshots/<size>/tour/<theme>-<nn>-<name>.png.
@@ -29,7 +29,7 @@ for (const theme of ['classic', 'christmas'] as const) {
       await page.getByRole('dialog').getByLabel('اسم التطبيق').fill('دوري الأبطال')
       await page.getByRole('dialog').getByLabel('اسم المسابقة').fill('مسابقة عيد الميلاد 2026')
       await shot(page, 'settings')
-      await page.getByRole('dialog').getByRole('button', { name: 'تم' }).last().click()
+      await page.getByRole('dialog').getByRole('button', { name: 'تم' }).click()
     }
 
     // Editor: an open multiple choice question, a long English one, and what's missing.
@@ -91,9 +91,9 @@ for (const theme of ['classic', 'christmas'] as const) {
     await page.locator('.answer-btn', { hasText: 'خطأ' }).click()
     await expect(page.locator('.result--bad')).toBeVisible({ timeout: 6000 })
     await both('wrong')
-    page.on('dialog', (d) => d.accept())
     await page.locator('.team--0').getByRole('button', { name: /\+1/ }).click()
     await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
+    await confirmYes(page)
     await both('finished')
     await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
     await shot(display, 'display-idle')

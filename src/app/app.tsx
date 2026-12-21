@@ -7,7 +7,7 @@ import { HomePage } from '@/pages/home'
 import { SetupPage } from '@/pages/setup'
 import { isLargeScreen } from '@/shared/lib'
 import { navigate, useRoute } from '@/shared/router'
-import { Toast } from '@/shared/ui'
+import { ConfirmHost, Toast } from '@/shared/ui'
 import { Footer } from '@/widgets/footer'
 import { Topbar } from '@/widgets/topbar'
 
@@ -39,6 +39,7 @@ export function App() {
       </main>
       <Footer />
       <Toast />
+      <ConfirmHost />
     </>
   )
 }

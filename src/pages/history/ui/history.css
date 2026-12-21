@@ -1,5 +1,19 @@
 /* ---------- history: a played match, read-only ---------- */
-.editor-bar + .note { margin-bottom: var(--s4); }
+/* Top bar: on phones one line (arrow, title, status, then download and copy as icons). */
+.editor-bar--history h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-bar--history > :not(h1, .spacer) { flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .editor-bar--history { flex-wrap: nowrap; gap: var(--s2); }
+  .editor-bar--history h1 { font-size: 1.2rem; }
+  .editor-bar--history .btn__label { display: none; }
+  .editor-bar--history .btn { justify-content: center; width: 40px; padding: 0; }
+  .editor-bar--history .h-back { width: auto; padding: 0 var(--s2); font-size: 1.2rem; }
+}
+@media (max-width: 380px) {
+  .editor-bar--history h1 { font-size: 1.05rem; }
+}
+
 .h-result { display: flex; flex-direction: column; gap: var(--s3); }
 .h-result__title { display: flex; align-items: center; gap: var(--s2); color: var(--gold); font-size: 1.3rem; font-weight: 900; }
 .h-result .mini { max-width: 420px; }

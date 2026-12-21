@@ -16,16 +16,16 @@ import { clearGame, getGame, useGameStore } from '@/features/run-game'
 import { isLargeScreen } from '@/shared/lib'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
-import { Icon } from '@/shared/ui'
+import { Icon, askConfirm } from '@/shared/ui'
 import './home.css'
 
 /** Matches are played on a computer with a large screen; a phone or tablet only prepares and reviews them. */
 const canPlay = isLargeScreen()
 
 /** Start a ready match (a running one is closed first, after asking). */
-function play(match: Match) {
+async function play(match: Match) {
   if (!canPlay) return
-  if (getGame() && !confirm(t('confirmDiscard'))) return
+  if (getGame() && !(await askConfirm({ title: t('confirmStartTitle'), text: t('confirmStart'), yes: t('confirmStartYes') }))) return
   clearGame()
   navigate({ name: 'setup', id: match.id })
 }
@@ -41,7 +41,9 @@ function ResumeBanner() {
       <button className="btn btn--gold" type="button" onClick={() => navigate({ name: 'control' })}>
         <Icon name="play" /> {t('resume')}
       </button>
-      <button className="btn btn--ghost" type="button" onClick={() => confirm(t('confirmDiscard')) && clearGame()}>
+      <button className="btn btn--ghost" type="button" onClick={() =>
+          void askConfirm({ title: t('confirmDiscardTitle'), text: t('confirmDiscard'), yes: t('confirmDiscardYes') }).then((yes) => yes && clearGame())
+        }>
         {t('discard')}
       </button>
     </div>
@@ -50,8 +52,8 @@ function ResumeBanner() {
 
 function MatchCard({ match }: { match: Match }) {
   const status = statusOf(match)
-  const onDelete = () => {
-    if (confirm(t('confirmDeleteMatch', { name: matchTitle(match) }))) deleteMatch(match.id)
+  const onDelete = async () => {
+    if (await askConfirm({ title: t('confirmDeleteMatchTitle'), text: t('confirmDeleteMatch', { name: matchTitle(match) }), yes: t('delete') })) deleteMatch(match.id)
   }
   return (
     <article className={`match match--${status}`}>

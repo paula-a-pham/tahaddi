@@ -197,6 +197,19 @@ describe('changing a score by hand', () => {
     rules.adjustScore(g, 0, -1, 0)
     expect(g.log).toEqual([])
   })
+
+  it('still works after the end, and the winner follows the scores', () => {
+    const g = game()
+    rules.adjustScore(g, 0, 2, 0)
+    rules.endNow(g, 0)
+    expect(g.winner).toBe(0)
+    rules.adjustScore(g, 1, 2, 5)
+    expect(g.phase).toBe('finished')
+    expect(g.winner).toBe('draw')
+    rules.adjustScore(g, 1, 1, 6)
+    expect(g.winner).toBe(1)
+    expect(g.teams.map((x) => x.score)).toEqual([2, 3])
+  })
 })
 
 describe('chosen helps', () => {
@@ -212,6 +225,24 @@ describe('chosen helps', () => {
     expect(rules.useHelp(g, 'time')).toBe('help')
     expect(g.teams[0].helps.time).toBe(false)
     expect(g.q!.helpsUsed).toEqual(['time'])
+  })
+
+  it('allows only one help in a question; the others wait for the team\'s next question', () => {
+    const g = game({ main: [tf(), tf(), tf(), tf()], helps: ['hint', 'time'] })
+    rules.openQuestion(g, 0, 0)
+    expect(rules.useHelp(g, 'hint')).toBe('help')
+    expect(rules.canUseHelp(g, 'time')).toBe(false)
+    expect(rules.useHelp(g, 'time')).toBeNull()
+    expect(g.q!.helpsUsed).toEqual(['hint'])
+    expect(g.teams[0].helps.time).toBe(true)
+    rules.selectAnswer(g, 0, 0)
+    rules.finishReveal(g, rules.REVEAL_MS)
+    rules.continueGame(g, 0)
+    play(g, 1, 0) // team 2's turn
+    rules.continueGame(g, 0)
+    rules.openQuestion(g, 2, 0) // team 1 again
+    expect(g.q!.team).toBe(0)
+    expect(rules.canUseHelp(g, 'time')).toBe(true)
   })
 })
 
