@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db, markChanged, onOtherTabs, tellOtherTabs } from '@/shared/db'
+import { db, markChanged, markDeleted, onOtherTabs, tellOtherTabs } from '@/shared/db'
 import { clone, newId } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { showToast } from '@/shared/ui'
@@ -105,7 +105,7 @@ export function deleteMatch(id: string) {
   pending.delete(id)
   setMatches(getMatches().filter((m) => m.id !== id))
   db.matches.delete(id).then(told(id), onSaveError)
-  markChanged(`match:${id}`)
+  markDeleted(`match:${id}`)
 }
 
 /** Change a match. Any change to a saved match turns it back into a draft until it's saved again. */

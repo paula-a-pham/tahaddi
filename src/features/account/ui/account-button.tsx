@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '@/shared/texts'
 import { Icon } from '@/shared/ui'
 import { useAccountStore } from '../model/account'
@@ -13,14 +13,28 @@ export function AccountButton() {
   const signedIn = useAccountStore((s) => !!s.userId)
   const status = useSyncStore((s) => s.status)
   const [open, setOpen] = useState(false)
-  // Once "add this device's matches to the account?" is answered, the account dialog under it closes too.
-  useEffect(
-    () =>
-      useAccountStore.subscribe((s, before) => {
-        if (before.askUpload !== null && s.askUpload === null) setOpen(false)
-      }),
-    [],
-  )
+  const isOpen = useRef(false)
+  const closeAfterSync = useRef(false)
+  useEffect(() => {
+    isOpen.current = open
+    if (!open) closeAfterSync.current = false
+  }, [open])
+  useEffect(() => {
+    const stopAccount = useAccountStore.subscribe((s, before) => {
+      // Once "add this device's matches to the account?" is answered, the account dialog under it closes too.
+      if (before.askUpload !== null && s.askUpload === null) setOpen(false)
+      // Just signed in from the dialog: it closes once the first sync is done.
+      if (!before.userId && s.userId && isOpen.current) closeAfterSync.current = true
+    })
+    const stopSync = useSyncStore.subscribe((s, before) => {
+      const done = before.status === 'syncing' && (s.status === 'synced' || s.status === 'waiting')
+      if (done && closeAfterSync.current) setOpen(false)
+    })
+    return () => {
+      stopAccount()
+      stopSync()
+    }
+  }, [])
   if (!enabled) return null
   const label = `${t('account')} — ${t(`sync_${signedIn ? status : 'off'}`)}`
   return (

@@ -4,7 +4,7 @@ import { DEFAULT_LOOK, updateLook } from '@/entities/look'
 import { clearMatches } from '@/entities/match'
 import { supabase, takeResetLink } from '@/shared/api'
 import { SETTINGS_UPDATED_AT, db, tellOtherTabs } from '@/shared/db'
-import { markAllForUpload, pendingCount, syncOnce, useSyncStore } from './sync'
+import { SYNC_KEY_PREFIXES, markAllForUpload, pendingCount, syncOnce, useSyncStore } from './sync'
 import { supabaseRemote, type Remote } from './remote'
 
 /** The account on this device. `askUpload`: signed in on a device with matches made without an account (how many). */
@@ -108,7 +108,7 @@ async function clearDeviceData() {
   setCompetition('', true)
   updateLook(DEFAULT_LOOK, true)
   await db.changes.clear()
-  const keys = (await db.values.toCollection().primaryKeys()).filter((k) => k.startsWith('syncCursor:'))
+  const keys = (await db.values.toCollection().primaryKeys()).filter((k) => SYNC_KEY_PREFIXES.some((p) => k.startsWith(p)))
   await db.values.bulkDelete([...keys, SETTINGS_UPDATED_AT, DEVICE_USER])
   tellOtherTabs({ kind: 'all' })
 }

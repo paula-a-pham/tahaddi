@@ -10,6 +10,8 @@ export interface Change {
   key: string
   /** When it changed (ms). */
   at: number
+  /** The organizer deleted it here. Only this uploads a delete: a match that is just missing is never deleted from the account. */
+  deleted?: boolean
 }
 
 /** One value saved under a name (the competition name, the running game, …). */
@@ -65,6 +67,11 @@ export function onOtherTabs(listener: (news: StorageNews) => void) {
 /** Note that something changed, so the next sync uploads it (kept even when signed out: signing in can upload it). */
 export function markChanged(key: string, at = Date.now()) {
   db.changes.put({ key, at }).catch(() => {})
+}
+
+/** Note that the organizer deleted it here, so the next sync deletes it from the account too. */
+export function markDeleted(key: string) {
+  db.changes.put({ key, at: Date.now(), deleted: true }).catch(() => {})
 }
 
 /** When the settings (competition name and look) last changed on this device (ms). */

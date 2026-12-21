@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { readSavedCompetition, setCompetition } from '@/entities/competition'
 import { normalizeLook, readSavedLook, updateLook } from '@/entities/look'
 import { applyRemoteDelete, applyRemoteMatch, fixNumbers, normalizeMatch, type Match } from '@/entities/match'
-import { SETTINGS_UPDATED_AT, db } from '@/shared/db'
+import { SETTINGS_UPDATED_AT, db, markChanged } from '@/shared/db'
 import type { Remote } from './remote'
 
 /**
@@ -14,6 +14,10 @@ export type SyncStatus = 'off' | 'syncing' | 'synced' | 'waiting' | 'error'
 export const useSyncStore = create<{ status: SyncStatus; lastSync: number | null }>(() => ({ status: 'off', lastSync: null }))
 
 const cursorKey = (userId: string) => `syncCursor:${userId}`
+/** The matches the account had at the last sync. */
+const knownKey = (userId: string) => `accountIds:${userId}`
+/** What the sync keeps on the device for each account (removed on sign-out). */
+export const SYNC_KEY_PREFIXES = ['syncCursor:', 'accountIds:']
 
 /**
  * Everything is read from the device's storage, not from this tab's memory: another tab of the app may have changed it.
@@ -36,20 +40,23 @@ async function settingsUpdatedAt(): Promise<number> {
 /**
  * One sync: upload what changed here, then download what changed elsewhere.
  * For each match, the newest change wins (the server keeps the newest too).
+ * Safety: a match is deleted from the account only when the organizer deleted it here, and deleted here only when
+ * the account had it and no longer does. When unsure, the match is kept and uploaded.
  */
 export async function syncOnce(remote: Remote, userId: string): Promise<void> {
   // 1. Upload.
   const changes = await db.changes.toArray()
-  const matchRows = await Promise.all(
-    changes
-      .filter((c) => c.key.startsWith('match:'))
-      .map(async (c) => {
-        const id = c.key.slice('match:'.length)
-        const m = await savedMatch(id)
-        return m ? { id, data: m, deleted: false, updated_at: m.updatedAt } : { id, data: null, deleted: true, updated_at: c.at }
-      }),
-  )
+  const matchRows: { id: string; data: Match; updated_at: number }[] = []
+  const deletedHere: string[] = []
+  for (const c of changes.filter((c) => c.key.startsWith('match:'))) {
+    const id = c.key.slice('match:'.length)
+    const m = await savedMatch(id)
+    if (m) matchRows.push({ id, data: m, updated_at: m.updatedAt })
+    else if (c.deleted) deletedHere.push(id)
+    // Missing here but not deleted by the organizer: nothing to upload, and never a delete.
+  }
   await remote.pushMatches(matchRows)
+  await remote.deleteMatches(deletedHere)
   if (changes.some((c) => c.key === 'settings')) {
     await remote.pushSettings({ data: await settingsData(), updated_at: await settingsUpdatedAt() })
   }
@@ -76,6 +83,17 @@ export async function syncOnce(remote: Remote, userId: string): Promise<void> {
     }
   }
   if (rows.length) await db.values.put({ key: cursorKey(userId), value: rows[rows.length - 1].server_updated_at })
+
+  // 3. Matches deleted on another device are gone from the account: delete them here too.
+  const inAccount = new Set(await remote.listMatchIds())
+  const knownRow = await db.values.get(knownKey(userId))
+  const known = new Set(Array.isArray(knownRow?.value) ? (knownRow.value as string[]) : [])
+  for (const id of await db.matches.toCollection().primaryKeys()) {
+    if (inAccount.has(id) || (await db.changes.get(`match:${id}`))) continue
+    if (known.has(id)) applyRemoteDelete(id) // the account had it: another device deleted it
+    else markChanged(`match:${id}`) // it never reached the account: upload it
+  }
+  await db.values.put({ key: knownKey(userId), value: [...inAccount] })
 
   const settings = await remote.pullSettings()
   if (settings && settings.updated_at > (await settingsUpdatedAt())) {
