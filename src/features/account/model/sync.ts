@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { getCompetition, setCompetition } from '@/entities/competition'
-import { getLook, normalizeLook, updateLook } from '@/entities/look'
-import { applyRemoteDelete, applyRemoteMatch, findMatch, fixNumbers, getMatches, normalizeMatch } from '@/entities/match'
+import { readSavedCompetition, setCompetition } from '@/entities/competition'
+import { normalizeLook, readSavedLook, updateLook } from '@/entities/look'
+import { applyRemoteDelete, applyRemoteMatch, fixNumbers, normalizeMatch, type Match } from '@/entities/match'
 import { SETTINGS_UPDATED_AT, db } from '@/shared/db'
 import type { Remote } from './remote'
 
@@ -15,8 +15,18 @@ export const useSyncStore = create<{ status: SyncStatus; lastSync: number | null
 
 const cursorKey = (userId: string) => `syncCursor:${userId}`
 
+/**
+ * Everything is read from the device's storage, not from this tab's memory: another tab of the app may have changed it.
+ */
+
 /** The settings that belong to the account: the competition name and the look. */
-const settingsData = () => ({ competition: getCompetition(), look: getLook() })
+const settingsData = async () => ({ competition: await readSavedCompetition(), look: await readSavedLook() })
+
+/** A match as saved on this device (none: it was deleted). */
+async function savedMatch(id: string): Promise<Match | undefined> {
+  const row = await db.matches.get(id)
+  return row && normalizeMatch(row)
+}
 
 async function settingsUpdatedAt(): Promise<number> {
   const row = await db.values.get(SETTINGS_UPDATED_AT)
@@ -30,16 +40,18 @@ async function settingsUpdatedAt(): Promise<number> {
 export async function syncOnce(remote: Remote, userId: string): Promise<void> {
   // 1. Upload.
   const changes = await db.changes.toArray()
-  const matchRows = changes
-    .filter((c) => c.key.startsWith('match:'))
-    .map((c) => {
-      const id = c.key.slice('match:'.length)
-      const m = findMatch(id)
-      return m ? { id, data: m, deleted: false, updated_at: m.updatedAt } : { id, data: null, deleted: true, updated_at: c.at }
-    })
+  const matchRows = await Promise.all(
+    changes
+      .filter((c) => c.key.startsWith('match:'))
+      .map(async (c) => {
+        const id = c.key.slice('match:'.length)
+        const m = await savedMatch(id)
+        return m ? { id, data: m, deleted: false, updated_at: m.updatedAt } : { id, data: null, deleted: true, updated_at: c.at }
+      }),
+  )
   await remote.pushMatches(matchRows)
   if (changes.some((c) => c.key === 'settings')) {
-    await remote.pushSettings({ data: settingsData(), updated_at: await settingsUpdatedAt() })
+    await remote.pushSettings({ data: await settingsData(), updated_at: await settingsUpdatedAt() })
   }
   // Only the changes that were uploaded: a change made meanwhile has a newer time and stays.
   await db.transaction('rw', db.changes, async () => {
@@ -54,7 +66,7 @@ export async function syncOnce(remote: Remote, userId: string): Promise<void> {
   const since = typeof cursorRow?.value === 'string' ? cursorRow.value : null
   const rows = await remote.pullMatches(since)
   for (const row of rows) {
-    const local = findMatch(row.id)
+    const local = await savedMatch(row.id)
     const waiting = await db.changes.get(`match:${row.id}`)
     if (waiting && waiting.at > row.updated_at) continue // a newer change here waits to be uploaded
     if (row.deleted) {
@@ -80,7 +92,8 @@ export async function syncOnce(remote: Remote, userId: string): Promise<void> {
 /** Upload everything on this device (signing in for the first time with matches made without an account). */
 export async function markAllForUpload() {
   const at = Date.now()
-  await db.changes.bulkPut([...getMatches().map((m) => ({ key: `match:${m.id}`, at })), { key: 'settings', at }])
+  const ids = await db.matches.toCollection().primaryKeys()
+  await db.changes.bulkPut([...ids.map((id) => ({ key: `match:${id}`, at })), { key: 'settings', at }])
   await db.values.put({ key: SETTINGS_UPDATED_AT, value: at })
 }
 

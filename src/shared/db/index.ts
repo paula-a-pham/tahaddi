@@ -44,6 +44,24 @@ export class AppDb extends Dexie {
 
 export const db = new AppDb()
 
+/**
+ * What a tab changed in the storage. The other tabs of the app on this device read it again, so every tab shows the same.
+ * all: everything changed (signing out).
+ */
+export type StorageNews = { kind: 'match'; id: string } | { kind: 'value'; key: string } | { kind: 'all' }
+
+const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('tahaddi-storage')
+
+/** Tell the other tabs what changed (after it's in the storage). */
+export function tellOtherTabs(news: StorageNews) {
+  tabs?.postMessage(news)
+}
+
+/** Listen for what the other tabs changed. */
+export function onOtherTabs(listener: (news: StorageNews) => void) {
+  tabs?.addEventListener('message', (e: MessageEvent<StorageNews>) => listener(e.data))
+}
+
 /** Note that something changed, so the next sync uploads it (kept even when signed out: signing in can upload it). */
 export function markChanged(key: string, at = Date.now()) {
   db.changes.put({ key, at }).catch(() => {})

@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import { setCompetition } from '@/entities/competition'
 import { DEFAULT_LOOK, updateLook } from '@/entities/look'
-import { clearMatches, getMatches } from '@/entities/match'
+import { clearMatches } from '@/entities/match'
 import { supabase, takeResetLink } from '@/shared/api'
-import { SETTINGS_UPDATED_AT, db } from '@/shared/db'
+import { SETTINGS_UPDATED_AT, db, tellOtherTabs } from '@/shared/db'
 import { markAllForUpload, pendingCount, syncOnce, useSyncStore } from './sync'
 import { supabaseRemote, type Remote } from './remote'
 
@@ -39,6 +39,9 @@ export function setRemote(r: Remote) {
   remote = r
 }
 
+/** Only one tab of the app syncs at a time (the others wait for it). */
+const oneTabAtATime = (sync: () => Promise<void>) => (navigator.locks ? navigator.locks.request('tahaddi-sync', sync) : sync())
+
 /** Sync now (or right after the sync that is already running). */
 export async function syncNow(): Promise<void> {
   const { userId, askUpload } = useAccountStore.getState()
@@ -56,7 +59,7 @@ export async function syncNow(): Promise<void> {
       }
       useSyncStore.setState({ status: 'syncing' })
       try {
-        await syncOnce(remote, userId)
+        await oneTabAtATime(() => syncOnce(remote, userId))
         useSyncStore.setState({ status: (await pendingCount()) ? 'waiting' : 'synced', lastSync: Date.now() })
       } catch {
         useSyncStore.setState({ status: navigator.onLine ? 'error' : 'waiting' })
@@ -76,7 +79,7 @@ function syncSoon() {
 
 async function onSignedIn(userId: string, email: string | null) {
   const owner = (await db.values.get(DEVICE_USER))?.value
-  const local = getMatches().length
+  const local = await db.matches.count()
   useAccountStore.setState({ userId, email, recovering: useAccountStore.getState().recovering })
   if (owner === userId) {
     void syncNow()
@@ -107,6 +110,7 @@ async function clearDeviceData() {
   await db.changes.clear()
   const keys = (await db.values.toCollection().primaryKeys()).filter((k) => k.startsWith('syncCursor:'))
   await db.values.bulkDelete([...keys, SETTINGS_UPDATED_AT, DEVICE_USER])
+  tellOtherTabs({ kind: 'all' })
 }
 
 /** Start: read the saved sign-in, follow sign-in changes, and keep syncing. */

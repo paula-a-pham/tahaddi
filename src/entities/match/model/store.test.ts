@@ -1,7 +1,9 @@
+import { waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/shared/db'
-import { createQuestion } from './normalize'
-import { createMatch, deleteMatch, dropIfEmpty, duplicateMatch, findMatch, getMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
+import { createQuestion, normalizeMatch } from './normalize'
+import type { Match } from './types'
+import { createMatch, deleteMatch, followMatchesInOtherTabs, dropIfEmpty, duplicateMatch, findMatch, getMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
 
 const flush = () => new Promise((r) => setTimeout(r, 20))
 
@@ -115,5 +117,42 @@ describe('importing matches', () => {
     importMatches([normalizeMatch({ id: a.id, number: 9, teamCount: 3 })], new Set([a.id]))
     expect(getMatches()).toHaveLength(3)
     expect(findMatch(a.id)).toMatchObject({ number: 1, teamCount: 3 })
+  })
+})
+
+describe('other tabs of the app', () => {
+  // Another tab's messages, as the other tab would send them.
+  const otherTab = new BroadcastChannel('tahaddi-storage')
+  followMatchesInOtherTabs()
+
+  it('shows a match another tab saved or changed, and drops one it deleted', async () => {
+    const m = normalizeMatch({ number: 1 })
+    await db.matches.put(m)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)).toBeTruthy())
+
+    await db.matches.put({ ...m, teamCount: 4, updatedAt: m.updatedAt + 1 } as Match)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)?.teamCount).toBe(4))
+
+    await db.matches.delete(m.id)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)).toBeUndefined())
+  })
+
+  it('reads everything again when another tab signed out', async () => {
+    createMatch()
+    await flush()
+    await db.matches.clear()
+    otherTab.postMessage({ kind: 'all' })
+    await waitFor(() => expect(getMatches()).toHaveLength(0))
+  })
+
+  it('tells the other tabs what it saved', async () => {
+    const heard: unknown[] = []
+    otherTab.onmessage = (e) => heard.push(e.data)
+    const m = createMatch()
+    await waitFor(() => expect(heard).toContainEqual({ kind: 'match', id: m.id }))
+    otherTab.onmessage = null
   })
 })

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { getCompetition, setCompetition, useCompetitionStore } from '@/entities/competition'
 import { DEFAULT_LOOK, getLook, useLookStore } from '@/entities/look'
 import { createMatch, deleteMatch, findMatch, getMatches, normalizeMatch, updateMatch, useMatchesStore, createQuestion } from '@/entities/match'
-import { db } from '@/shared/db'
+import { SETTINGS_UPDATED_AT, db } from '@/shared/db'
 import type { Remote, RemoteMatch, RemoteSettings } from './remote'
 import { markAllForUpload, syncOnce } from './sync'
 
@@ -118,6 +118,28 @@ describe('sync', () => {
     expect(getMatches().map((m) => m.number).sort()).toEqual([1, 2])
     await flush()
     expect(await db.changes.count()).toBe(1) // the renumbered one goes up next time
+  })
+
+  // Another tab of the app saved these: they are in the device's storage, but not in this tab's memory.
+  it('uploads a match another tab saved, not a delete', async () => {
+    const server = fakeServer()
+    const m = normalizeMatch({ number: 1 })
+    await db.matches.put(m)
+    await db.changes.put({ key: `match:${m.id}`, at: m.updatedAt })
+    await syncOnce(server.remote, 'u1')
+    expect(server.matches.get(m.id)).toMatchObject({ deleted: false, data: { id: m.id } })
+    expect(await db.matches.get(m.id)).toBeTruthy()
+  })
+
+  it('uploads the settings another tab saved', async () => {
+    const server = fakeServer()
+    await db.values.bulkPut([
+      { key: 'competition', value: 'دوري الأبطال' },
+      { key: SETTINGS_UPDATED_AT, value: 5 },
+    ])
+    await db.changes.put({ key: 'settings', at: 5 })
+    await syncOnce(server.remote, 'u1')
+    expect(server.getSettings()?.data).toMatchObject({ competition: 'دوري الأبطال' })
   })
 
   it('can mark everything on the device for upload (signing in with matches made without an account)', async () => {

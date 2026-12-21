@@ -22,6 +22,7 @@ export {
   applyRemoteDelete,
   fixNumbers,
   clearMatches,
+  followMatchesInOtherTabs,
 } from './model/store'
 export {
   questionLabel,

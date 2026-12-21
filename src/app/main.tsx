@@ -4,10 +4,10 @@ import '@fontsource-variable/cairo'
 import './styles/base.css'
 import './styles/organizer.css'
 import './styles/christmas.css'
-import { loadCompetition } from '@/entities/competition'
+import { followCompetitionInOtherTabs, loadCompetition } from '@/entities/competition'
 import { startAccount } from '@/features/account'
-import { applyLook, loadLook, useLookStore } from '@/entities/look'
-import { dropIfEmpty, flushSaves, loadMatches } from '@/entities/match'
+import { applyLook, followLookInOtherTabs, loadLook, useLookStore } from '@/entities/look'
+import { dropIfEmpty, flushSaves, followMatchesInOtherTabs, loadMatches } from '@/entities/match'
 import { loadGame, startDisplayLink } from '@/features/run-game'
 import { unlockSound, watchInstall } from '@/shared/lib'
 import { t } from '@/shared/texts'
@@ -42,6 +42,10 @@ const root = createRoot(document.getElementById('root')!)
 Promise.all([loadMatches(), loadCompetition(), loadGame(), loadLook()]).finally(() => {
   applyLook(useLookStore.getState().look)
   useLookStore.subscribe((s) => applyLook(s.look))
+  // Another tab of the app changed something: show it here too.
+  followMatchesInOtherTabs()
+  followCompetitionInOtherTabs()
+  followLookInOtherTabs()
   startDisplayLink()
   void startAccount()
   root.render(
