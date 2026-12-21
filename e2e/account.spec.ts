@@ -117,6 +117,8 @@ test.describe(() => {
     await ask.locator('.modal__foot').getByRole('button', { name: 'إضافتها إلى حسابي' }).click() // ✕ has the same name
     await expect(ask).toBeHidden()
     await expect(dialog).toBeHidden()
+    // Both popups closed together: the page scrolls again.
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
     await expect(page.locator('.match--played')).toHaveCount(1)
   })
 
@@ -233,6 +235,8 @@ test.describe(() => {
     await confirmYes(page)
     await expect(keep).toBeHidden()
     await expect(dialog).toBeHidden()
+    // Both popups closed together: the page scrolls again.
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
     await expect.poll(() => deleted).toEqual(['acc-0'])
     await expect.poll(() => rows.has('1042d97b-7447-4645-8c26-de23f75e2a88')).toBe(true)
 
