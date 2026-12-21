@@ -74,3 +74,34 @@ export const savedMatches = (page: Page) =>
         }
       }),
   )
+
+/** What the app sent to the (fake) account. */
+export interface AccountLog {
+  uploaded: { id: string; deleted?: boolean; data: unknown }[]
+  /** The request addresses of deletes. */
+  deletes: string[]
+}
+
+/** A made-up sign-in and fake Supabase replies: nothing reaches the real project. */
+export async function fakeAccount(page: Page, log: AccountLog = { uploaded: [], deletes: [] }) {
+  await page.route('**/rest/v1/**', (route) => {
+    const req = route.request()
+    if (req.url().includes('/matches') && req.method() === 'POST') log.uploaded.push(...req.postDataJSON())
+    if (req.url().includes('/matches') && req.method() === 'DELETE') log.deletes.push(decodeURIComponent(req.url()))
+    return route.fulfill({ json: [] })
+  })
+  await page.route('**/auth/v1/user', (route) => route.fulfill({ json: { id: 'u1', email: 'me@example.com' } }))
+  await page.addInitScript(() => {
+    const now = Math.floor(Date.now() / 1000)
+    const session = {
+      access_token: ['fake', btoa('{"sub":"u1"}'), 'token'].join('.'), // a made-up sign-in, never sent anywhere
+      refresh_token: 'r',
+      token_type: 'bearer',
+      expires_in: 3600,
+      expires_at: now + 3600,
+      user: { id: 'u1', email: 'me@example.com', aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' },
+    }
+    localStorage.setItem('sb-nlnyrkrfbsjhtwbjylsw-auth-token', JSON.stringify(session))
+  })
+  return log
+}

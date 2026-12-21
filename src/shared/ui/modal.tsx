@@ -14,17 +14,24 @@ interface ModalProps {
   children: ReactNode
 }
 
+/**
+ * How many popups are open. The page scrolls again only when the last one closes: popups that close together
+ * (for example a question and the popup under it) would otherwise leave it locked.
+ */
+let openPopups = 0
+
 /** A dialog box over the page: a fixed title bar, the content (the only part that scrolls) and a fixed button bar. Esc and a click outside close it. */
 export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, className = '', footer, children }: ModalProps) {
   const titleId = useId()
   const root = useRef<HTMLDivElement>(null)
 
-  // The page behind doesn't scroll while the dialog is open.
+  // The page behind doesn't scroll while any popup is open.
   useEffect(() => {
-    const before = document.body.style.overflow
+    openPopups++
     document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = before
+      openPopups--
+      if (!openPopups) document.body.style.overflow = ''
     }
   }, [])
 

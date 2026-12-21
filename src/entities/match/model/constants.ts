@@ -9,6 +9,8 @@ export const TIME_SETTINGS = ['questionTime', 'helpTime', 'tieTime'] as const sa
 export const MAX_CHOICES = 4
 export const MIN_TEAMS = 2
 export const MAX_TEAMS = 6
+/** An account holds at most this many matches (played ones count too). Without an account there is no limit. */
+export const ACCOUNT_MATCH_LIMIT = 25
 export const TEAM_COUNTS = [2, 3, 4, 5, 6] as const
 export type TeamCount = (typeof TEAM_COUNTS)[number]
 /** Tie-break questions are optional; once there are any, at least 2 per team. */

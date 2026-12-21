@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { db, markChanged } from '@/shared/db'
+import { db, markChanged, markDeleted, onOtherTabs, tellOtherTabs } from '@/shared/db'
 import { clone, newId } from '@/shared/lib'
 import { t } from '@/shared/texts'
 import { showToast } from '@/shared/ui'
@@ -13,14 +13,29 @@ interface MatchesState {
   matches: Match[]
   /** False until the saved matches are read from the device. */
   loaded: boolean
+  /** The most matches allowed (signed in: the account's limit), or null for no limit. */
+  limit: number | null
 }
 
 /** All matches, sorted by number. Every change is saved on the device right away. */
-export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded: false }))
+export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded: false, limit: null }))
+
+export function setMatchLimit(limit: number | null) {
+  useMatchesStore.setState({ limit })
+}
+
+/** How many more matches fit. */
+export function roomForMatches() {
+  const { limit, matches } = useMatchesStore.getState()
+  return limit === null ? Infinity : Math.max(0, limit - matches.length)
+}
+
+const sayFull = () => showToast(t('limitFull', { max: useMatchesStore.getState().limit ?? 0 }))
 
 const onSaveError = () => showToast(t('storageFull'))
+const told = (id: string) => () => tellOtherTabs({ kind: 'match', id })
 const save = (m: Match) => {
-  db.matches.put(m).catch(onSaveError)
+  db.matches.put(m).then(told(m.id), onSaveError)
   markChanged(`match:${m.id}`)
 }
 
@@ -59,7 +74,7 @@ export async function loadMatches() {
   // A new match left empty (for example the page closed while it was open) isn't kept.
   const list = all.filter((m) => {
     if (!isEmptyDraft(m)) return true
-    db.matches.delete(m.id).catch(onSaveError)
+    db.matches.delete(m.id).then(told(m.id), onSaveError)
     return false
   })
   // Save the ones that were fixed (for example a repeated number).
@@ -69,8 +84,12 @@ export async function loadMatches() {
   useMatchesStore.setState({ matches: list, loaded: true })
 }
 
-/** A new, empty draft with the next number. */
-export function createMatch(): Match {
+/** A new, empty draft with the next number (none when the account is full: it says so). */
+export function createMatch(): Match | null {
+  if (roomForMatches() < 1) {
+    sayFull()
+    return null
+  }
   const m = normalizeMatch({ number: nextNumber(getMatches()) })
   setMatches([...getMatches(), m])
   save(m)
@@ -81,6 +100,10 @@ export function createMatch(): Match {
 export function duplicateMatch(id: string): Match | null {
   const src = findMatch(id)
   if (!src) return null
+  if (roomForMatches() < 1) {
+    sayFull()
+    return null
+  }
   const now = Date.now()
   const copy: Match = {
     ...clone(src),
@@ -103,8 +126,8 @@ export function deleteMatch(id: string) {
   clearTimeout(pending.get(id))
   pending.delete(id)
   setMatches(getMatches().filter((m) => m.id !== id))
-  db.matches.delete(id).catch(onSaveError)
-  markChanged(`match:${id}`)
+  db.matches.delete(id).then(told(id), onSaveError)
+  markDeleted(`match:${id}`)
 }
 
 /** Change a match. Any change to a saved match turns it back into a draft until it's saved again. */
@@ -163,7 +186,13 @@ export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
  * replace it (its number stays), or add the file's copy as a new match (new id). A new match keeps its number if free,
  * else gets the next one.
  */
-export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()) {
+export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()): boolean {
+  const added = list.filter((m) => !(replaceIds.has(m.id) && findMatch(m.id))).length
+  const room = roomForMatches()
+  if (added > room) {
+    showToast(t('limitImport', { max: useMatchesStore.getState().limit ?? 0, room }))
+    return false
+  }
   const all = [...getMatches()]
   const changed: Match[] = []
   for (const m of list) {
@@ -181,6 +210,7 @@ export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = n
   }
   setMatches(all)
   changed.forEach(save)
+  return true
 }
 
 /* ---------- for the account sync: apply what came from the account, without marking it as a change to upload ---------- */
@@ -189,13 +219,13 @@ export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = n
 export function applyRemoteMatch(m: Match) {
   const others = getMatches().filter((x) => x.id !== m.id)
   setMatches([...others, m])
-  db.matches.put(m).catch(onSaveError)
+  db.matches.put(m).then(told(m.id), onSaveError)
 }
 
 /** A match deleted on another device: delete it here too. */
 export function applyRemoteDelete(id: string) {
   setMatches(getMatches().filter((m) => m.id !== id))
-  db.matches.delete(id).catch(onSaveError)
+  db.matches.delete(id).then(told(id), onSaveError)
 }
 
 /** Give repeated numbers (two devices made a match at the same time) the next free number. */
@@ -206,6 +236,52 @@ export function fixNumbers() {
   if (!changed.length) return
   setMatches(fixed)
   changed.forEach((m) => save({ ...m, updatedAt: Date.now() }))
+}
+
+/* ---------- other tabs of the app on this device ---------- */
+
+const stopSaving = (id: string) => {
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+}
+
+/** Read one match again from the storage (another tab changed or deleted it). */
+async function reloadMatch(id: string) {
+  const row = await db.matches.get(id)
+  const here = findMatch(id)
+  const others = getMatches().filter((m) => m.id !== id)
+  if (!row) {
+    if (!here) return
+    stopSaving(id)
+    return setMatches(others)
+  }
+  const m = normalizeMatch(row)
+  if (here && here.updatedAt > m.updatedAt) return // a newer change made here is still being saved
+  stopSaving(id)
+  setMatches([...others, m])
+}
+
+/** Read every match again from the storage. */
+async function reloadMatches() {
+  const rows = await db.matches.toArray()
+  for (const id of [...pending.keys()]) stopSaving(id)
+  setMatches(rows.map(normalizeMatch))
+}
+
+/** Another tab changed a match: show the change here too. */
+export function followMatchesInOtherTabs() {
+  onOtherTabs((news) => {
+    if (news.kind === 'match') void reloadMatch(news.id)
+    if (news.kind === 'all') void reloadMatches()
+  })
+}
+
+/** Remove these matches from this device only (not marked as deleted: the account keeps its own copy, if any). */
+export async function dropMatches(ids: string[]) {
+  ids.forEach(stopSaving)
+  setMatches(getMatches().filter((m) => !ids.includes(m.id)))
+  await db.matches.bulkDelete(ids)
+  ids.forEach((id) => tellOtherTabs({ kind: 'match', id }))
 }
 
 /** Remove every match from this device (signing out). */

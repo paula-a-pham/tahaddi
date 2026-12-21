@@ -1,5 +1,5 @@
 export { THEMES, DEFAULT_LOOK, normalizeLook, type Look, type Theme } from './model/types'
-export { useLookStore, getLook, loadLook, updateLook } from './model/store'
+export { useLookStore, getLook, loadLook, updateLook, readSavedLook, followLookInOtherTabs } from './model/store'
 export { applyLook, appNameOf } from './model/apply'
 export { imageToDataUrl } from './model/image'
 export { BrandMark } from './ui/brand-mark'
