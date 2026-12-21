@@ -114,12 +114,13 @@ function MatchCard({ match }: { match: Match }) {
 /** The home screen: every match, and a button to make a new one. */
 export function HomePage() {
   const matches = useMatchesStore((s) => s.matches)
+  const limit = useMatchesStore((s) => s.limit)
   return (
     <>
       <ResumeBanner />
       <div className="page-head">
         <h1 className="page-head__title">
-          {t('matches')} <span className="count">{matches.length}</span>
+          {t('matches')} <span className="count">{limit === null ? matches.length : t('countOf', { n: matches.length, max: limit })}</span>
         </h1>
         <div className="row">
           <ImportButton />
@@ -127,7 +128,10 @@ export function HomePage() {
         </div>
       </div>
       <div className="matches">
-        <button className="match match--new" type="button" onClick={() => navigate({ name: 'editor', id: createMatch().id })}>
+        <button className="match match--new" type="button" onClick={() => {
+            const m = createMatch()
+            if (m) navigate({ name: 'editor', id: m.id })
+          }}>
           <span className="match--new__plus">
             <Icon name="plus" />
           </span>

@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/shared/db'
-import { createQuestion } from './normalize'
-import { createMatch, deleteMatch, dropIfEmpty, duplicateMatch, findMatch, getMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
+import { createQuestion, normalizeMatch } from './normalize'
+import type { Match } from './types'
+import { createMatch, deleteMatch, followMatchesInOtherTabs, dropIfEmpty, duplicateMatch, findMatch, getMatches, importMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
 
 const flush = () => new Promise((r) => setTimeout(r, 20))
 
@@ -12,8 +14,8 @@ beforeEach(async () => {
 
 describe('matches store', () => {
   it('creates numbered drafts and saves them on the device', async () => {
-    createMatch()
-    createMatch()
+    createMatch()!
+    createMatch()!
     expect(getMatches().map((m) => m.number)).toEqual([1, 2])
     await flush()
     expect(await db.matches.count()).toBe(2)
@@ -35,7 +37,7 @@ describe('matches store', () => {
   })
 
   it('copies a match as a new draft with new ids and no result', () => {
-    const m = createMatch()
+    const m = createMatch()!
     useMatchesStore.setState({
       matches: [{ ...m, status: 'ready', main: [{ id: 'q', type: 'tf', text: 'س', choices: [], answer: 0, model: '', correction: '' }], lastResult: { teams: ['a', 'b'], scores: [1, 0], winner: 0, at: 1 } }],
     })
@@ -47,7 +49,7 @@ describe('matches store', () => {
   })
 
   it('deletes a match from the list and the device', async () => {
-    const m = createMatch()
+    const m = createMatch()!
     await flush()
     deleteMatch(m.id)
     expect(getMatches()).toEqual([])
@@ -64,7 +66,7 @@ describe('editing a match', () => {
     })
 
   it('saves a match as ready only when nothing is missing', () => {
-    const m = createMatch()
+    const m = createMatch()!
     expect(markReady(m.id)).toBe(false)
     fillReady(m.id)
     expect(markReady(m.id)).toBe(true)
@@ -72,7 +74,7 @@ describe('editing a match', () => {
   })
 
   it('turns a ready match back into a draft when it changes', () => {
-    const m = createMatch()
+    const m = createMatch()!
     fillReady(m.id)
     markReady(m.id)
     updateMatch(m.id, (x) => (x.main[0].text = 'جديد'))
@@ -81,15 +83,15 @@ describe('editing a match', () => {
   })
 
   it('never changes a played match', () => {
-    const m = createMatch()
+    const m = createMatch()!
     useMatchesStore.setState({ matches: [{ ...m, lastResult: { teams: ['a', 'b'], scores: [0, 0], winner: 'draw', at: 1 } }] })
     updateMatch(m.id, (x) => (x.teamCount = 4))
     expect(findMatch(m.id)!.teamCount).toBe(2)
   })
 
   it('deletes a new match left empty, and keeps one with questions', () => {
-    const empty = createMatch()
-    const used = createMatch()
+    const empty = createMatch()!
+    const used = createMatch()!
     updateMatch(used.id, (x) => x.main.push(createQuestion('essay')))
     dropIfEmpty(empty.id)
     dropIfEmpty(used.id)
@@ -101,7 +103,7 @@ describe('importing matches', () => {
   it('adds a match already here as a copy unless the organizer chose to replace it', async () => {
     const { importMatches } = await import('./store')
     const { normalizeMatch } = await import('./normalize')
-    const a = createMatch()
+    const a = createMatch()!
     updateMatch(a.id, (m) => m.main.push(createQuestion('essay')))
     importMatches([normalizeMatch({ id: a.id, number: 1, teamCount: 4 }), normalizeMatch({ id: 'new', number: 1 })])
     const list = getMatches()
@@ -115,5 +117,70 @@ describe('importing matches', () => {
     importMatches([normalizeMatch({ id: a.id, number: 9, teamCount: 3 })], new Set([a.id]))
     expect(getMatches()).toHaveLength(3)
     expect(findMatch(a.id)).toMatchObject({ number: 1, teamCount: 3 })
+  })
+})
+
+describe('the account limit', () => {
+  beforeEach(() => useMatchesStore.setState({ limit: 2 }))
+  afterEach(() => useMatchesStore.setState({ limit: null }))
+
+  it('makes and copies matches only while there is room', () => {
+    const a = createMatch()!
+    createMatch()
+    expect(createMatch()).toBeNull()
+    expect(duplicateMatch(a.id)).toBeNull()
+    expect(getMatches()).toHaveLength(2)
+  })
+
+  it('loads a file only if its new matches fit; replacing one needs no room', () => {
+    const a = createMatch()!
+    expect(importMatches([normalizeMatch({ number: 7 }), normalizeMatch({ number: 8 })])).toBe(false)
+    expect(getMatches()).toHaveLength(1)
+    expect(importMatches([normalizeMatch({ id: a.id, number: 9, teamCount: 3 })], new Set([a.id]))).toBe(true)
+    expect(importMatches([normalizeMatch({ number: 7 })])).toBe(true)
+    expect(getMatches()).toHaveLength(2)
+  })
+
+  it('has no limit without an account', () => {
+    useMatchesStore.setState({ limit: null })
+    for (let i = 0; i < 30; i++) createMatch()
+    expect(getMatches()).toHaveLength(30)
+  })
+})
+
+describe('other tabs of the app', () => {
+  // Another tab's messages, as the other tab would send them.
+  const otherTab = new BroadcastChannel('tahaddi-storage')
+  followMatchesInOtherTabs()
+
+  it('shows a match another tab saved or changed, and drops one it deleted', async () => {
+    const m = normalizeMatch({ number: 1 })
+    await db.matches.put(m)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)).toBeTruthy())
+
+    await db.matches.put({ ...m, teamCount: 4, updatedAt: m.updatedAt + 1 } as Match)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)?.teamCount).toBe(4))
+
+    await db.matches.delete(m.id)
+    otherTab.postMessage({ kind: 'match', id: m.id })
+    await waitFor(() => expect(findMatch(m.id)).toBeUndefined())
+  })
+
+  it('reads everything again when another tab signed out', async () => {
+    createMatch()!
+    await flush()
+    await db.matches.clear()
+    otherTab.postMessage({ kind: 'all' })
+    await waitFor(() => expect(getMatches()).toHaveLength(0))
+  })
+
+  it('tells the other tabs what it saved', async () => {
+    const heard: unknown[] = []
+    otherTab.onmessage = (e) => heard.push(e.data)
+    const m = createMatch()!
+    await waitFor(() => expect(heard).toContainEqual({ kind: 'match', id: m.id }))
+    otherTab.onmessage = null
   })
 })

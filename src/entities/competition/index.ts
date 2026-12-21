@@ -1,1 +1,1 @@
-export { useCompetitionStore, getCompetition, loadCompetition, setCompetition } from './model/store'
+export { useCompetitionStore, getCompetition, loadCompetition, setCompetition, readSavedCompetition, followCompetitionInOtherTabs } from './model/store'

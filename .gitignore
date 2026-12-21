@@ -43,3 +43,6 @@ dist-ssr
 /blob-report/
 /playwright/.cache/
 /screenshots/
+
+# Supabase CLI local state (created by "supabase link")
+supabase/.temp/

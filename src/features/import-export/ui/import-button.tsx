@@ -7,7 +7,7 @@ import { parseFile, type ImportedFile } from '../model/files'
 import './import.css'
 
 function addImported(list: Match[], competition: string, replaceIds?: ReadonlySet<string>) {
-  importMatches(list, replaceIds)
+  if (!importMatches(list, replaceIds)) return // the account is full: it said so
   if (competition && !getCompetition()) setCompetition(competition)
   showToast(t('importDone', { n: list.length }))
 }
