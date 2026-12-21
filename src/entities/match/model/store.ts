@@ -13,10 +13,24 @@ interface MatchesState {
   matches: Match[]
   /** False until the saved matches are read from the device. */
   loaded: boolean
+  /** The most matches allowed (signed in: the account's limit), or null for no limit. */
+  limit: number | null
 }
 
 /** All matches, sorted by number. Every change is saved on the device right away. */
-export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded: false }))
+export const useMatchesStore = create<MatchesState>(() => ({ matches: [], loaded: false, limit: null }))
+
+export function setMatchLimit(limit: number | null) {
+  useMatchesStore.setState({ limit })
+}
+
+/** How many more matches fit. */
+export function roomForMatches() {
+  const { limit, matches } = useMatchesStore.getState()
+  return limit === null ? Infinity : Math.max(0, limit - matches.length)
+}
+
+const sayFull = () => showToast(t('limitFull', { max: useMatchesStore.getState().limit ?? 0 }))
 
 const onSaveError = () => showToast(t('storageFull'))
 const told = (id: string) => () => tellOtherTabs({ kind: 'match', id })
@@ -70,8 +84,12 @@ export async function loadMatches() {
   useMatchesStore.setState({ matches: list, loaded: true })
 }
 
-/** A new, empty draft with the next number. */
-export function createMatch(): Match {
+/** A new, empty draft with the next number (none when the account is full: it says so). */
+export function createMatch(): Match | null {
+  if (roomForMatches() < 1) {
+    sayFull()
+    return null
+  }
   const m = normalizeMatch({ number: nextNumber(getMatches()) })
   setMatches([...getMatches(), m])
   save(m)
@@ -82,6 +100,10 @@ export function createMatch(): Match {
 export function duplicateMatch(id: string): Match | null {
   const src = findMatch(id)
   if (!src) return null
+  if (roomForMatches() < 1) {
+    sayFull()
+    return null
+  }
   const now = Date.now()
   const copy: Match = {
     ...clone(src),
@@ -164,7 +186,13 @@ export function recordResult(id: string, result: MatchResult, log: LogEntry[]) {
  * replace it (its number stays), or add the file's copy as a new match (new id). A new match keeps its number if free,
  * else gets the next one.
  */
-export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()) {
+export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = new Set()): boolean {
+  const added = list.filter((m) => !(replaceIds.has(m.id) && findMatch(m.id))).length
+  const room = roomForMatches()
+  if (added > room) {
+    showToast(t('limitImport', { max: useMatchesStore.getState().limit ?? 0, room }))
+    return false
+  }
   const all = [...getMatches()]
   const changed: Match[] = []
   for (const m of list) {
@@ -182,6 +210,7 @@ export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = n
   }
   setMatches(all)
   changed.forEach(save)
+  return true
 }
 
 /* ---------- for the account sync: apply what came from the account, without marking it as a change to upload ---------- */
@@ -245,6 +274,14 @@ export function followMatchesInOtherTabs() {
     if (news.kind === 'match') void reloadMatch(news.id)
     if (news.kind === 'all') void reloadMatches()
   })
+}
+
+/** Remove these matches from this device only (not marked as deleted: the account keeps its own copy, if any). */
+export async function dropMatches(ids: string[]) {
+  ids.forEach(stopSaving)
+  setMatches(getMatches().filter((m) => !ids.includes(m.id)))
+  await db.matches.bulkDelete(ids)
+  ids.forEach((id) => tellOtherTabs({ kind: 'match', id }))
 }
 
 /** Remove every match from this device (signing out). */

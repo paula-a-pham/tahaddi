@@ -7,13 +7,16 @@ import { allPages, type Remote, type RemoteMatch, type RemoteSettings } from './
 import { markAllForUpload, syncOnce } from './sync'
 
 /** An in-memory server that keeps the newest change, like the real one. */
-function fakeServer() {
+function fakeServer(limit = 25) {
   let clock = 0
   const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, clock++)).toISOString()
   const matches = new Map<string, RemoteMatch>()
   let settings: RemoteSettings | null = null
   const remote: Remote = {
     async pushMatches(rows) {
+      // Like the database: a match past the limit is refused, and the whole upload with it.
+      const added = rows.filter((r) => !matches.has(r.id)).length
+      if (added && matches.size + added > limit) throw new Error('match_limit: An account holds up to 25 matches.')
       for (const r of rows) {
         const old = matches.get(r.id)
         if (old && r.updated_at < old.updated_at) continue
@@ -53,7 +56,7 @@ beforeEach(async () => {
 describe('sync', () => {
   it('uploads the changes made here, then has nothing left to upload', async () => {
     const server = fakeServer()
-    const m = createMatch()
+    const m = createMatch()!
     updateMatch(m.id, (x) => x.main.push(essay()))
     await new Promise((r) => setTimeout(r, 350)) // the editor saves a moment later
     await flush()
@@ -74,7 +77,7 @@ describe('sync', () => {
 
   it('keeps the newest version of a match', async () => {
     const server = fakeServer()
-    const m = createMatch()
+    const m = createMatch()!
     await flush()
     await syncOnce(server.remote, 'u1')
     // Another device changes it later.
@@ -89,8 +92,8 @@ describe('sync', () => {
 
   it('deletes a match deleted on another device, and removes a match deleted here from the account', async () => {
     const server = fakeServer()
-    const a = createMatch()
-    const b = createMatch()
+    const a = createMatch()!
+    const b = createMatch()!
     await flush()
     await syncOnce(server.remote, 'u1')
     await server.remote.deleteMatches([a.id]) // another device deleted it
@@ -103,7 +106,7 @@ describe('sync', () => {
 
   it('still understands a delete from an older version of the app (an empty row)', async () => {
     const server = fakeServer()
-    const a = createMatch()
+    const a = createMatch()!
     await flush()
     await syncOnce(server.remote, 'u1')
     server.matches.set(a.id, { id: a.id, data: null, deleted: true, updated_at: Date.now() + 1000, server_updated_at: server.stamp() })
@@ -113,7 +116,7 @@ describe('sync', () => {
 
   it('never deletes from the account a match that is only missing here', async () => {
     const server = fakeServer()
-    const a = createMatch()
+    const a = createMatch()!
     await flush()
     await syncOnce(server.remote, 'u1')
     // Gone from this device without the organizer deleting it, with a change waiting.
@@ -135,7 +138,7 @@ describe('sync', () => {
 
   it('keeps a match changed here that another device deleted (the change uploads it again)', async () => {
     const server = fakeServer()
-    const a = createMatch()
+    const a = createMatch()!
     await flush()
     await syncOnce(server.remote, 'u1')
     await server.remote.deleteMatches([a.id])
@@ -162,7 +165,7 @@ describe('sync', () => {
 
   it('gives a repeated number (two devices made "match 1") the next one', async () => {
     const server = fakeServer()
-    createMatch() // match 1 here
+    createMatch()! // match 1 here
     await flush()
     const other = normalizeMatch({ id: 'y', number: 1, updatedAt: 5 })
     await server.remote.pushMatches([{ id: 'y', data: other, updated_at: 5 }])
@@ -194,6 +197,30 @@ describe('sync', () => {
     expect(server.getSettings()?.data).toMatchObject({ competition: 'دوري الأبطال' })
   })
 
+  it('when the account is full: changes to its matches still go up; new ones wait, and say so', async () => {
+    const server = fakeServer(2)
+    const a = createMatch()!
+    createMatch()
+    await flush()
+    expect(await syncOnce(server.remote, 'u1')).toEqual({ full: false })
+    const c = createMatch()! // a third match: no room in the account
+    updateMatch(a.id, (x) => (x.teamCount = 4))
+    await new Promise((r) => setTimeout(r, 350))
+    await flush()
+    expect(await syncOnce(server.remote, 'u1')).toEqual({ full: true })
+    expect((server.matches.get(a.id)!.data as { teamCount: number }).teamCount).toBe(4)
+    expect(server.matches.has(c.id)).toBe(false)
+    expect(await db.changes.get(`match:${c.id}`)).toBeTruthy() // waits here
+    expect(findMatch(c.id)).toBeTruthy()
+
+    // Deleting one makes room: the waiting match goes up with the same sync.
+    deleteMatch(a.id)
+    await flush()
+    expect(await syncOnce(server.remote, 'u1')).toEqual({ full: false })
+    expect(server.matches.has(c.id)).toBe(true)
+    expect(await db.changes.count()).toBe(0)
+  })
+
   it('reads every page of a long list', async () => {
     const rows = Array.from({ length: 2500 }, (_, i) => i)
     let asked = 0
@@ -205,8 +232,8 @@ describe('sync', () => {
   })
 
   it('can mark everything on the device for upload (signing in with matches made without an account)', async () => {
-    createMatch()
-    createMatch()
+    createMatch()!
+    createMatch()!
     await flush()
     await db.changes.clear()
     await markAllForUpload()

@@ -159,3 +159,87 @@ test.describe(() => {
     expect(log.uploaded.filter((r) => r.deleted || !r.data)).toEqual([])
   })
 })
+
+// The account holds 25 matches; signing in on a device with one more asks which to keep.
+test.describe(() => {
+  test.use({ serviceWorkers: 'block' })
+  test('account: over the limit, the organizer picks which matches to keep', async ({ page }, info) => {
+    const user = { id: 'u1', email: 'me@example.com', aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' }
+    // A fake account (nothing reaches the real project): 25 matches, kept as the server would.
+    const rows = new Map(
+      Array.from({ length: 25 }, (_, i) => [
+        `acc-${i}`,
+        { id: `acc-${i}`, data: { id: `acc-${i}`, number: i + 1, status: 'ready' }, deleted: false, updated_at: 1, server_updated_at: `2026-01-01T00:00:${String(i).padStart(2, '0')}Z` },
+      ]),
+    )
+    const deleted: string[] = []
+    await page.route('**/rest/v1/matches**', async (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (req.method() === 'DELETE') {
+        const ids = (decodeURIComponent(url.search).match(/id=in\.\((.*?)\)/)?.[1] ?? '').split(',').map((x) => x.replace(/"/g, ''))
+        ids.forEach((id) => rows.delete(id))
+        deleted.push(...ids)
+        return route.fulfill({ json: [] })
+      }
+      if (req.method() === 'POST') {
+        for (const r of req.postDataJSON()) rows.set(r.id, { ...r, deleted: false, server_updated_at: new Date().toISOString() })
+        return route.fulfill({ json: [] })
+      }
+      const offset = Number(url.searchParams.get('offset') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 1000)
+      return route.fulfill({ json: [...rows.values()].slice(offset, offset + limit) })
+    })
+    await page.route('**/rest/v1/settings**', (route) => route.fulfill({ json: [] }))
+    await page.route('**/auth/v1/**', (route) => {
+      const url = route.request().url()
+      if (url.includes('/token')) {
+        const access_token = ['fake', Buffer.from('{"sub":"u1"}').toString('base64'), 'token'].join('.') // a made-up sign-in, never sent anywhere
+        return route.fulfill({ json: { access_token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user } })
+      }
+      if (url.includes('/user')) return route.fulfill({ json: user })
+      return route.fulfill({ json: {} })
+    })
+    await page.goto('/')
+    await page.locator('input[type="file"]').setInputFiles('e2e/fixtures/played-match.json')
+    await expect(page.locator('.match--played')).toHaveCount(1)
+    await expect(page.locator('.toast.show')).toHaveCount(0, { timeout: 10_000 })
+
+    await page.getByRole('button', { name: /^الحساب/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'الحساب' })
+    await dialog.getByLabel('البريد الإلكتروني').fill('me@example.com')
+    await dialog.getByLabel('كلمة المرور').fill('a-long-password')
+    await dialog.getByRole('button', { name: 'دخول', exact: true }).click()
+
+    const keep = page.getByRole('dialog', { name: 'اختر المباريات التي تبقى' })
+    await expect(keep.locator('.keep-list .keep-row')).toHaveCount(26)
+    await expect(keep.locator('.keep-row__where.is-account')).toHaveCount(25)
+    await expect(keep.locator('.keep-list').getByText('على هذا الجهاز')).toHaveCount(1)
+    const save = keep.getByRole('button', { name: 'حفظ المختارة' })
+    await expect(save).toBeDisabled()
+
+    // "Select the first 25": the 25 of the account. The device's one can't be added until one is unticked.
+    await keep.getByText('تحديد أول 25').click()
+    await expect(keep.getByText('المختارة: 25 من 25')).toBeVisible()
+    const deviceRow = keep.locator('.keep-list .keep-row').last()
+    await expect(deviceRow.getByRole('checkbox')).toBeDisabled()
+    await keep.locator('.keep-list .keep-row').first().getByRole('checkbox').uncheck()
+    await deviceRow.getByRole('checkbox').check()
+    await expect(keep.getByText('المختارة: 25 من 25')).toBeVisible()
+    await keep.locator('.modal__body').evaluate((el) => el.scrollTo(0, 0))
+    await checkScreen(page, 'account-keep', info, { fullPage: false })
+
+    await save.click()
+    await confirmYes(page)
+    await expect(keep).toBeHidden()
+    await expect(dialog).toBeHidden()
+    await expect.poll(() => deleted).toEqual(['acc-0'])
+    await expect.poll(() => rows.has('1042d97b-7447-4645-8c26-de23f75e2a88')).toBe(true)
+
+    // The device now has the account's 25: no room for a new one.
+    await expect(page.locator('.page-head .count')).toHaveText('25 من 25')
+    await page.locator('.match--new').click()
+    await expect(page.getByText('يتسع حسابك لـ 25 مباراة. احذف مباراة لتضيف أخرى.')).toBeVisible()
+    await expect(page).not.toHaveURL(/editor/)
+  })
+})

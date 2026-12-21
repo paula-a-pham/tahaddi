@@ -27,7 +27,7 @@ export function AccountButton() {
       if (!before.userId && s.userId && isOpen.current) closeAfterSync.current = true
     })
     const stopSync = useSyncStore.subscribe((s, before) => {
-      const done = before.status === 'syncing' && (s.status === 'synced' || s.status === 'waiting')
+      const done = before.status === 'syncing' && (s.status === 'synced' || s.status === 'waiting' || s.status === 'full')
       if (done && closeAfterSync.current) setOpen(false)
     })
     return () => {

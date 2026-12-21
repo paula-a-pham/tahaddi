@@ -34,6 +34,9 @@ const check = <T>(res: { data: T; error: { message: string } | null }) => {
   return res.data
 }
 
+/** The database refuses a match past the account's limit with this message. */
+export const isLimitError = (e: unknown) => String((e as { message?: unknown })?.message ?? '').includes('match_limit')
+
 const PAGE = 1000
 
 /**
