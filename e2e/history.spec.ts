@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { checkScreen, makeMatch, startMatch } from './helpers.ts'
+import { checkScreen, confirmYes, makeMatch, startMatch } from './helpers.ts'
 
 // Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
 test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
@@ -49,9 +49,10 @@ test('history of a played match, copying it, and moving matches with files', asy
   await expect(page.locator('.match')).toHaveCount(3) // new-match button + 2 cards
 
   // Delete both, then load them back from the file.
-  page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'حذف' }).first().click()
+  await confirmYes(page)
   await page.getByRole('button', { name: 'حذف' }).first().click()
+  await confirmYes(page)
   await expect(page.getByText('جهّز أول مباراة')).toBeVisible()
   await page.locator('input[type="file"]').setInputFiles(file)
   await expect(page.getByText('تم تحميل 1 مباراة')).toBeVisible()

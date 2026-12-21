@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Icon, type IconName } from './icon'
 
 interface ModalProps {
@@ -17,6 +17,7 @@ interface ModalProps {
 /** A dialog box over the page: a fixed title bar, the content (the only part that scrolls) and a fixed button bar. Esc and a click outside close it. */
 export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, className = '', footer, children }: ModalProps) {
   const titleId = useId()
+  const root = useRef<HTMLDivElement>(null)
 
   // The page behind doesn't scroll while the dialog is open.
   useEffect(() => {
@@ -29,7 +30,9 @@ export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, class
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Escape') return
+      const all = document.querySelectorAll('.modal')
+      if (all[all.length - 1] === root.current) onClose() // only the top popup
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -37,6 +40,7 @@ export function Modal({ title, icon, closeLabel, onClose, canCloseOutside, class
 
   return (
     <div
+      ref={root}
       className={`modal ${className}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && (!canCloseOutside || canCloseOutside())) onClose()

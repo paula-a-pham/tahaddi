@@ -371,6 +371,9 @@ textarea { min-height: 72px; resize: vertical; }
 .modal,
 .modal * { scrollbar-width: none; }
 .modal ::-webkit-scrollbar { display: none; }
+/* A yes/no question: narrower, the question as the title. */
+.modal--confirm .modal__box { max-width: 440px; }
+.confirm__text { margin: 0; line-height: 1.7; }
 @media (max-width: 700px) {
   .modal__head,
   .modal__foot { padding-inline: var(--s4); }

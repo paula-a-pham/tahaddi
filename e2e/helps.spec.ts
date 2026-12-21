@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addTrueFalse, checkScreen, startMatch } from './helpers.ts'
+import { addTrueFalse, checkScreen, confirmYes, startMatch } from './helpers.ts'
 
 // Matches are played on a computer with a large screen; phones and tablets are checked in small-screen.spec.ts.
 test.skip(({ isMobile }) => isMobile, 'matches are played on a large screen')
@@ -43,8 +43,8 @@ test('helps: each match chooses from the helps; teams use them; the audience scr
   await expect(display.locator('.d-team--0 .d-help.is-used')).toHaveText('تلميح')
   await checkScreen(display, 'display-helps', info, { fullPage: false })
 
-  page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'إنهاء المباراة' }).click()
+  await confirmYes(page)
   await page.getByRole('button', { name: 'إغلاق والعودة للمباريات' }).click()
   await page.getByRole('button', { name: /عرض السجل/ }).click()
   await page.locator('.h-team--0 .h-team__head').click()
