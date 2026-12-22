@@ -232,7 +232,7 @@ export function EditorPage({ id }: { id: string }) {
     },
   })
 
-  /** "Select" above a list, or, while choosing in it, the bar with select all and delete. */
+  /** "Select" above a list (hidden while choosing in it). */
   const pickTools = (pool: Pool) =>
     picking?.pool === pool ? null : (
       <div className="q-tools">
@@ -242,8 +242,8 @@ export function EditorPage({ id }: { id: string }) {
       </div>
     )
 
+  /** While choosing: select all and delete, in the editor's top bar so it stays in view. */
   const pickBar = (pool: Pool) => {
-    if (picking?.pool !== pool) return null
     const count = pickedIn(pool).length
     return (
       <SelectBar
@@ -311,7 +311,7 @@ export function EditorPage({ id }: { id: string }) {
 
   return (
     <>
-      <div className="editor-bar editor-bar--edit">
+      <div className={`editor-bar editor-bar--edit ${picking ? 'is-picking' : ''}`}>
         <button className="btn btn--ghost editor-back" type="button" aria-label={t('back')} onClick={() => navigate({ name: 'home' })}>
           <span aria-hidden="true">→</span> <span className="wide-only">{t('back')}</span>
         </button>
@@ -319,6 +319,7 @@ export function EditorPage({ id }: { id: string }) {
         <StatusBadge match={match} />
         <span className="spacer" />
         <SaveButton match={match} onSave={save} />
+        {picking && pickBar(picking.pool)}
       </div>
 
       <MatchSettingsCard match={match} />
@@ -332,7 +333,7 @@ export function EditorPage({ id }: { id: string }) {
         </div>
         {match.main.length > 0 && pickTools('main')}
         {match.main.length ? questionList('main') : <p className="q-empty">{t('noQuestions')}</p>}
-        {picking?.pool === 'main' ? pickBar('main') : addRow('main')}
+        {picking?.pool !== 'main' && addRow('main')}
       </section>
 
       {/* Tie-break questions: a separate, clearly marked panel, closed by default. */}
@@ -364,7 +365,7 @@ export function EditorPage({ id }: { id: string }) {
             <TieSettings match={match} />
             {match.backup.length > 0 && pickTools('backup')}
             {match.backup.length > 0 && questionList('backup')}
-            {picking?.pool === 'backup' ? pickBar('backup') : addRow('backup')}
+            {picking?.pool !== 'backup' && addRow('backup')}
           </>
         )}
       </section>

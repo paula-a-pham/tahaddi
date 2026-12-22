@@ -11,7 +11,7 @@ interface SelectBarProps {
   children: ReactNode
 }
 
-/** Choosing many at once: select all, how many are chosen, the actions and cancel. It stays at the bottom of the screen while the list scrolls. */
+/** Choosing many at once: select all, how many are chosen, the actions and cancel. It stays at the top of the screen while the list scrolls. */
 export function SelectBar({ count, total, onAll, onCancel, children }: SelectBarProps) {
   return (
     <div className="select-bar" role="group" aria-label={t('select')}>
@@ -23,7 +23,7 @@ export function SelectBar({ count, total, onAll, onCancel, children }: SelectBar
       </span>
       <span className="select-bar__actions">
         {children}
-        <button className="btn btn--ghost" type="button" onClick={onCancel}>
+        <button className="btn" type="button" onClick={onCancel}>
           {t('cancel')}
         </button>
       </span>

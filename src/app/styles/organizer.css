@@ -278,10 +278,10 @@ textarea { min-height: 72px; resize: vertical; }
 .card__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); margin-bottom: var(--s4); }
 
 
-/* ---------- choosing many at once: the bar under the list ---------- */
+/* ---------- choosing many at once: the bar above the list, under the top bar ---------- */
 .select-bar {
   position: sticky;
-  bottom: var(--s3);
+  top: calc(64px + var(--s2));
   z-index: 20;
   display: flex;
   flex-wrap: wrap;

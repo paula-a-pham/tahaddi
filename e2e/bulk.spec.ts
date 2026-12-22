@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { addTrueFalse, checkScreen, confirmYes, makeReadyMatch, savedMatches } from './helpers.ts'
+
+/** The bar stays in view at the top of the screen, under the app's top bar, after scrolling. */
+async function expectUnderTopBar(bar: Locator) {
+  const box = await bar.boundingBox()
+  expect(box!.y).toBeGreaterThanOrEqual(64)
+  expect(box!.y).toBeLessThan(300)
+}
 
 test('matches: choose many, then copy, download or delete them at once', async ({ page }, info) => {
   await page.goto('/')
@@ -21,6 +28,8 @@ test('matches: choose many, then copy, download or delete them at once', async (
   await page.getByRole('checkbox', { name: 'تحديد المباراة — المباراة رقم 3' }).check()
   await expect(bar.getByText('المحدد: 2')).toBeVisible()
   await expect(page.locator('.toast.show')).toHaveCount(0)
+  await titles.nth(2).evaluate((el) => el.scrollIntoView({ block: 'end' }))
+  await expectUnderTopBar(bar)
   await checkScreen(page, 'home-select', info, { fullPage: false })
 
   // Download: one file with the two chosen matches; choosing ends.
@@ -70,9 +79,10 @@ test('editor: choose many questions, then delete them at once', async ({ page },
   await main.getByText('سؤال 1').click()
   await main.getByRole('checkbox', { name: 'تحديد السؤال — سؤال 3' }).check()
   await expect(bar.getByText('المحدد: 2')).toBeVisible()
-  // the screen as it is: the bar stays at the bottom while the list scrolls
+  // the screen as it is: the bar stays at the top while the list scrolls
   await expect(page.locator('.toast.show')).toHaveCount(0)
-  await main.locator('.q-item').nth(1).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await main.locator('.q-item').nth(3).evaluate((el) => el.scrollIntoView({ block: 'end' }))
+  await expectUnderTopBar(bar)
   await checkScreen(page, 'editor-select', info, { fullPage: false })
 
   // Cancel keeps everything.

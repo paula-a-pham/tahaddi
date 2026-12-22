@@ -20,8 +20,12 @@
 .editor-save,
 .editor-back { flex-shrink: 0; }
 
+/* while choosing questions: the select bar is the top bar's second line */
+.editor-bar > .select-bar { position: static; flex-basis: 100%; margin: 0; box-shadow: none; }
+
 @media (max-width: 700px) {
   .editor-bar--edit { flex-wrap: nowrap; gap: var(--s2); }
+  .editor-bar--edit.is-picking { flex-wrap: wrap; }
   .editor-bar--edit h1 { font-size: 1.2rem; }
   .editor-bar--edit .wide-only { display: none; }
   .editor-bar--edit .narrow-only { display: inline; }

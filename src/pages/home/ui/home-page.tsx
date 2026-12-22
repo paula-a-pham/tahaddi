@@ -165,23 +165,6 @@ export function HomePage() {
           <ExportAllButton />
         </div>
       </div>
-      <div className="matches">
-        {!picked && (
-          <button className="match match--new" type="button" onClick={() => {
-              const m = createMatch()
-              if (m) navigate({ name: 'editor', id: m.id })
-            }}>
-            <span className="match--new__plus">
-              <Icon name="plus" />
-            </span>
-            <span>{t('newMatch')}</span>
-            <small>{matches.length ? t('matchName', { n: nextNumber(matches) }) : t('noMatches')}</small>
-          </button>
-        )}
-        {matches.map((m) => (
-          <MatchCard key={m.id} match={m} pick={picked ? { checked: ids.includes(m.id), onToggle: () => toggle(m.id) } : undefined} />
-        ))}
-      </div>
       {picked && (
         <SelectBar
           count={ids.length}
@@ -208,6 +191,23 @@ export function HomePage() {
           </button>
         </SelectBar>
       )}
+      <div className="matches">
+        {!picked && (
+          <button className="match match--new" type="button" onClick={() => {
+              const m = createMatch()
+              if (m) navigate({ name: 'editor', id: m.id })
+            }}>
+            <span className="match--new__plus">
+              <Icon name="plus" />
+            </span>
+            <span>{t('newMatch')}</span>
+            <small>{matches.length ? t('matchName', { n: nextNumber(matches) }) : t('noMatches')}</small>
+          </button>
+        )}
+        {matches.map((m) => (
+          <MatchCard key={m.id} match={m} pick={picked ? { checked: ids.includes(m.id), onToggle: () => toggle(m.id) } : undefined} />
+        ))}
+      </div>
     </>
   )
 }
