@@ -46,6 +46,14 @@
 .match--draft:hover { border-top-color: var(--warn); }
 
 .match__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+
+/* choosing many: the whole card is the checkbox */
+.match.is-picking { cursor: pointer; user-select: none; }
+.match.is-picked,
+.match.is-picked:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--surface)); }
+.match__pick { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--gold); cursor: pointer; }
+.match__head h2 { flex: 1; min-width: 0; }
+.matches + .select-bar { margin-top: var(--s4); }
 .match__meta { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .match__actions { display: flex; gap: var(--s1); margin-top: auto; }
 /* Five buttons on a ready card: the main one shrinks, the icon buttons stay square. */

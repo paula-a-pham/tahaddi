@@ -278,6 +278,34 @@ textarea { min-height: 72px; resize: vertical; }
 .card__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); margin-bottom: var(--s4); }
 
 
+/* ---------- choosing many at once: the bar under the list ---------- */
+.select-bar {
+  position: sticky;
+  bottom: var(--s3);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s4);
+  padding: var(--s2) var(--s3);
+  border: var(--bw) solid var(--gold);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.select-bar input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--gold); }
+.select-bar__all { display: flex; align-items: center; gap: var(--s2); font-weight: 700; cursor: pointer; }
+.select-bar__count { color: var(--muted); font-weight: 700; }
+.select-bar__actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-inline-start: auto; }
+
+/* phones: the actions get their own lines, two buttons on each */
+@media (max-width: 700px) {
+  .select-bar__actions { display: grid; flex-basis: 100%; grid-template-columns: 1fr 1fr; margin-inline-start: 0; }
+  .select-bar__actions .btn { min-width: 0; justify-content: center; padding: 0 var(--s2); }
+}
+
 /* ---------- toast ---------- */
 .toast {
   position: fixed;

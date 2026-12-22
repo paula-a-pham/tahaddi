@@ -1,3 +1,4 @@
+import { getCompetition } from '@/entities/competition'
 import { normalizeMatch, type Match } from '@/entities/match'
 
 /** The file format. It is the same as the old app's, so files move between the two. */
@@ -35,6 +36,12 @@ export const exportAll = (matches: Match[], competition: string) => download(fil
 
 /** One match as a file. */
 export const exportOne = (m: Match, competition: string) => download(fileData([m], competition), `match-${m.number}-${today()}.json`)
+
+/** The chosen matches as one file (import reads it like a backup). */
+export const exportMatches = (matches: Match[]) =>
+  matches.length === 1
+    ? exportOne(matches[0], getCompetition())
+    : download(fileData(matches, getCompetition()), `matches-${today()}.json`)
 
 export interface ImportedFile {
   matches: Match[]

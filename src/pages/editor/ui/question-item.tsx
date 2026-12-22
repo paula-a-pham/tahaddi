@@ -26,11 +26,55 @@ interface QuestionItemProps {
   onChange: (change: (q: Question) => void) => void
   onDelete: () => void
   drag: DragProps
+  /** Choosing many at once: a checkbox instead of the handle, and no delete, arrow or edit form. */
+  pick?: { checked: boolean; onToggle: () => void }
+}
+
+/** Number, type, text, and ✓ or !: the same in the short row and while choosing. */
+function Summary({ question: q, index, ok }: { question: Question; index: number; ok: boolean }) {
+  return (
+    <>
+      <span className="q-num">{index + 1}</span>
+      <span className="q-type">
+        {q.type === 'mcq' ? (
+          <>
+            {/* phones: the short name, so the first line keeps its icons */}
+            <span className="wide-only">{t('type_mcq')}</span>
+            <span className="narrow-only">{t('type_mcq_short')}</span>
+          </>
+        ) : (
+          t(`type_${q.type}`)
+        )}
+      </span>
+      <span className={`q-preview ${q.text.trim() ? '' : 'is-empty'}`} dir="auto">
+        {q.text.trim() || t('emptyQuestion')}
+      </span>
+      <span className={`q-state ${ok ? 'is-ok' : 'is-warn'}`}>{ok ? <Icon name="check" /> : '!'}</span>
+    </>
+  )
 }
 
 /** One question: a short row (number, type, text, ✓ or !, delete, arrow) that opens into the edit form. */
-export function QuestionItem({ question: q, index, pool, open, onToggle, onChange, onDelete, drag }: QuestionItemProps) {
+export function QuestionItem({ question: q, index, pool, open, onToggle, onChange, onDelete, drag, pick }: QuestionItemProps) {
   const ok = isQuestionComplete(q)
+  if (pick) {
+    return (
+      <div className={`q-item q-item--pick ${pool === 'backup' ? 'q-item--backup' : ''} ${pick.checked ? 'is-picked' : ''}`} data-id={q.id}>
+        <div className="q-head">
+          <label className="q-row">
+            <input
+              className="q-pick"
+              type="checkbox"
+              checked={pick.checked}
+              onChange={pick.onToggle}
+              aria-label={`${t('selectQuestion')} — ${questionLabel(pool, index)}`}
+            />
+            <Summary question={q} index={index} ok={ok} />
+          </label>
+        </div>
+      </div>
+    )
+  }
   const classes = [
     'q-item',
     open && 'is-open',
@@ -71,22 +115,7 @@ export function QuestionItem({ question: q, index, pool, open, onToggle, onChang
         >
           <Icon name="drag" />
         </span>
-        <span className="q-num">{index + 1}</span>
-        <span className="q-type">
-          {q.type === 'mcq' ? (
-            <>
-              {/* phones: the short name, so the first line keeps its icons */}
-              <span className="wide-only">{t('type_mcq')}</span>
-              <span className="narrow-only">{t('type_mcq_short')}</span>
-            </>
-          ) : (
-            t(`type_${q.type}`)
-          )}
-        </span>
-        <span className={`q-preview ${q.text.trim() ? '' : 'is-empty'}`} dir="auto">
-          {q.text.trim() || t('emptyQuestion')}
-        </span>
-        <span className={`q-state ${ok ? 'is-ok' : 'is-warn'}`}>{ok ? <Icon name="check" /> : '!'}</span>
+        <Summary question={q} index={index} ok={ok} />
       </div>
       {/* Delete without opening the question: between the ✓ / ! and the arrow. */}
       <button
