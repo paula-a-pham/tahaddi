@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/shared/db'
 import { createQuestion, normalizeMatch } from './normalize'
 import type { Match } from './types'
-import { createMatch, deleteMatch, followMatchesInOtherTabs, dropIfEmpty, duplicateMatch, findMatch, getMatches, importMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
+import { createMatch, deleteMatch, deleteMatches, followMatchesInOtherTabs, dropIfEmpty, duplicateMatch, duplicateMatches, findMatch, getMatches, importMatches, loadMatches, markReady, updateMatch, useMatchesStore } from './store'
 
 const flush = () => new Promise((r) => setTimeout(r, 20))
 
@@ -55,6 +55,28 @@ describe('matches store', () => {
     expect(getMatches()).toEqual([])
     await flush()
     expect(await db.matches.count()).toBe(0)
+  })
+
+  it('deletes several matches at once, and marks each one for the account', async () => {
+    const [a, b, c] = [createMatch()!, createMatch()!, createMatch()!]
+    await flush()
+    deleteMatches([a.id, c.id])
+    expect(getMatches().map((m) => m.id)).toEqual([b.id])
+    await flush()
+    expect(await db.matches.toCollection().primaryKeys()).toEqual([b.id])
+    const marks = await db.changes.bulkGet([`match:${a.id}`, `match:${c.id}`])
+    expect(marks.map((x) => x?.deleted)).toEqual([true, true])
+  })
+
+  it('copies several matches at once, each as a new numbered draft', async () => {
+    const a = createMatch()!
+    const b = createMatch()!
+    expect(duplicateMatches([b.id, a.id])).toBe(true)
+    expect(getMatches().map((m) => m.number)).toEqual([1, 2, 3, 4])
+    const copies = getMatches().slice(2)
+    expect(copies.every((m) => m.status === 'draft' && m.id !== a.id && m.id !== b.id)).toBe(true)
+    await flush()
+    expect(await db.matches.count()).toBe(4)
   })
 })
 
@@ -129,6 +151,15 @@ describe('the account limit', () => {
     createMatch()
     expect(createMatch()).toBeNull()
     expect(duplicateMatch(a.id)).toBeNull()
+    expect(getMatches()).toHaveLength(2)
+  })
+
+  it('copies several matches only if all of them fit', () => {
+    const a = createMatch()!
+    expect(duplicateMatches([a.id, a.id])).toBe(true) // one source, one copy
+    expect(getMatches()).toHaveLength(2)
+    useMatchesStore.setState({ limit: 3 })
+    expect(duplicateMatches(getMatches().map((m) => m.id))).toBe(false)
     expect(getMatches()).toHaveLength(2)
   })
 

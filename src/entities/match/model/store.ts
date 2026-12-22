@@ -96,19 +96,13 @@ export function createMatch(): Match | null {
   return m
 }
 
-/** An editable copy (a new draft with the next number; a played match's result is not copied). */
-export function duplicateMatch(id: string): Match | null {
-  const src = findMatch(id)
-  if (!src) return null
-  if (roomForMatches() < 1) {
-    sayFull()
-    return null
-  }
+/** An editable copy: a new draft with its own ids (a played match's result is not copied). */
+function copyOf(src: Match, number: number): Match {
   const now = Date.now()
   const copy: Match = {
     ...clone(src),
     id: newId(),
-    number: nextNumber(getMatches()),
+    number,
     status: 'draft',
     lastResult: null,
     log: null,
@@ -117,17 +111,58 @@ export function duplicateMatch(id: string): Match | null {
   }
   copy.main.forEach((q) => (q.id = newId()))
   copy.backup.forEach((q) => (q.id = newId()))
+  return copy
+}
+
+/** An editable copy with the next number (none when the account is full: it says so). */
+export function duplicateMatch(id: string): Match | null {
+  const src = findMatch(id)
+  if (!src) return null
+  if (roomForMatches() < 1) {
+    sayFull()
+    return null
+  }
+  const copy = copyOf(src, nextNumber(getMatches()))
   setMatches([...getMatches(), copy])
   save(copy)
   return copy
 }
 
+/** Copies of several matches, in their order. All or none: when they don't fit in the account, it says so and returns false. */
+export function duplicateMatches(ids: readonly string[]): boolean {
+  const sources = getMatches().filter((m) => ids.includes(m.id))
+  const room = roomForMatches()
+  if (sources.length > room) {
+    showToast(t('limitMany', { max: useMatchesStore.getState().limit ?? 0, room }))
+    return false
+  }
+  const all = [...getMatches()]
+  const copies = sources.map((src) => {
+    const copy = copyOf(src, nextNumber(all))
+    all.push(copy)
+    return copy
+  })
+  setMatches(all)
+  copies.forEach(save)
+  return true
+}
+
 export function deleteMatch(id: string) {
-  clearTimeout(pending.get(id))
-  pending.delete(id)
-  setMatches(getMatches().filter((m) => m.id !== id))
-  db.matches.delete(id).then(told(id), onSaveError)
-  markDeleted(`match:${id}`)
+  deleteMatches([id])
+}
+
+/** Delete several matches at once (from the account too, at the next sync). */
+export function deleteMatches(ids: readonly string[]) {
+  const gone = new Set(ids)
+  for (const id of gone) {
+    clearTimeout(pending.get(id))
+    pending.delete(id)
+  }
+  setMatches(getMatches().filter((m) => !gone.has(m.id)))
+  for (const id of gone) {
+    db.matches.delete(id).then(told(id), onSaveError)
+    markDeleted(`match:${id}`)
+  }
 }
 
 /** Change a match. Any change to a saved match turns it back into a draft until it's saved again. */
@@ -190,7 +225,7 @@ export function importMatches(list: Match[], replaceIds: ReadonlySet<string> = n
   const added = list.filter((m) => !(replaceIds.has(m.id) && findMatch(m.id))).length
   const room = roomForMatches()
   if (added > room) {
-    showToast(t('limitImport', { max: useMatchesStore.getState().limit ?? 0, room }))
+    showToast(t('limitMany', { max: useMatchesStore.getState().limit ?? 0, room }))
     return false
   }
   const all = [...getMatches()]
