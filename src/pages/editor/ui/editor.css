@@ -20,8 +20,12 @@
 .editor-save,
 .editor-back { flex-shrink: 0; }
 
+/* while choosing questions: the select bar is the top bar's second line */
+.editor-bar > .select-bar { position: static; flex-basis: 100%; margin: 0; box-shadow: none; }
+
 @media (max-width: 700px) {
   .editor-bar--edit { flex-wrap: nowrap; gap: var(--s2); }
+  .editor-bar--edit.is-picking { flex-wrap: wrap; }
   .editor-bar--edit h1 { font-size: 1.2rem; }
   .editor-bar--edit .wide-only { display: none; }
   .editor-bar--edit .narrow-only { display: inline; }
@@ -41,6 +45,13 @@
 }
 
 .q-list { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s4); }
+
+/* "Select" above a list; while choosing, each row is a checkbox */
+.q-tools { display: flex; justify-content: flex-end; margin-bottom: var(--s2); }
+.q-pick { width: 18px; height: 18px; flex-shrink: 0; margin: 0 var(--s1); accent-color: var(--gold); cursor: pointer; }
+.q-item--pick .q-row { padding-inline-end: var(--s3); }
+.q-item--pick:hover { border-color: var(--line-strong); }
+.q-item.is-picked { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--surface-2)); }
 
 .q-empty {
   margin-bottom: var(--s4);
@@ -288,4 +299,6 @@ button.issue:hover .issue__go { color: #fcd34d; }
   .q-head > .q-delete { position: absolute; top: var(--s2); inset-inline-end: calc(var(--s3) + 32px + var(--s2)); }
   .q-head > .q-chevron { position: absolute; top: var(--s2); inset-inline-end: var(--s3); }
   .q-preview { grid-column: 1 / -1; grid-row: 2; text-align: right; } /* a Latin question lines up with the Arabic ones */
+  .q-item--pick .q-state { margin-inline-end: 0; } /* no delete or arrow beside it while choosing */
+  .q-pick { align-self: center; }
 }

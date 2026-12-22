@@ -20,7 +20,7 @@ import {
 import { useGameStore } from '@/features/run-game'
 import { navigate } from '@/shared/router'
 import { t } from '@/shared/texts'
-import { Icon, askConfirm, showToast } from '@/shared/ui'
+import { Icon, SelectBar, askConfirm, showToast } from '@/shared/ui'
 import { hasOtherQuestions } from '../model/sources'
 import { MatchSettingsCard, TieSettings } from './match-settings'
 import { QuestionItem, type DragProps } from './question-item'
@@ -60,6 +60,8 @@ export function EditorPage({ id }: { id: string }) {
   const [drag, setDrag] = useState<{ pool: Pool; from: number } | null>(null)
   const [handleDown, setHandleDown] = useState<string | null>(null)
   const [dropMark, setDropMark] = useState<{ id: string; after: boolean } | null>(null)
+  /** Choosing questions to delete at once: in one list at a time. */
+  const [picking, setPicking] = useState<{ pool: Pool; ids: string[] } | null>(null)
 
   const gameLog = useGameStore((s) => s.game?.log)
   const missing = !match
@@ -98,6 +100,27 @@ export function EditorPage({ id }: { id: string }) {
     const q = createQuestion(type)
     change((m) => m[pool].push(q))
     openQuestion(q.id, true) // the new question opens, all others collapse
+  }
+
+  const startPicking = (pool: Pool) => {
+    setOpenId(null)
+    setPicking({ pool, ids: [] })
+  }
+
+  const togglePick = (qid: string) =>
+    setPicking((p) => p && { ...p, ids: p.ids.includes(qid) ? p.ids.filter((x) => x !== qid) : [...p.ids, qid] })
+
+  /** The chosen questions that are still in the list. */
+  const pickedIn = (pool: Pool) => (picking?.pool === pool ? match[pool].filter((q) => picking.ids.includes(q.id)) : [])
+
+  const deletePicked = async (pool: Pool) => {
+    const gone = new Set(pickedIn(pool).map((q) => q.id))
+    if (!gone.size) return
+    const withText = match[pool].some((q) => gone.has(q.id) && q.text.trim())
+    if (withText && !(await askConfirm({ title: t('confirmDeleteQsTitle'), text: t('confirmDeleteQs', { n: gone.size }), yes: t('delete') })))
+      return
+    change((m) => (m[pool] = m[pool].filter((q) => !gone.has(q.id))))
+    setPicking(null)
   }
 
   const save = () => {
@@ -209,6 +232,33 @@ export function EditorPage({ id }: { id: string }) {
     },
   })
 
+  /** "Select" above a list (hidden while choosing in it). */
+  const pickTools = (pool: Pool) =>
+    picking?.pool === pool ? null : (
+      <div className="q-tools">
+        <button className="btn btn--small" type="button" onClick={() => startPicking(pool)}>
+          <Icon name="check" /> {t('select')}
+        </button>
+      </div>
+    )
+
+  /** While choosing: select all and delete, in the editor's top bar so it stays in view. */
+  const pickBar = (pool: Pool) => {
+    const count = pickedIn(pool).length
+    return (
+      <SelectBar
+        count={count}
+        total={match[pool].length}
+        onAll={(all) => setPicking({ pool, ids: all ? match[pool].map((q) => q.id) : [] })}
+        onCancel={() => setPicking(null)}
+      >
+        <button className="btn btn--danger" type="button" disabled={!count} onClick={() => void deletePicked(pool)}>
+          <Icon name="trash" /> {t('delete')}
+        </button>
+      </SelectBar>
+    )
+  }
+
   const questionList = (pool: Pool) => (
     <div className="q-list" data-pool={pool} onMouseUp={() => !drag && setHandleDown(null)}>
       {match[pool].map((q, i) => (
@@ -229,6 +279,7 @@ export function EditorPage({ id }: { id: string }) {
             setOpenId(null)
           }}
           drag={dragProps(pool, q, i)}
+          pick={picking?.pool === pool ? { checked: picking.ids.includes(q.id), onToggle: () => togglePick(q.id) } : undefined}
         />
       ))}
     </div>
@@ -260,7 +311,7 @@ export function EditorPage({ id }: { id: string }) {
 
   return (
     <>
-      <div className="editor-bar editor-bar--edit">
+      <div className={`editor-bar editor-bar--edit ${picking ? 'is-picking' : ''}`}>
         <button className="btn btn--ghost editor-back" type="button" aria-label={t('back')} onClick={() => navigate({ name: 'home' })}>
           <span aria-hidden="true">→</span> <span className="wide-only">{t('back')}</span>
         </button>
@@ -268,6 +319,7 @@ export function EditorPage({ id }: { id: string }) {
         <StatusBadge match={match} />
         <span className="spacer" />
         <SaveButton match={match} onSave={save} />
+        {picking && pickBar(picking.pool)}
       </div>
 
       <MatchSettingsCard match={match} />
@@ -279,8 +331,9 @@ export function EditorPage({ id }: { id: string }) {
           </h2>
           <span className="muted small">{t('evenRule', { n: t(`teamsOption_${match.teamCount as TeamCount}`) })}</span>
         </div>
+        {match.main.length > 0 && pickTools('main')}
         {match.main.length ? questionList('main') : <p className="q-empty">{t('noQuestions')}</p>}
-        {addRow('main')}
+        {picking?.pool !== 'main' && addRow('main')}
       </section>
 
       {/* Tie-break questions: a separate, clearly marked panel, closed by default. */}
@@ -292,6 +345,7 @@ export function EditorPage({ id }: { id: string }) {
           onClick={() => {
             setBackupOpen(!showBackup)
             if (showBackup && isInBackup(openId)) setOpenId(null)
+            if (showBackup && picking?.pool === 'backup') setPicking(null)
           }}
         >
           <span className="backup-toggle__icon">
@@ -309,8 +363,9 @@ export function EditorPage({ id }: { id: string }) {
         {showBackup && (
           <>
             <TieSettings match={match} />
+            {match.backup.length > 0 && pickTools('backup')}
             {match.backup.length > 0 && questionList('backup')}
-            {addRow('backup')}
+            {picking?.pool !== 'backup' && addRow('backup')}
           </>
         )}
       </section>
