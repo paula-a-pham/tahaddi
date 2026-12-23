@@ -1,11 +1,96 @@
-<!-- Supabase → Authentication → Emails → Templates → "Confirm signup". Subject: تفعيل حسابك في تحدّي -->
-<div dir="rtl" lang="ar" style="font-family: Tahoma, Arial, sans-serif; font-size: 16px; line-height: 1.8; color: #1f2937; max-width: 520px; margin: 0 auto; padding: 24px;">
-  <h2 style="margin: 0 0 16px; color: #0b1026;">مرحباً بك في تحدّي</h2>
-  <p style="margin: 0 0 16px;">شكراً لإنشاء حسابك في تطبيق المسابقات <strong>تحدّي</strong>. لتفعيل الحساب، اضغط على الزر التالي:</p>
-  <p style="margin: 0 0 24px;">
-    <a href="{{ .ConfirmationURL }}" style="display: inline-block; padding: 12px 28px; background: #f6c445; color: #2d2100; font-weight: bold; text-decoration: none; border-radius: 8px;">تفعيل حسابي</a>
-  </p>
-  <p style="margin: 0 0 8px; font-size: 14px; color: #4b5563;">افتح الرابط من نفس الجهاز الذي أنشأت منه الحساب. إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:</p>
-  <p style="margin: 0 0 24px; font-size: 13px; direction: ltr; text-align: left; word-break: break-all;"><a href="{{ .ConfirmationURL }}" style="color: #3d5ee0;">{{ .ConfirmationURL }}</a></p>
-  <p style="margin: 0; font-size: 13px; color: #6b7280;">إذا لم تنشئ حساباً في تحدّي، تجاهل هذه الرسالة، ولن يُفعّل أي حساب.</p>
-</div>
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <!-- Supabase → Authentication → Emails → Templates → "Confirm signup". Subject: تفعيل حسابك في تحدّي -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <style>body, table, td, a, h1, p, div { font-family: 'Cairo', Tahoma, Arial, sans-serif; }</style>
+  <title>تفعيل حسابك في تحدّي</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #eef1f6;">
+  <!-- Preview text shown in the inbox list -->
+  <div style="display: none; max-height: 0; overflow: hidden; opacity: 0;">خطوة واحدة لتفعيل حسابك في تحدّي.</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #eef1f6;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #dde2ec;">
+
+          <!-- Header -->
+          <tr>
+            <td align="center" style="background-color: #0b1026; padding: 28px 24px; border-bottom: 4px solid #f6c445;">
+              <div style="font-family: 'Cairo', Tahoma, Arial, sans-serif; font-size: 26px; font-weight: bold; color: #f6c445;">تحدّي</div>
+              <div style="font-family: 'Cairo', Tahoma, Arial, sans-serif; font-size: 13px; color: #aab3d1; margin-top: 4px;">تطبيق المسابقات</div>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td dir="rtl" style="padding: 36px 32px 8px; font-family: 'Cairo', Tahoma, Arial, sans-serif; text-align: right; color: #1f2937;">
+              <h1 style="margin: 0 0 16px; font-size: 22px; line-height: 1.5; color: #0b1026;">مرحباً بك في تحدّي</h1>
+              <p style="margin: 0 0 12px; font-size: 16px; line-height: 1.9;">شكراً لإنشاء حسابك. بقيت خطوة واحدة: فعّل الحساب لتُحفظ مبارياتك وإعداداتك فيه، وتجدها على كل أجهزتك.</p>
+              <p style="margin: 0; font-size: 16px; line-height: 1.9;">اضغط على الزر التالي لتفعيل الحساب:</p>
+            </td>
+          </tr>
+
+          <!-- Button -->
+          <tr>
+            <td align="center" style="padding: 28px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color: #f6c445; border-radius: 10px;">
+                    <a href="{{ .ConfirmationURL }}" style="display: inline-block; padding: 14px 40px; font-family: 'Cairo', Tahoma, Arial, sans-serif; font-size: 17px; font-weight: bold; color: #2d2100; text-decoration: none; border-radius: 10px;">تفعيل حسابي</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Notes -->
+          <tr>
+            <td dir="rtl" style="padding: 0 32px 8px; font-family: 'Cairo', Tahoma, Arial, sans-serif; text-align: right;">
+              <p style="margin: 0 0 10px; font-size: 14px; line-height: 1.8; color: #4b5563;">افتح الرابط من نفس الجهاز الذي أنشأت منه الحساب. الرابط صالح لفترة محدودة.</p>
+              <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.8; color: #4b5563;">إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 32px 32px;">
+              <div dir="ltr" style="background-color: #f4f6fa; border: 1px solid #e3e7ef; border-radius: 8px; padding: 12px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.6; text-align: left; word-break: break-all;">
+                <a href="{{ .ConfirmationURL }}" style="color: #3d5ee0; text-decoration: underline;">{{ .ConfirmationURL }}</a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Divider + safety note -->
+          <tr>
+            <td style="padding: 0 32px;">
+              <div style="border-top: 1px solid #e5e7eb; height: 1px; line-height: 1px; font-size: 1px;">&nbsp;</div>
+            </td>
+          </tr>
+          <tr>
+            <td dir="rtl" style="padding: 20px 32px 28px; font-family: 'Cairo', Tahoma, Arial, sans-serif; text-align: right;">
+              <p style="margin: 0; font-size: 13px; line-height: 1.8; color: #6b7280;">إذا لم تنشئ حساباً في تحدّي، تجاهل هذه الرسالة، ولن يُفعّل أي حساب.</p>
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- Footer -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px;">
+          <tr>
+            <td align="center" style="padding: 20px 16px 0; font-family: 'Cairo', Tahoma, Arial, sans-serif; font-size: 12px; line-height: 1.8; color: #8a93a6;">
+              <a href="https://tahaddi-app.vercel.app" style="color: #8a93a6; text-decoration: underline;">tahaddi-app.vercel.app</a><br>
+              هذه رسالة تلقائية، لا ترد عليها.<br>
+              © 2026 تحدّي
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
