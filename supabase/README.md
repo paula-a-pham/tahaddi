@@ -8,4 +8,4 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 ## Email texts
 
-`templates/` holds the Arabic emails (activation and new password). They are set by hand in Supabase → Authentication → Emails → Templates; the subject is in the first line of each file.
+`templates/` holds the Arabic emails (activation and new password). They are set by hand in Supabase → Authentication → Emails → Templates; the subject is in the comment at the top of each file. Paste the whole file. The font is Cairo from Google Fonts; Gmail shows Tahoma instead.
